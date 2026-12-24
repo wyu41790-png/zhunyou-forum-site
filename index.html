@@ -1,0 +1,2340 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>自由与美·科研朋友圈 — 2027 AI 时代下硕博生成长论坛｜准有科言</title>
+  <meta name="description" content="清北、北航、北理十余位硕博生发起，北京准有科技有限公司承办。2027年1月16—17日北京80人圆桌，不念PPT、不比头衔，两天深聊AI科研实战、科学哲学与硕博成长。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="自由与美·科研朋友圈｜2027 AI 时代下硕博生成长论坛" />
+  <meta property="og:description" content="2027.01.16—17 · 北京 · 限 80 人圆桌。抛开焦虑与头衔，坐下来聊点真实的问题。" />
+  <meta property="og:image" content="./assets/og-cover.jpg" />
+  <link rel="icon" type="image/png" href="./assets/favicon.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@400;600;700;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS — Mother-Color Warm Paper Editorial System (Single Source)
+       Inspired by Apple (scroll choreography), Anthropic (editorial calm),
+       Stripe & Linear (tactile micro-physics). Zero raw hex/rgba outside :root.
+       ========================================================================= */
+    :root {
+      --s-1: #FAF7F1;
+      --s-2: #F5F0E6;
+      --s-3: #EFE9DC;
+      --s-4: #E7DFCF;
+      --s-5: #D8CEBC;
+      --s-6: #C2B6A1;
+      --s-7: #8E8372;
+      --s-8: #655D52;
+      --s-9: #403A33;
+      --s-10: #25221E;
+      --s-11: #171B1E;
+      --s-12: #0F1316;
+
+      --accent: #9A3A2B;
+      --accent-hover: #7E2D21;
+      --accent-soft: #F2E3DD;
+      --accent-line: #C98679;
+
+      --bg: var(--s-2);
+      --bg-elevated: var(--s-1);
+      --bg-recessed: var(--s-3);
+      --bg-chip: var(--s-4);
+      --ink-strong: var(--s-11);
+      --ink: var(--s-9);
+      --ink-muted: var(--s-8);
+      --ink-subtle: var(--s-7);
+      --rule: var(--s-5);
+      --rule-strong: var(--s-6);
+      --qr-paper: #FFFFFF;
+
+      --glass-dock: color-mix(in srgb, var(--s-1) 86%, transparent);
+      --shadow-float: 0 12px 32px color-mix(in srgb, var(--s-11) 10%, transparent),
+                      0 2px 6px color-mix(in srgb, var(--s-11) 6%, transparent);
+      --shadow-card: 0 18px 44px color-mix(in srgb, var(--s-11) 8%, transparent);
+      --shadow-modal: 0 28px 70px color-mix(in srgb, var(--s-12) 38%, transparent);
+      --scrim: color-mix(in srgb, var(--s-12) 64%, transparent);
+      --watermark: color-mix(in srgb, var(--s-11) 6%, transparent);
+      --watermark-active: color-mix(in srgb, var(--accent) 16%, transparent);
+
+      --font-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", Georgia, serif;
+      --font-sans: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      --text-xs: clamp(0.8125rem, 0.78rem + 0.14vw, 0.875rem);
+      --text-sm: clamp(0.9375rem, 0.90rem + 0.16vw, 1rem);
+      --text-base: clamp(1rem, 0.97rem + 0.18vw, 1.09375rem);
+      --text-lg: clamp(1.125rem, 1.06rem + 0.32vw, 1.3125rem);
+      --text-xl: clamp(1.45rem, 1.25rem + 0.85vw, 1.95rem);
+      --text-2xl: clamp(1.9rem, 1.5rem + 1.6vw, 2.85rem);
+      --text-hero: clamp(2.65rem, 2.05rem + 3.2vw, 4.65rem);
+
+      --container: 1220px;
+      --gutter: clamp(1.25rem, 4vw, 3.25rem);
+      --section-py: clamp(4.5rem, 8.8vw, 7.75rem);
+      --radius-sm: 4px;
+      --radius-pill: 999px;
+
+      /* Motion curves: Apple expo-out & tactile spring-like settle */
+      --ease-expo: cubic-bezier(0.19, 1, 0.22, 1);
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
+    }
+
+    [data-surface="inverted"] {
+      --bg: var(--s-11);
+      --bg-elevated: var(--s-12);
+      --bg-recessed: color-mix(in srgb, var(--s-1) 6%, var(--s-11));
+      --ink-strong: var(--s-1);
+      --ink: color-mix(in srgb, var(--s-1) 82%, var(--s-6));
+      --ink-muted: color-mix(in srgb, var(--s-1) 58%, var(--s-7));
+      --ink-subtle: color-mix(in srgb, var(--s-1) 42%, var(--s-7));
+      --rule: color-mix(in srgb, var(--s-1) 14%, transparent);
+      --rule-strong: color-mix(in srgb, var(--s-1) 24%, transparent);
+      --accent: #D77B69;
+      --accent-soft: color-mix(in srgb, var(--accent) 16%, transparent);
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+      background: var(--bg);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: var(--text-base);
+      line-height: 1.78;
+      background:
+        radial-gradient(ellipse 85% 45% at 75% 8%, color-mix(in srgb, var(--s-1) 75%, transparent), transparent 72%),
+        var(--bg);
+      color: var(--ink);
+      overflow-x: clip;
+    }
+    [hidden] { display: none !important; }
+    img { max-width: 100%; height: auto; display: block; }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+    h1, h2, h3, h4 {
+      margin: 0;
+      font-family: var(--font-serif);
+      color: var(--ink-strong);
+      font-weight: 700;
+      text-wrap: balance;
+    }
+    p { margin: 0; }
+    .nowrap { white-space: nowrap; }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .serif { font-family: var(--font-serif); }
+
+    /* Top 2px GPU-accelerated reading progress filament */
+    .progress-rail {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      z-index: 60;
+      pointer-events: none;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 100%;
+      background: var(--accent);
+      transform-origin: left center;
+      transform: scaleX(0);
+      will-change: transform;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: var(--container);
+      margin-inline: auto;
+      padding-inline: var(--gutter);
+    }
+
+    /* =========================================================================
+       CORNER MASTHEAD (Non-sticky, editorial calm)
+       ========================================================================= */
+    .masthead {
+      padding-block: clamp(1.25rem, 2.5vw, 2rem) 0;
+      position: relative;
+      z-index: 10;
+    }
+    .masthead-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.25rem;
+      padding-bottom: 1.1rem;
+      border-bottom: 1px solid var(--rule);
+    }
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.9rem;
+    }
+    .brand-mark img {
+      height: clamp(24px, 2.6vw, 30px);
+      width: auto;
+    }
+    .brand-divider {
+      width: 1px;
+      height: 16px;
+      background: var(--rule-strong);
+    }
+    .brand-edition {
+      font-size: var(--text-xs);
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .masthead-meta {
+      display: flex;
+      align-items: center;
+      gap: 1.75rem;
+      font-size: var(--text-xs);
+      color: var(--ink-muted);
+    }
+    .masthead-links {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+    }
+    .masthead-links a {
+      position: relative;
+      padding-block: 0.2rem;
+      transition: color 180ms ease;
+    }
+    .masthead-links a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -2px;
+      height: 1px;
+      background: var(--ink-strong);
+      transform: scaleX(0);
+      transform-origin: right center;
+      transition: transform 280ms var(--ease-expo);
+    }
+    .masthead-links a:hover { color: var(--ink-strong); }
+    .masthead-links a:hover::after {
+      transform: scaleX(1);
+      transform-origin: left center;
+    }
+    .masthead-action {
+      font-weight: 600;
+      color: var(--ink-strong);
+      border-bottom: 1px solid var(--ink-strong);
+      padding-bottom: 2px;
+      transition: color 200ms ease, border-color 200ms ease;
+    }
+    .masthead-action:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    /* =========================================================================
+       HERO — Anthropic Curtain Typography + Apple Depth Frame
+       ========================================================================= */
+    .hero {
+      padding-block: clamp(2.75rem, 5.5vw, 5.25rem) clamp(2.5rem, 5vw, 4.25rem);
+      position: relative;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.88fr);
+      gap: clamp(2rem, 5vw, 4.5rem);
+      align-items: end;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-size: var(--text-xs);
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      color: var(--accent);
+      margin-bottom: 1.35rem;
+    }
+    .eyebrow::before {
+      content: "";
+      width: 24px;
+      height: 1.5px;
+      background: var(--accent);
+      flex: none;
+      transform-origin: left center;
+    }
+    .hero-title {
+      font-size: var(--text-hero);
+      font-weight: 900;
+      line-height: 1.14;
+      letter-spacing: 0.02em;
+      color: var(--ink-strong);
+      margin-bottom: 1.35rem;
+    }
+    .line-mask {
+      display: block;
+      overflow: hidden;
+      padding-bottom: 0.06em;
+    }
+    .line-inner {
+      display: inline-block;
+    }
+    .hero-title .dot {
+      color: var(--accent);
+      font-weight: 600;
+      margin-inline: 0.04em;
+    }
+    .hero-subtitle {
+      font-family: var(--font-serif);
+      font-size: var(--text-lg);
+      font-weight: 600;
+      color: var(--ink-strong);
+      letter-spacing: 0.04em;
+      margin-bottom: 1.5rem;
+    }
+    .hero-lead {
+      max-width: 34em;
+      font-size: var(--text-base);
+      color: var(--ink);
+      line-height: 1.86;
+      margin-bottom: 2.25rem;
+    }
+    .hero-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1.5rem 2rem;
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.7rem;
+      padding: 0.95rem 1.85rem;
+      background: var(--ink-strong);
+      color: var(--s-1);
+      font-size: var(--text-sm);
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      border-radius: var(--radius-sm);
+      transition: background-color 260ms var(--ease-expo), transform 260ms var(--ease-expo), box-shadow 260ms var(--ease-expo);
+    }
+    .btn-primary:hover {
+      background: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-float);
+    }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-primary .arrow {
+      display: inline-block;
+      transition: transform 260ms var(--ease-expo);
+    }
+    .btn-primary:hover .arrow { transform: translateX(4px); }
+
+    .link-quiet {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
+      border-bottom: 1px solid var(--rule-strong);
+      padding-bottom: 3px;
+      transition: color 200ms ease, border-color 200ms ease;
+    }
+    .link-quiet:hover {
+      color: var(--ink-strong);
+      border-color: var(--ink-strong);
+    }
+
+    .hero-visual {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0.9rem;
+      align-items: start;
+    }
+    .hero-figure {
+      margin: 0;
+      background: var(--bg-elevated);
+      border: 1px solid var(--rule);
+      padding: 0.75rem;
+      box-shadow: var(--shadow-card);
+    }
+    .hero-figure-frame {
+      overflow: hidden;
+      aspect-ratio: 4 / 3;
+      background: var(--bg-recessed);
+    }
+    .parallax-img {
+      width: 100%;
+      height: 112%;
+      margin-top: -6%;
+      object-fit: cover;
+      object-position: center 45%;
+      will-change: transform;
+    }
+    .hero-figcaption {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.75rem;
+      padding-top: 0.75rem;
+      font-size: var(--text-xs);
+      color: var(--ink-subtle);
+    }
+    .hero-figcaption strong {
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+    .colophon-vert {
+      writing-mode: vertical-rl;
+      font-family: var(--font-serif);
+      font-size: var(--text-xs);
+      letter-spacing: 0.28em;
+      color: var(--ink-subtle);
+      padding-top: 0.35rem;
+      user-select: none;
+    }
+
+    /* Architectural Fact Ledger with drawn top hairline */
+    .ledger {
+      margin-top: clamp(2.5rem, 5vw, 4rem);
+      position: relative;
+      border-bottom: 1px solid var(--rule);
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .ledger::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: var(--ink-strong);
+      transform-origin: left center;
+    }
+    .ledger-cell {
+      padding: 1.35rem 1.25rem 1.35rem 0;
+      border-right: 1px solid var(--rule);
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+    .ledger-cell:not(:first-child) { padding-left: 1.35rem; }
+    .ledger-cell:last-child { border-right: none; padding-right: 0; }
+    .ledger-k {
+      font-size: var(--text-xs);
+      color: var(--ink-subtle);
+      letter-spacing: 0.08em;
+    }
+    .ledger-v {
+      font-family: var(--font-serif);
+      font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+      font-weight: 700;
+      color: var(--ink-strong);
+      line-height: 1.35;
+    }
+    .ledger-v.is-accent { color: var(--accent); }
+    .ledger-sub {
+      font-size: var(--text-xs);
+      color: var(--ink-muted);
+    }
+
+    /* =========================================================================
+       SECTION HEADER SYSTEM + ARCHITECTURAL DRAWN RULES
+       ========================================================================= */
+    .section {
+      padding-block: var(--section-py);
+      position: relative;
+    }
+    .section-hairline::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: var(--rule);
+      transform-origin: left center;
+    }
+    .sec-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      color: var(--accent);
+      letter-spacing: 0.1em;
+      margin-bottom: 0.85rem;
+    }
+    .sec-title {
+      font-size: var(--text-2xl);
+      font-weight: 900;
+      line-height: 1.24;
+      letter-spacing: 0.015em;
+    }
+    .sec-desc {
+      margin-top: 1rem;
+      max-width: 36em;
+      color: var(--ink-muted);
+      line-height: 1.82;
+    }
+
+    /* =========================================================================
+       SECTION 01 — APPLE-STYLE SCROLL-FOCUS THREE QUESTIONS
+       ========================================================================= */
+    .split-4-8 {
+      display: grid;
+      grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+      gap: clamp(2rem, 5vw, 5rem);
+      align-items: start;
+    }
+    .sticky-col {
+      position: sticky;
+      top: 3rem;
+    }
+    .origin-note {
+      margin-top: 1.85rem;
+      padding-left: 1rem;
+      border-left: 2px solid var(--accent);
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
+      line-height: 1.82;
+    }
+    .q-list {
+      display: flex;
+      flex-direction: column;
+    }
+    .q-item {
+      position: relative;
+      padding: 2.35rem 0 2.35rem 4.85rem;
+      border-top: 1px solid var(--rule);
+      overflow: hidden;
+      transition: opacity 480ms var(--ease-expo);
+    }
+    .q-item:last-child { border-bottom: 1px solid var(--rule); }
+    .q-item::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 2.35rem;
+      bottom: 2.35rem;
+      width: 2px;
+      background: var(--accent);
+      transform-origin: top center;
+      transform: scaleY(0);
+      transition: transform 520ms var(--ease-expo);
+    }
+    .q-item.is-focused::before { transform: scaleY(1); }
+    .q-list.has-focus .q-item:not(.is-focused) { opacity: 0.44; }
+    .q-list.has-focus .q-item:hover { opacity: 1; }
+    .q-num {
+      position: absolute;
+      left: 0.85rem;
+      top: 1.8rem;
+      font-family: var(--font-serif);
+      font-size: 3.35rem;
+      font-weight: 900;
+      line-height: 1;
+      color: var(--watermark);
+      user-select: none;
+      pointer-events: none;
+      transition: color 480ms var(--ease-expo), transform 520ms var(--ease-expo);
+    }
+    .q-item.is-focused .q-num {
+      color: var(--watermark-active);
+      transform: translateY(-2px);
+    }
+    .q-head {
+      font-size: var(--text-xl);
+      font-weight: 700;
+      line-height: 1.38;
+      margin-bottom: 0.75rem;
+      color: var(--ink-strong);
+    }
+    .q-body {
+      max-width: 38em;
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
+      line-height: 1.85;
+    }
+
+    /* =========================================================================
+       SECTION 02 — INVERTED MANIFESTO WITH RITUAL STRIKE-THROUGH ANIMATION
+       ========================================================================= */
+    .manifesto {
+      padding-block: clamp(4.75rem, 9.2vw, 8rem);
+    }
+    .manifesto-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: clamp(2.25rem, 5vw, 4.75rem);
+      align-items: center;
+    }
+    .manifesto-title {
+      font-size: clamp(2rem, 1.55rem + 1.9vw, 3.1rem);
+      font-weight: 900;
+      line-height: 1.24;
+      color: var(--ink-strong);
+      margin-bottom: 1.35rem;
+    }
+    .manifesto-text {
+      font-size: var(--text-base);
+      color: var(--ink);
+      max-width: 32em;
+      line-height: 1.9;
+      margin-bottom: 2.1rem;
+    }
+    .shed-labels {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+    }
+    .shed-tag {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      padding: 0.46rem 0.95rem;
+      border: 1px dashed var(--rule-strong);
+      font-size: var(--text-xs);
+      color: var(--ink);
+      letter-spacing: 0.06em;
+      transition: color 520ms var(--ease-expo), border-color 520ms var(--ease-expo);
+    }
+    .shed-tag span {
+      position: relative;
+      display: inline-block;
+    }
+    /* Animated cinnabar ink stroke drawing across each shed title */
+    .shed-tag span::after {
+      content: "";
+      position: absolute;
+      left: -4px;
+      right: -4px;
+      top: 52%;
+      height: 1.75px;
+      background: var(--accent);
+      transform-origin: left center;
+      transform: scaleX(1);
+    }
+    .manifesto-media {
+      margin: 0;
+      border: 1px solid var(--rule);
+      padding: 0.6rem;
+      background: var(--bg-recessed);
+    }
+    .manifesto-media-frame {
+      overflow: hidden;
+      aspect-ratio: 16 / 10;
+    }
+    .manifesto-media figcaption {
+      padding-top: 0.65rem;
+      font-size: var(--text-xs);
+      color: var(--ink-muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    /* =========================================================================
+       SECTION 03 — INTERACTIVE SCHEDULE (Linear Sliding Pill + Panel Glide)
+       ========================================================================= */
+    .sched-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1.5rem;
+      margin-bottom: 2.5rem;
+    }
+    .tab-bar {
+      position: relative;
+      display: inline-flex;
+      border: 1px solid var(--rule-strong);
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      padding: 4px;
+      gap: 4px;
+    }
+    .tab-glider {
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      left: 0;
+      border-radius: 3px;
+      background: var(--ink-strong);
+      pointer-events: none;
+      transition: transform 320ms var(--ease-spring), width 320ms var(--ease-spring);
+      z-index: 0;
+      opacity: 0;
+    }
+    .tab-glider.is-ready { opacity: 1; }
+    .tab-btn {
+      position: relative;
+      z-index: 1;
+      padding: 0.55rem 1.15rem;
+      font-size: var(--text-xs);
+      font-weight: 600;
+      color: var(--ink-muted);
+      border-radius: 3px;
+      transition: color 220ms ease;
+      white-space: nowrap;
+    }
+    .tab-btn:hover { color: var(--ink-strong); }
+    .tab-btn[aria-selected="true"] { color: var(--s-1); }
+    /* Fallback background before JS measures glider */
+    .tab-bar:not(.has-glider) .tab-btn[aria-selected="true"] {
+      background: var(--ink-strong);
+    }
+
+    .day-block {
+      transition: opacity 300ms var(--ease-expo), transform 300ms var(--ease-expo);
+    }
+    .day-block.is-entering {
+      animation: panelGlide 360ms var(--ease-expo) both;
+    }
+    @keyframes panelGlide {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .day-block + .day-block { margin-top: 3.25rem; }
+    .day-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding-bottom: 0.9rem;
+      border-bottom: 1.5px solid var(--ink-strong);
+      margin-bottom: 0.25rem;
+    }
+    .day-head-left {
+      display: flex;
+      align-items: baseline;
+      gap: 0.85rem;
+    }
+    .day-code {
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      font-weight: 500;
+      color: var(--accent);
+      letter-spacing: 0.12em;
+    }
+    .day-date {
+      font-family: var(--font-serif);
+      font-size: var(--text-lg);
+      font-weight: 700;
+      color: var(--ink-strong);
+    }
+    .day-mood {
+      font-size: var(--text-xs);
+      color: var(--ink-muted);
+      letter-spacing: 0.06em;
+    }
+
+    .slot {
+      display: grid;
+      grid-template-columns: 165px minmax(0, 1fr);
+      gap: 1.5rem 2.25rem;
+      padding: 1.65rem 0;
+      border-bottom: 1px solid var(--rule);
+      align-items: start;
+      transition: background-color 220ms ease;
+    }
+    .slot-time {
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
+      padding-top: 0.2rem;
+    }
+    .slot-title {
+      font-family: var(--font-serif);
+      font-size: clamp(1.125rem, 1.05rem + 0.35vw, 1.325rem);
+      font-weight: 700;
+      color: var(--ink-strong);
+      margin-bottom: 0.4rem;
+      line-height: 1.4;
+    }
+    .slot-desc {
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
+      max-width: 40em;
+      line-height: 1.78;
+    }
+
+    .slot-feature {
+      margin-block: 1.25rem;
+      padding: clamp(1.4rem, 3vw, 2.2rem);
+      background: var(--bg-elevated);
+      border: 1px solid var(--rule);
+      border-left: 3px solid var(--accent);
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: clamp(1.5rem, 3.5vw, 2.75rem);
+      align-items: center;
+    }
+    .slot-feature-time {
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      color: var(--accent);
+      font-weight: 500;
+      margin-bottom: 0.5rem;
+      display: block;
+    }
+    .slot-feature-frame {
+      overflow: hidden;
+      aspect-ratio: 16 / 10;
+      border: 1px solid var(--rule);
+    }
+
+    /* =========================================================================
+       SECTION 04 — CO-CREATION
+       ========================================================================= */
+    .cocreate-grid {
+      margin-top: 2.75rem;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(1.5rem, 3.2vw, 2.75rem);
+    }
+    .cocreate-col {
+      padding-top: 1.35rem;
+      position: relative;
+    }
+    .cocreate-col::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1.5px;
+      background: var(--ink-strong);
+      transform-origin: left center;
+    }
+    .cocreate-num {
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      color: var(--accent);
+      margin-bottom: 0.65rem;
+      display: block;
+    }
+    .cocreate-title {
+      font-size: var(--text-lg);
+      font-weight: 700;
+      margin-bottom: 0.65rem;
+    }
+    .cocreate-text {
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
+      line-height: 1.82;
+    }
+    .shared-strip {
+      margin-top: 2.5rem;
+      padding: 1.25rem 1.6rem;
+      background: var(--bg-recessed);
+      border: 1px solid var(--rule);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem 1.5rem;
+    }
+    .shared-label {
+      font-size: var(--text-xs);
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+    }
+    .shared-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.75rem;
+      font-family: var(--font-serif);
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--ink-strong);
+    }
+
+    /* =========================================================================
+       SECTION 05 — PRICING & ROLLING GROUP CALCULATOR
+       ========================================================================= */
+    .pricing-shell {
+      margin-top: 2.5rem;
+      background: var(--bg-elevated);
+      border: 1px solid var(--rule-strong);
+    }
+    .calc-top {
+      display: grid;
+      grid-template-columns: minmax(0, 1.24fr) minmax(0, 0.76fr);
+      gap: 2rem;
+      padding: clamp(1.75rem, 3.8vw, 2.75rem);
+      border-bottom: 1px solid var(--rule);
+      align-items: center;
+    }
+    .calc-label {
+      font-size: var(--text-xs);
+      color: var(--ink-subtle);
+      letter-spacing: 0.08em;
+      margin-bottom: 0.85rem;
+      display: block;
+    }
+    .tier-selector {
+      position: relative;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .tier-chip {
+      padding: 0.6rem 0.96rem;
+      border: 1px solid var(--rule-strong);
+      border-radius: var(--radius-sm);
+      font-size: var(--text-xs);
+      font-weight: 600;
+      color: var(--ink);
+      background: var(--bg);
+      transition: background-color 220ms var(--ease-expo), border-color 220ms var(--ease-expo), color 220ms ease, transform 180ms ease;
+      white-space: nowrap;
+    }
+    .tier-chip:hover { border-color: var(--ink-strong); }
+    .tier-chip:active { transform: scale(0.98); }
+    .tier-chip[aria-pressed="true"] {
+      background: var(--ink-strong);
+      border-color: var(--ink-strong);
+      color: var(--s-1);
+    }
+    .calc-hint {
+      margin-top: 1rem;
+      font-size: var(--text-xs);
+      color: var(--ink-muted);
+    }
+    .calc-readout {
+      padding-left: clamp(0rem, 2vw, 2rem);
+      border-left: 1px solid var(--rule);
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+    .price-figure {
+      display: flex;
+      align-items: baseline;
+      gap: 0.45rem;
+      font-family: var(--font-serif);
+      color: var(--ink-strong);
+      line-height: 1.1;
+    }
+    .price-currency {
+      font-size: var(--text-lg);
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .price-num {
+      font-size: clamp(2.5rem, 2.1rem + 1.8vw, 3.6rem);
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+    .price-unit {
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
+      font-family: var(--font-sans);
+    }
+    .price-saving {
+      font-size: var(--text-sm);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .price-total {
+      font-size: var(--text-xs);
+      color: var(--ink-muted);
+    }
+
+    .tier-ledger {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border-bottom: 1px solid var(--rule);
+    }
+    .tier-row {
+      position: relative;
+      padding: 1.35rem 1.4rem;
+      border-right: 1px solid var(--rule);
+      transition: background-color 240ms var(--ease-expo);
+      cursor: pointer;
+    }
+    .tier-row::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2px;
+      background: var(--accent);
+      transform: scaleX(0);
+      transform-origin: center;
+      transition: transform 280ms var(--ease-expo);
+    }
+    .tier-row:last-child { border-right: none; }
+    .tier-row.is-active { background: var(--bg-recessed); }
+    .tier-row.is-active::after { transform: scaleX(1); }
+    .tier-row-name {
+      font-size: var(--text-xs);
+      color: var(--ink-muted);
+      margin-bottom: 0.35rem;
+    }
+    .tier-row-price {
+      font-family: var(--font-serif);
+      font-size: 1.55rem;
+      font-weight: 900;
+      color: var(--ink-strong);
+      font-variant-numeric: tabular-nums;
+    }
+    .tier-row.is-best .tier-row-price { color: var(--accent); }
+    .tier-row-note {
+      font-size: var(--text-xs);
+      color: var(--ink-subtle);
+      margin-top: 0.2rem;
+    }
+
+    .policy-bar {
+      padding: 1.35rem clamp(1.5rem, 3.5vw, 2.5rem);
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.65rem 2rem;
+      font-size: var(--text-xs);
+      color: var(--ink-muted);
+      line-height: 1.7;
+    }
+    .policy-bar strong {
+      color: var(--ink-strong);
+      font-weight: 600;
+    }
+
+    /* =========================================================================
+       SECTION 06 — SMOOTH ACCORDION FAQ (Zero abrupt jump)
+       ========================================================================= */
+    .faq-list {
+      border-top: 1px solid var(--ink-strong);
+    }
+    .faq-item {
+      border-bottom: 1px solid var(--rule);
+    }
+    .faq-trigger {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.25rem;
+      padding: 1.35rem 0;
+      text-align: left;
+      font-family: var(--font-serif);
+      font-size: var(--text-lg);
+      font-weight: 700;
+      color: var(--ink-strong);
+      transition: color 200ms ease;
+    }
+    .faq-trigger:hover { color: var(--accent); }
+    .faq-icon {
+      width: 24px;
+      height: 24px;
+      flex: none;
+      position: relative;
+    }
+    .faq-icon::before,
+    .faq-icon::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      background: var(--ink-muted);
+      transform: translate(-50%, -50%);
+      transition: transform 280ms var(--ease-expo), opacity 220ms ease;
+    }
+    .faq-icon::before { width: 14px; height: 1.5px; }
+    .faq-icon::after { width: 1.5px; height: 14px; }
+    .faq-trigger[aria-expanded="true"] .faq-icon::after {
+      transform: translate(-50%, -50%) rotate(90deg);
+      opacity: 0;
+    }
+    .faq-body-wrap {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 340ms var(--ease-expo);
+    }
+    .faq-item.is-open .faq-body-wrap {
+      grid-template-rows: 1fr;
+    }
+    .faq-body-inner {
+      overflow: hidden;
+    }
+    .faq-answer {
+      padding: 0 2.5rem 1.5rem 0;
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
+      line-height: 1.85;
+      max-width: 44em;
+    }
+    .faq-answer a {
+      color: var(--accent);
+      border-bottom: 1px solid var(--accent-line);
+    }
+
+    /* =========================================================================
+       SECTION 07 — REGISTRATION & DUAL QR SECTION + FOOTER
+       ========================================================================= */
+    .register-box {
+      padding: clamp(2.25rem, 5vw, 4rem);
+      background: var(--bg-elevated);
+      border: 1px solid var(--rule-strong);
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: clamp(2rem, 5vw, 4.25rem);
+      align-items: center;
+    }
+    .register-actions {
+      margin-top: 2rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1rem 1.5rem;
+    }
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.85rem 1.35rem;
+      border: 1px solid var(--rule-strong);
+      border-radius: var(--radius-sm);
+      font-size: var(--text-sm);
+      font-weight: 500;
+      color: var(--ink-strong);
+      transition: border-color 200ms ease, background-color 200ms ease, transform 200ms ease;
+    }
+    .btn-ghost:hover {
+      border-color: var(--ink-strong);
+      background: var(--bg-recessed);
+      transform: translateY(-1px);
+    }
+    .share-feedback {
+      margin-top: 0.85rem;
+      font-size: var(--text-xs);
+      color: var(--accent);
+      min-height: 1.4em;
+    }
+    .qr-pair {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.5rem;
+    }
+    .qr-card { text-align: center; }
+    .qr-frame {
+      background: var(--qr-paper);
+      border: 1px solid var(--rule);
+      padding: 0.75rem;
+      aspect-ratio: 1 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 0.85rem;
+      transition: transform 300ms var(--ease-expo), box-shadow 300ms var(--ease-expo);
+    }
+    .qr-frame:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-card);
+    }
+    .qr-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .qr-title {
+      font-family: var(--font-serif);
+      font-size: var(--text-sm);
+      font-weight: 700;
+      color: var(--ink-strong);
+      margin-bottom: 0.2rem;
+    }
+    .qr-sub {
+      font-size: var(--text-xs);
+      color: var(--ink-subtle);
+    }
+
+    .site-footer {
+      padding: 2.5rem 0 3.25rem;
+      border-top: 1px solid var(--rule);
+      font-size: var(--text-xs);
+      color: var(--ink-subtle);
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem 2rem;
+    }
+    .footer-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.8rem;
+      color: var(--ink-muted);
+    }
+    .footer-brand img {
+      height: 22px;
+      width: auto;
+    }
+    .footer-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.5rem;
+    }
+
+    /* =========================================================================
+       BOTTOM FLOATING CAPSULE DOCK (Gliding Active Pill)
+       ========================================================================= */
+    .floating-dock {
+      position: fixed;
+      left: 50%;
+      bottom: 1.25rem;
+      transform: translate(-50%, 140%);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 50;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.4rem 0.45rem 0.4rem 0.9rem;
+      background: var(--glass-dock);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--rule-strong);
+      border-radius: var(--radius-pill);
+      box-shadow: var(--shadow-float);
+      transition: transform 420ms var(--ease-expo), opacity 300ms ease;
+      max-width: calc(100vw - 1.5rem);
+    }
+    .floating-dock.is-visible {
+      transform: translate(-50%, 0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .dock-nav {
+      display: flex;
+      align-items: center;
+      gap: 0.2rem;
+    }
+    .dock-link {
+      padding: 0.42rem 0.72rem;
+      font-size: var(--text-xs);
+      font-weight: 500;
+      color: var(--ink-muted);
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+      transition: color 180ms ease, background-color 220ms ease;
+    }
+    .dock-link:hover,
+    .dock-link.is-current {
+      color: var(--ink-strong);
+      background: var(--bg-recessed);
+    }
+    .dock-cta {
+      margin-left: 0.35rem;
+      padding: 0.5rem 1.15rem;
+      border-radius: var(--radius-pill);
+      background: var(--accent);
+      color: var(--s-1);
+      font-size: var(--text-xs);
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background-color 180ms ease, transform 180ms ease;
+    }
+    .dock-cta:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+
+    /* =========================================================================
+       QR ZOOM MODAL (Tactile pop-in)
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: var(--scrim);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      animation: fadeScrim 220ms ease both;
+    }
+    @keyframes fadeScrim {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+    .modal-panel {
+      width: min(100%, 400px);
+      background: var(--bg-elevated);
+      border: 1px solid var(--rule-strong);
+      padding: 2rem;
+      text-align: center;
+      box-shadow: var(--shadow-modal);
+      position: relative;
+      animation: modalRise 300ms var(--ease-expo) both;
+    }
+    @keyframes modalRise {
+      from { opacity: 0; transform: translateY(14px) scale(0.97); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .modal-close {
+      position: absolute;
+      top: 0.9rem;
+      right: 1rem;
+      width: 34px;
+      height: 34px;
+      font-size: 1.4rem;
+      line-height: 1;
+      color: var(--ink-muted);
+    }
+    .modal-close:hover { color: var(--ink-strong); }
+    .modal-qr {
+      width: 240px;
+      height: 240px;
+      margin: 1.2rem auto 1rem;
+      background: var(--qr-paper);
+      border: 1px solid var(--rule);
+      padding: 0.75rem;
+    }
+    .modal-qr img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    /* =========================================================================
+       CHOREOGRAPHED MOTION LAYER (Progressive, zero flash, reduced-motion safe)
+       ========================================================================= */
+    @media (prefers-reduced-motion: no-preference) {
+      /* 1. Hero opening choreography: calm press-type rise + lens settle */
+      .eyebrow::before {
+        animation: drawRule 680ms var(--ease-expo) 80ms both;
+      }
+      .hero-title .line-mask:nth-child(1) .line-inner {
+        animation: riseLine 820ms var(--ease-expo) 120ms both;
+      }
+      .hero-title .line-mask:nth-child(2) .line-inner {
+        animation: riseLine 860ms var(--ease-expo) 230ms both;
+      }
+      .hero-stagger-1 { animation: softArrive 760ms var(--ease-expo) 320ms both; }
+      .hero-stagger-2 { animation: softArrive 760ms var(--ease-expo) 410ms both; }
+      .hero-stagger-3 { animation: softArrive 760ms var(--ease-expo) 500ms both; }
+      .hero-figure { animation: softArrive 900ms var(--ease-expo) 260ms both; }
+      .hero-figure-frame img { animation: lensSettle 1150ms var(--ease-expo) 220ms both; }
+      .ledger::before { animation: drawRule 900ms var(--ease-expo) 460ms both; }
+      .ledger-cell { animation: softArrive 680ms var(--ease-expo) both; }
+      .ledger-cell:nth-child(1) { animation-delay: 520ms; }
+      .ledger-cell:nth-child(2) { animation-delay: 580ms; }
+      .ledger-cell:nth-child(3) { animation-delay: 640ms; }
+      .ledger-cell:nth-child(4) { animation-delay: 700ms; }
+
+      @keyframes riseLine {
+        from { transform: translateY(108%); opacity: 0.01; }
+        to   { transform: translateY(0); opacity: 1; }
+      }
+      @keyframes softArrive {
+        from { opacity: 0; transform: translateY(14px); }
+        to   { opacity: 1; transform: translateY(0); }
+      }
+      @keyframes lensSettle {
+        from { transform: scale(1.06); }
+        to   { transform: scale(1); }
+      }
+      @keyframes drawRule {
+        from { transform: scaleX(0); }
+        to   { transform: scaleX(1); }
+      }
+
+      /* 2. Scroll-triggered architectural choreography */
+      .js-ready .reveal {
+        opacity: 0;
+        transform: translateY(18px);
+        transition: opacity 720ms var(--ease-expo), transform 720ms var(--ease-expo);
+      }
+      .js-ready .reveal.in-view {
+        opacity: 1;
+        transform: none;
+      }
+      .js-ready .reveal[data-delay="1"] { transition-delay: 70ms; }
+      .js-ready .reveal[data-delay="2"] { transition-delay: 140ms; }
+      .js-ready .reveal[data-delay="3"] { transition-delay: 210ms; }
+
+      /* Drawn horizontal lines on scroll */
+      .js-ready .cocreate-col::before {
+        transform: scaleX(0);
+        transition: transform 760ms var(--ease-expo);
+      }
+      .js-ready .cocreate-col.in-view::before {
+        transform: scaleX(1);
+      }
+
+      /* Ritual ink strike-through on shed titles when manifesto enters viewport */
+      .js-ready .shed-tag span::after {
+        transform: scaleX(0);
+        transition: transform 560ms var(--ease-expo);
+      }
+      .js-ready .shed-labels.in-view .shed-tag {
+        color: var(--ink-muted);
+      }
+      .js-ready .shed-labels.in-view .shed-tag:nth-child(1) span::after { transform: scaleX(1); transition-delay: 180ms; }
+      .js-ready .shed-labels.in-view .shed-tag:nth-child(2) span::after { transform: scaleX(1); transition-delay: 320ms; }
+      .js-ready .shed-labels.in-view .shed-tag:nth-child(3) span::after { transform: scaleX(1); transition-delay: 460ms; }
+      .js-ready .shed-labels.in-view .shed-tag:nth-child(4) span::after { transform: scaleX(1); transition-delay: 600ms; }
+    }
+
+    /* =========================================================================
+       RESPONSIVE BREAKPOINTS (1440 / 768 / 689 / 390 / 320 zero overflow)
+       ========================================================================= */
+    @media (max-width: 980px) {
+      .masthead-links { display: none; }
+      .hero-grid,
+      .split-4-8,
+      .manifesto-grid,
+      .calc-top,
+      .register-box,
+      .slot-feature {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .sticky-col { position: static; }
+      .colophon-vert { display: none; }
+      .hero-visual { grid-template-columns: minmax(0, 1fr); }
+      .ledger { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .ledger-cell {
+        border-right: none;
+        border-bottom: 1px solid var(--rule);
+        padding: 1.1rem 0.75rem 1.1rem 0;
+      }
+      .ledger-cell:not(:first-child) { padding-left: 0; }
+      .ledger-cell:nth-child(even) {
+        padding-left: 1.1rem;
+        border-left: 1px solid var(--rule);
+      }
+      .ledger-cell:nth-last-child(-n+2) { border-bottom: none; }
+      .cocreate-grid { grid-template-columns: minmax(0, 1fr); }
+      .calc-readout {
+        border-left: none;
+        border-top: 1px solid var(--rule);
+        padding-left: 0;
+        padding-top: 1.25rem;
+      }
+      .tier-ledger { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .tier-row:nth-child(2) { border-right: none; }
+      .tier-row:nth-child(-n+2) { border-bottom: 1px solid var(--rule); }
+      .policy-bar { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    @media (max-width: 640px) {
+      .brand-divider, .brand-edition { display: none; }
+      .slot {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.35rem;
+      }
+      .q-item { padding: 1.65rem 0 1.65rem 3.25rem; }
+      .q-num { font-size: 2.35rem; top: 1.55rem; left: 0.5rem; }
+      .tab-bar { width: 100%; justify-content: space-between; }
+      .tab-btn { flex: 1; padding: 0.55rem 0.5rem; text-align: center; }
+      .qr-pair { gap: 1rem; }
+      .floating-dock { padding: 0.35rem 0.4rem 0.35rem 0.7rem; }
+      .dock-link[data-hide-sm] { display: none; }
+      .dock-link { padding: 0.38rem 0.55rem; }
+    }
+
+    @media (max-width: 380px) {
+      .ledger { grid-template-columns: minmax(0, 1fr); }
+      .ledger-cell:nth-child(even) { padding-left: 0; border-left: none; }
+      .ledger-cell:nth-last-child(2) { border-bottom: 1px solid var(--rule); }
+      .tier-ledger { grid-template-columns: minmax(0, 1fr); }
+      .tier-row { border-right: none; border-bottom: 1px solid var(--rule); }
+      .tier-row:last-child { border-bottom: none; }
+      .qr-pair { grid-template-columns: minmax(0, 1fr); max-width: 240px; margin-inline: auto; }
+      .dock-nav { gap: 0; }
+      .dock-link { font-size: 0.75rem; padding: 0.35rem 0.42rem; }
+      .dock-cta { font-size: 0.75rem; padding: 0.45rem 0.85rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-rail" aria-hidden="true">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+
+  <!-- Editorial Corner Masthead -->
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="brand-mark" href="#top" aria-label="准有科言 首页">
+        <img src="./assets/logo-zhunyou.png" alt="准有科言" />
+        <span class="brand-divider" aria-hidden="true"></span>
+        <span class="brand-edition">首届 · 2027 寒假</span>
+      </a>
+      <div class="masthead-meta">
+        <nav class="masthead-links" aria-label="页内导航">
+          <a href="#questions">缘起</a>
+          <a href="#manifesto">公约</a>
+          <a href="#schedule">日程</a>
+          <a href="#pricing">费用拼团</a>
+          <a href="#faq">常见问答</a>
+        </nav>
+        <a class="masthead-action" href="#register">申请席位 ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- =======================================================================
+         HERO — Press-type rise + lens-settle visual
+         ======================================================================= -->
+    <section class="hero">
+      <div class="wrap">
+        <div class="hero-grid">
+          <div>
+            <div class="eyebrow">首届 AI 时代下硕博生成长论坛 · 北京</div>
+            <h1 class="hero-title">
+              <span class="line-mask"><span class="line-inner">自由与美<span class="dot">·</span></span></span>
+              <span class="line-mask"><span class="line-inner"><span class="nowrap">科研朋友圈</span></span></span>
+            </h1>
+            <p class="hero-subtitle hero-stagger-1">两天圆桌对谈，把科研还给人本身</p>
+            <p class="hero-lead hero-stagger-2">
+              由清华、北大、北航、北理工十余位在读硕博生自发发起，北京准有科技有限公司承办。不念 PPT、不按头衔排座次，我们邀约 80 位同路人坐成 8—10 桌圆桌，在寒假北京花两天时间，聊点真实的问题。
+            </p>
+            <div class="hero-cta-row hero-stagger-3">
+              <a class="btn-primary" href="https://wj.qq.com/s2/29053356/uo12/" target="_blank" rel="noopener">
+                <span>填写报名问卷</span>
+                <span class="arrow" aria-hidden="true">→</span>
+              </a>
+              <button class="link-quiet" type="button" id="openWechatBtn">
+                或扫码加工作人员微信拉群
+              </button>
+            </div>
+          </div>
+
+          <div class="hero-visual">
+            <figure class="hero-figure">
+              <div class="hero-figure-frame">
+                <img class="parallax-img" data-parallax="18" src="./assets/scene-desk.jpg" alt="冬夜书桌与科研手记水彩插画" />
+              </div>
+              <figcaption class="hero-figcaption">
+                <strong>冬夜书桌 · 第一届论坛视觉</strong>
+                <span class="mono">BEIJING / 80 SEATS</span>
+              </figcaption>
+            </figure>
+            <span class="colophon-vert" aria-hidden="true">在零与一之间 向真知生长</span>
+          </div>
+        </div>
+
+        <div class="ledger" data-enumerable="forum-facts">
+          <div class="ledger-cell">
+            <span class="ledger-k">论坛时间</span>
+            <span class="ledger-v is-accent mono">2027.01.16—17</span>
+            <span class="ledger-sub">周六、周日 · 两日全程</span>
+          </div>
+          <div class="ledger-cell">
+            <span class="ledger-k">举办城市</span>
+            <span class="ledger-v">北京</span>
+            <span class="ledger-sub">高校附近 / 青年空间（过审通知）</span>
+          </div>
+          <div class="ledger-cell">
+            <span class="ledger-k">参会规模</span>
+            <span class="ledger-v">限 80 人</span>
+            <span class="ledger-sub">报名审核制 · 1 月 10 日截止</span>
+          </div>
+          <div class="ledger-cell">
+            <span class="ledger-k">费用与拼团</span>
+            <span class="ledger-v">低至 <span class="mono">¥450</span> / 人</span>
+            <span class="ledger-sub">原价 ¥600 · 可开正规发票</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         SECTION 01 — APPLE-STYLE SCROLL-FOCUS THREE QUESTIONS
+         ======================================================================= -->
+    <section class="section section-hairline" id="questions">
+      <div class="wrap split-4-8">
+        <div class="sticky-col reveal">
+          <div class="sec-kicker"><span>01</span><span>/</span><span>WHY WE GATHER</span></div>
+          <h2 class="sec-title">两天时间，<br /><span class="nowrap">坐下来一起聊聊</span></h2>
+          <p class="sec-desc">
+            检索文献、处理图像、整理数据，交给 AI 之后，半天能出以前一周的活。可有些卡在心里的事一点没少。
+          </p>
+          <p class="origin-note">
+            我们自己也是从这些困惑里走过来的硕博生。不想居高临下讲方法论，只想把同样在思考的同龄人聚到一间屋子里，彼此照见。
+          </p>
+        </div>
+
+        <div class="q-list" id="questionList">
+          <article class="q-item is-focused reveal">
+            <span class="q-num" aria-hidden="true">壹</span>
+            <h3 class="q-head">AI 越用越快，为什么人反而更焦虑？</h3>
+            <p class="q-body">
+              当论文复现、代码调试越来越快，我们却常常在凌晨停下来问自己：到底在赶什么？这一场不端着、不粉饰，直接把日常里的课题卡顿、导师沟通、毕业压力和精神内耗摊开来聊。
+            </p>
+          </article>
+
+          <article class="q-item reveal" data-delay="1">
+            <span class="q-num" aria-hidden="true">贰</span>
+            <h3 class="q-head">工具越来越强，科研里什么不可替代？</h3>
+            <p class="q-body">
+              如果执行层的壁垒正在快速被抹平，真正稀缺的提出问题、判断价值、审美选择与科学哲学反思能力，该如何在日常课题里长出来？对毕业和长期科研训练究竟有什么真实帮助？
+            </p>
+          </article>
+
+          <article class="q-item reveal" data-delay="2">
+            <span class="q-num" aria-hidden="true">叁</span>
+            <h3 class="q-head">抛开焦虑和内卷，我们还能不能享受<span class="nowrap">科研本身？</span></h3>
+            <p class="q-body">
+              硕博生涯不只是简历上的过渡身份和求职敲门砖。在 AI 的辅助下，我们有没有可能更自由地提问、更从容地研究，重新找回当初被一个漂亮问题击中的那种好奇与喜悦？
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         SECTION 02 — INVERTED MANIFESTO WITH RITUAL STRIKE-THROUGH
+         ======================================================================= -->
+    <section class="manifesto" id="manifesto" data-surface="inverted">
+      <div class="wrap manifesto-grid">
+        <div class="reveal">
+          <div class="sec-kicker"><span>02</span><span>/</span><span>HOUSE RULES</span></div>
+          <h2 class="manifesto-title">进门前，<br /><span class="nowrap">先把头衔放门外</span></h2>
+          <p class="manifesto-text">
+            不问学校，不比文章，不表演优秀，也不评比高低。无论你刚进实验室、正卡在开题，还是临近毕业答辩，只要带着真实的思考和困惑来，这两天我们都在同一张圆桌上平等说话。
+          </p>
+          <div class="shed-labels reveal" aria-label="放下的标签">
+            <span class="shed-tag"><span>学校排名</span></span>
+            <span class="shed-tag"><span>导师头衔</span></span>
+            <span class="shed-tag"><span>论文数量</span></span>
+            <span class="shed-tag"><span>绩点与帽子</span></span>
+          </div>
+        </div>
+
+        <figure class="manifesto-media reveal" data-delay="1">
+          <div class="manifesto-media-frame">
+            <img class="parallax-img" data-parallax="20" src="./assets/scene-roundtable.jpg" alt="80人分组圆桌自由对谈插画" />
+          </div>
+          <figcaption>
+            <span>8—10 桌围坐圆桌 · 拒绝单向灌输</span>
+            <span class="mono">OFF THE RECORD</span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         SECTION 03 — INTERACTIVE SCHEDULE (Gliding Pill)
+         ======================================================================= -->
+    <section class="section" id="schedule">
+      <div class="wrap">
+        <div class="sched-top reveal">
+          <div>
+            <div class="sec-kicker"><span>03</span><span>/</span><span>PROGRAM</span></div>
+            <h2 class="sec-title">两天怎么聊</h2>
+          </div>
+          <div class="tab-bar" id="scheduleTabBar" role="tablist" aria-label="日程切换">
+            <div class="tab-glider" id="tabGlider" aria-hidden="true"></div>
+            <button class="tab-btn" type="button" role="tab" aria-selected="true" data-day-filter="all">两日全景</button>
+            <button class="tab-btn" type="button" role="tab" aria-selected="false" data-day-filter="day1">DAY 1 · 周六</button>
+            <button class="tab-btn" type="button" role="tab" aria-selected="false" data-day-filter="day2">DAY 2 · 周日</button>
+          </div>
+        </div>
+
+        <div class="day-block" data-day-panel="day1">
+          <div class="day-head">
+            <div class="day-head-left">
+              <span class="day-code">DAY 01</span>
+              <h3 class="day-date">1 月 16 日 · 周六</h3>
+            </div>
+            <span class="day-mood">不念 PPT · 围坐直接聊</span>
+          </div>
+
+          <div class="slot">
+            <div class="slot-time">08:30 – 12:30</div>
+            <div>
+              <h4 class="slot-title">签到破冰 · 硕博日常困境与成长之道</h4>
+              <p class="slot-desc">放下陌生感，从各自手头最真实的问题切入——心态调节、导师沟通、方向选择与科研思维，听听不同学科的同龄人如何走过低谷。</p>
+            </div>
+          </div>
+
+          <div class="slot">
+            <div class="slot-time">14:00 – 17:30</div>
+            <div>
+              <h4 class="slot-title">科学哲学圆桌 · AI 时代，人凭什么不可替代</h4>
+              <p class="slot-desc">回到科研底层思维：提问的品味、价值的判断、逻辑的审美，一起讨论技术高速迭代之下，研究者的长期护城河究竟是什么。</p>
+            </div>
+          </div>
+
+          <div class="slot-feature reveal">
+            <div>
+              <span class="slot-feature-time">19:00 – 21:00 · SPECIAL SESSION</span>
+              <h4 class="slot-title">科研之美 · 夜谈</h4>
+              <p class="slot-desc">
+                带一张你喜欢的实验图、一个惊艳过你的公式，或一段哭笑不得的踩坑经历。每人 3—5 分钟自愿分享，不设评委、不打分，在冬夜灯光下围坐聊聊让你依然热爱探索的瞬间。
+              </p>
+            </div>
+            <div class="slot-feature-frame">
+              <img class="parallax-img" data-parallax="16" src="./assets/scene-night.jpg" alt="科研之美夜谈围坐分享插画" />
+            </div>
+          </div>
+        </div>
+
+        <div class="day-block" data-day-panel="day2">
+          <div class="day-head">
+            <div class="day-head-left">
+              <span class="day-code">DAY 02</span>
+              <h3 class="day-date">1 月 17 日 · 周日</h3>
+            </div>
+            <span class="day-mood">看见方向 · 认识同路人</span>
+          </div>
+
+          <div class="slot">
+            <div class="slot-time">08:30 – 12:30</div>
+            <div>
+              <h4 class="slot-title">AI 时代，硕博生可以怎样研究、怎样生活</h4>
+              <p class="slot-desc">把工具放回正确的位置：理性认清 AI 的能力边界与常见误区，探索把学术研究过成一种自主、丰盈生活方式的可能。</p>
+            </div>
+          </div>
+
+          <div class="slot">
+            <div class="slot-time">14:00 – 17:30</div>
+            <div>
+              <h4 class="slot-title">升学求职路径 × AI 科研实战</h4>
+              <p class="slot-desc">拆解课题叙事搭建与申博/求职底层逻辑，交流一线可复用的 AI 辅助科研工作流，把两天的思考落回下周就能用上的行动。</p>
+            </div>
+          </div>
+
+          <div class="slot">
+            <div class="slot-time">19:00 – 21:00</div>
+            <div>
+              <h4 class="slot-title">自由交流之夜 · 接着聊没说完的，认识隔壁方向的同龄人</h4>
+              <p class="slot-desc">没有固定议程，端杯热茶串串桌，和这两天最有共鸣的朋友把没聊尽兴的话题续上，带走一群能长期对话的科研同路人。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         SECTION 04 — CO-CREATION
+         ======================================================================= -->
+    <section class="section section-hairline" id="cocreate">
+      <div class="wrap">
+        <div class="reveal">
+          <div class="sec-kicker"><span>04</span><span>/</span><span>CO-CREATION</span></div>
+          <h2 class="sec-title">第一届一起办，<span class="nowrap">三种方式欢迎参与</span></h2>
+          <p class="sec-desc">这不是一场你买票坐台下听讲的商业大会。第一届「科研朋友圈」，由所有走进来的人共同定义。</p>
+        </div>
+
+        <div class="cocreate-grid">
+          <div class="cocreate-col reveal" data-delay="1">
+            <span class="cocreate-num">01 / TOPIC</span>
+            <h3 class="cocreate-title">共定议题</h3>
+            <p class="cocreate-text">最近卡在什么问题、最想和哪类背景的同学或嘉宾对谈？进群直接提，高频真问题会直接写进圆桌讨论提纲。</p>
+          </div>
+
+          <div class="cocreate-col reveal" data-delay="2">
+            <span class="cocreate-num">02 / NIGHT TALK</span>
+            <h3 class="cocreate-title">夜谈报名</h3>
+            <p class="cocreate-text">报名「科研之美·夜谈」5 分钟闪电分享——一张拍糊了却藏着发现的电镜图、一条优雅的推导，或一次彻底推翻重来的实验。</p>
+          </div>
+
+          <div class="cocreate-col reveal" data-delay="3">
+            <span class="cocreate-num">03 / TABLE HOST</span>
+            <h3 class="cocreate-title">做圆桌长</h3>
+            <p class="cocreate-text">如果你喜欢串话、倾听，欢迎自荐担任一桌圆桌长，帮同桌打开话匣子、把讨论引向更深处，让大家聊得更放开。</p>
+          </div>
+        </div>
+
+        <div class="shared-strip reveal">
+          <span class="shared-label">会后全员共享</span>
+          <div class="shared-items">
+            <span>论坛文字实录</span>
+            <span>·</span>
+            <span>AI 科研资料包</span>
+            <span>·</span>
+            <span>80 人长期交流群</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         SECTION 05 — PRICING & ROLLING GROUP CALCULATOR
+         ======================================================================= -->
+    <section class="section section-hairline" id="pricing">
+      <div class="wrap">
+        <div class="reveal">
+          <div class="sec-kicker"><span>05</span><span>/</span><span>REGISTRATION &amp; FEE</span></div>
+          <h2 class="sec-title">报名与拼团费用</h2>
+          <p class="sec-desc">喊上同门、室友或进交流群组队同行，最高每人直省 150 元。两日全程含茶歇，可开具正规发票。</p>
+        </div>
+
+        <div class="pricing-shell reveal">
+          <div class="calc-top">
+            <div>
+              <span class="calc-label">选择同行人数，实时试算拼团价</span>
+              <div class="tier-selector" role="group" aria-label="拼团人数选择">
+                <button class="tier-chip" type="button" data-tier="1" aria-pressed="false">1 人报名</button>
+                <button class="tier-chip" type="button" data-tier="2" aria-pressed="false">2 人同行</button>
+                <button class="tier-chip" type="button" data-tier="3" aria-pressed="false">3 人同行</button>
+                <button class="tier-chip" type="button" data-tier="4" aria-pressed="true">4 人同行</button>
+                <button class="tier-chip" type="button" data-tier="5" aria-pressed="false">5 人及以上</button>
+              </div>
+              <p class="calc-hint" id="calcHint">暂时单人也别担心，可以先加工作人员微信进交流群找同校或同方向小伙伴拼团。</p>
+            </div>
+
+            <div class="calc-readout" aria-live="polite">
+              <div class="price-figure">
+                <span class="price-currency" id="priceCurrency">¥</span>
+                <span class="price-num" id="priceNum">450</span>
+                <span class="price-unit" id="priceUnit">/ 人（两日全程）</span>
+              </div>
+              <div class="price-saving" id="priceSaving">每人立省 ¥150 · 4 人拼团最优价</div>
+              <div class="price-total" id="priceTotal">4 人同行合计 ¥1,800（原价 ¥2,400）</div>
+            </div>
+          </div>
+
+          <div class="tier-ledger" data-enumerable="pricing-tiers">
+            <div class="tier-row" data-tier-row="1">
+              <div class="tier-row-name">1 人报名</div>
+              <div class="tier-row-price">¥600</div>
+              <div class="tier-row-note">两日全程原价</div>
+            </div>
+            <div class="tier-row" data-tier-row="2">
+              <div class="tier-row-name">2 人同行</div>
+              <div class="tier-row-price">¥550</div>
+              <div class="tier-row-note">每人省 ¥50</div>
+            </div>
+            <div class="tier-row" data-tier-row="3">
+              <div class="tier-row-name">3 人同行</div>
+              <div class="tier-row-price">¥500</div>
+              <div class="tier-row-note">每人省 ¥100</div>
+            </div>
+            <div class="tier-row is-best is-active" data-tier-row="4">
+              <div class="tier-row-name">4 人同行</div>
+              <div class="tier-row-price">¥450</div>
+              <div class="tier-row-note">每人省 ¥150</div>
+            </div>
+          </div>
+
+          <div class="policy-bar">
+            <div><strong>费用包含：</strong>两日全程参会席位与茶歇（不含午餐）；5 人及以上团购价可单独联系工作人员。</div>
+            <div><strong>截止时间：</strong>2027 年 1 月 10 日截止报名（限 80 人，额满提前截止，以先到为准）。</div>
+            <div><strong>开票说明：</strong>北京准有科技有限公司承办，可为学校或单位开具正规发票。</div>
+            <div><strong>退费说明：</strong>报名截止（1 月 10 日）后不接受退款；因主办方原因取消，全额退款。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         SECTION 06 — SMOOTH ACCORDION FAQ
+         ======================================================================= -->
+    <section class="section section-hairline" id="faq">
+      <div class="wrap split-4-8">
+        <div class="sticky-col reveal">
+          <div class="sec-kicker"><span>06</span><span>/</span><span>FAQ</span></div>
+          <h2 class="sec-title">你可能想先确认的<span class="nowrap">几件事</span></h2>
+          <p class="sec-desc">还有没覆盖到的细节，欢迎直接扫码加工作人员微信，无论报名与否都可以先进群聊聊。</p>
+        </div>
+
+        <div class="faq-list reveal">
+          <div class="faq-item is-open">
+            <button class="faq-trigger" type="button" aria-expanded="true">
+              <span>刚研一或还没发过顶刊，适合来参加吗？</span>
+              <span class="faq-icon" aria-hidden="true"></span>
+            </button>
+            <div class="faq-body-wrap">
+              <div class="faq-body-inner">
+                <div class="faq-answer">
+                  非常欢迎。这里不按学校排名、论文数量或资历设门槛，只要你是正在读研、读博（或准备步入科研训练）的同学，对 AI 时代下的科研方向、心态或方法有真实思考，就能在这里找到同频的人。
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-trigger" type="button" aria-expanded="false">
+              <span>目前只有我一个人，怎么凑 2—4 人拼团？</span>
+              <span class="faq-icon" aria-hidden="true"></span>
+            </button>
+            <div class="faq-body-wrap">
+              <div class="faq-body-inner">
+                <div class="faq-answer">
+                  直接扫页面下方右侧二维码加工作人员微信拉你进交流群，群里随时可以发消息找同校、同城或同方向的小伙伴组队，凑满 2—4 人即可按对应拼团价缴费。
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-trigger" type="button" aria-expanded="false">
+              <span>为什么采用报名审核制？大概多久出结果？</span>
+              <span class="faq-icon" aria-hidden="true"></span>
+            </button>
+            <div class="faq-body-wrap">
+              <div class="faq-body-inner">
+                <div class="faq-answer">
+                  因为每场严格控制在 80 人以内，希望保证圆桌上不同学科背景均衡、大家都是真正带着问题来交流的同路人。填写问卷约需 2 分钟，工作人员会尽快审核并通过微信联系你。
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-trigger" type="button" aria-expanded="false">
+              <span>具体场地在哪里？能否开学校报销用的正规发票？</span>
+              <span class="faq-icon" aria-hidden="true"></span>
+            </button>
+            <div class="faq-body-wrap">
+              <div class="faq-body-inner">
+                <div class="faq-answer">
+                  场地选在北京高校附近交通便利的青年空间，审核通过后将第一时间在群内和私信发送精确地址与交通指引。论坛由北京准有科技有限公司正式承办，可按学校或课题组要求开具正规发票。
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-trigger" type="button" aria-expanded="false">
+              <span>除了这个官网，还有适合发微信的互动邀请函吗？</span>
+              <span class="faq-icon" aria-hidden="true"></span>
+            </button>
+            <div class="faq-body-wrap">
+              <div class="faq-body-inner">
+                <div class="faq-answer">
+                  有的，你可以打开我们的 <a href="https://zhunyou-forum.werdenai.com/" target="_blank" rel="noopener">H5 互动邀请函 ↗</a>，体验故事化翻页并生成你的专属论坛通行证；转发给同门或课题组群时，直接附本官网链接会更方便大家查阅完整日程与费用。
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         SECTION 07 — REGISTRATION & DUAL SYMMETRIC QR
+         ======================================================================= -->
+    <section class="section section-hairline" id="register">
+      <div class="wrap">
+        <div class="register-box reveal">
+          <div>
+            <div class="sec-kicker"><span>07</span><span>/</span><span>JOIN US</span></div>
+            <h2 class="sec-title">写下你最卡的问题，<br /><span class="nowrap">一月北京见</span></h2>
+            <p class="sec-desc">
+              2 分钟填写报名问卷锁定审核席位；如果还在观望、想先看看大家聊什么或找小伙伴拼团，也非常欢迎扫码加工作人员微信进交流群。
+            </p>
+            <div class="register-actions">
+              <a class="btn-primary" href="https://wj.qq.com/s2/29053356/uo12/" target="_blank" rel="noopener">
+                <span>前往报名问卷</span>
+                <span class="arrow" aria-hidden="true">→</span>
+              </a>
+              <button class="btn-ghost" type="button" id="copyLinkBtn">
+                复制官网链接转发给同门
+              </button>
+            </div>
+            <p class="share-feedback" id="shareFeedback" role="status" aria-live="polite"></p>
+          </div>
+
+          <div class="qr-pair">
+            <div class="qr-card">
+              <button class="qr-frame" type="button" data-zoom-qr="./assets/qr-signup.png" data-zoom-title="扫码填写报名问卷" data-zoom-sub="2 分钟锁定席位 · 1 月 10 日截止" aria-label="放大查看报名问卷二维码">
+                <img src="./assets/qr-signup.png" alt="报名问卷二维码" />
+              </button>
+              <div class="qr-title">扫码填写报名问卷</div>
+              <div class="qr-sub">2 分钟锁定席位 · 1 月 10 日截止</div>
+            </div>
+
+            <div class="qr-card">
+              <button class="qr-frame" type="button" data-zoom-qr="./assets/qr-wechat.png" data-zoom-title="扫码加微信拉群" data-zoom-sub="共定议题、找同门拼团交流（长按或微信扫一扫）" aria-label="放大查看工作人员微信二维码">
+                <img src="./assets/qr-wechat.png" alt="工作人员个人微信二维码" />
+              </button>
+              <div class="qr-title">扫码加微信拉群</div>
+              <div class="qr-sub">共定议题、找同门拼团交流</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div class="footer-brand">
+        <img src="./assets/logo-zhunyou.png" alt="准有科言" />
+        <span>·</span>
+        <span>北京准有科技有限公司承办</span>
+      </div>
+      <div class="footer-meta">
+        <span>走近科学家，发现科学之美</span>
+        <span class="mono">2027.01.16—17 · BEIJING</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Bottom Floating Capsule Dock -->
+  <nav class="floating-dock" id="floatingDock" aria-label="快速导航">
+    <div class="dock-nav">
+      <a class="dock-link" href="#questions">缘起</a>
+      <a class="dock-link" href="#manifesto" data-hide-sm>公约</a>
+      <a class="dock-link" href="#schedule">日程</a>
+      <a class="dock-link" href="#pricing">费用</a>
+      <a class="dock-link" href="#faq" data-hide-sm>问答</a>
+    </div>
+    <a class="dock-cta" href="#register">立即报名</a>
+  </nav>
+
+  <!-- QR Zoom Modal -->
+  <div class="modal-backdrop" id="qrModal" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-panel">
+      <button class="modal-close" type="button" id="closeModalBtn" aria-label="关闭弹窗">×</button>
+      <h3 class="serif" id="modalTitle">扫码加微信拉群</h3>
+      <div class="modal-qr">
+        <img id="modalImg" src="./assets/qr-wechat.png" alt="二维码放大图" />
+      </div>
+      <p class="qr-sub" id="modalSub">微信扫一扫或手机长按识别，备注「科研朋友圈」优先通过</p>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      document.documentElement.classList.add('js-ready');
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // =======================================================================
+      // 1. FRAME-RATE-INDEPENDENT DAMPED SCROLL ENGINE (Progress + Parallax + Focus)
+      //    Uses val += (target - val) * (1 - Math.exp(-K * dt)) for silky 60fps
+      // =======================================================================
+      const progressBar = document.getElementById('progressBar');
+      const floatingDock = document.getElementById('floatingDock');
+      const regSec = document.getElementById('register');
+      const sections = ['questions', 'manifesto', 'schedule', 'pricing', 'faq', 'register']
+        .map((id) => document.getElementById(id))
+        .filter(Boolean);
+      const dockLinks = Array.from(document.querySelectorAll('.dock-link'));
+
+      // Parallax image state
+      const parallaxNodes = Array.from(document.querySelectorAll('[data-parallax]')).map((el) => ({
+        el,
+        amp: Number(el.getAttribute('data-parallax')) || 16,
+        cur: 0,
+        target: 0
+      }));
+
+      // Apple-style scroll-focused Three Questions
+      const qList = document.getElementById('questionList');
+      const qItems = Array.from(document.querySelectorAll('#questionList .q-item'));
+
+      let progressCur = 0;
+      let progressTarget = 0;
+      let rafId = null;
+      let lastTs = 0;
+
+      function computeScrollTargets() {
+        const scrollTop = window.scrollY || document.documentElement.scrollTop;
+        const vh = window.innerHeight || 900;
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
+        progressTarget = Math.min(1, Math.max(0, scrollTop / maxScroll));
+
+        // Floating dock visibility (enters after hero, bows out at register)
+        const nearBottom = regSec ? (scrollTop + vh >= regSec.offsetTop + 180) : false;
+        floatingDock.classList.toggle('is-visible', scrollTop > 420 && !nearBottom);
+
+        // Active section highlight in floating dock
+        let currentId = '';
+        const marker = scrollTop + vh * 0.35;
+        for (const sec of sections) {
+          if (sec.offsetTop <= marker) currentId = sec.id;
+        }
+        dockLinks.forEach((link) => {
+          link.classList.toggle('is-current', link.getAttribute('href') === '#' + currentId);
+        });
+
+        // Question focus choreography when Questions section is in view
+        if (qList && qItems.length) {
+          const listRect = qList.getBoundingClientRect();
+          const inZone = listRect.top < vh * 0.72 && listRect.bottom > vh * 0.22;
+          qList.classList.toggle('has-focus', inZone);
+          if (inZone) {
+            const centerY = vh * 0.46;
+            let bestItem = qItems[0];
+            let bestDist = Infinity;
+            qItems.forEach((item) => {
+              const r = item.getBoundingClientRect();
+              const d = Math.abs((r.top + r.bottom) * 0.5 - centerY);
+              if (d < bestDist) {
+                bestDist = d;
+                bestItem = item;
+              }
+            });
+            qItems.forEach((item) => item.classList.toggle('is-focused', item === bestItem));
+          } else {
+            qItems.forEach((item, idx) => item.classList.toggle('is-focused', idx === 0));
+          }
+        }
+
+        // Compute normalized parallax targets (-1..+1 relative to viewport center)
+        if (!reducedMotion) {
+          parallaxNodes.forEach((node) => {
+            const box = node.el.parentElement.getBoundingClientRect();
+            const norm = ((box.top + box.height * 0.5) - vh * 0.5) / (vh * 0.65);
+            const clamped = Math.max(-1, Math.min(1, norm));
+            node.target = clamped * node.amp;
+          });
+        }
+
+        if (reducedMotion) {
+          progressBar.style.transform = `scaleX(${progressTarget.toFixed(4)})`;
+        } else if (!rafId) {
+          lastTs = performance.now();
+          rafId = requestAnimationFrame(tickMotion);
+        }
+      }
+
+      function tickMotion(ts) {
+        const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+        lastTs = ts;
+        const alpha = 1 - Math.exp(-11 * dt);
+
+        let moving = false;
+        const dp = progressTarget - progressCur;
+        if (Math.abs(dp) > 0.0004) {
+          progressCur += dp * alpha;
+          moving = true;
+        } else {
+          progressCur = progressTarget;
+        }
+        progressBar.style.transform = `scaleX(${progressCur.toFixed(4)})`;
+
+        parallaxNodes.forEach((node) => {
+          const d = node.target - node.cur;
+          if (Math.abs(d) > 0.08) {
+            node.cur += d * alpha;
+            moving = true;
+          } else {
+            node.cur = node.target;
+          }
+          node.el.style.transform = `translate3d(0, ${node.cur.toFixed(2)}px, 0)`;
+        });
+
+        if (moving) {
+          rafId = requestAnimationFrame(tickMotion);
+        } else {
+          rafId = null;
+        }
+      }
+
+      window.addEventListener('scroll', computeScrollTargets, { passive: true });
+      window.addEventListener('resize', computeScrollTargets, { passive: true });
+      computeScrollTargets();
+
+      // =======================================================================
+      // 2. INTERSECTION OBSERVER REVEALS (Including Ritual Strike-Through)
+      // =======================================================================
+      const reveals = document.querySelectorAll('.reveal');
+      if ('IntersectionObserver' in window && !reducedMotion) {
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('in-view');
+              io.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12, rootMargin: '0px 0px -36px 0px' });
+        reveals.forEach((el) => io.observe(el));
+      } else {
+        reveals.forEach((el) => el.classList.add('in-view'));
+      }
+
+      // =======================================================================
+      // 3. SCHEDULE TABS WITH LINEAR-STYLE GLIDING PILL
+      // =======================================================================
+      const tabBar = document.getElementById('scheduleTabBar');
+      const tabGlider = document.getElementById('tabGlider');
+      const tabBtns = Array.from(document.querySelectorAll('[data-day-filter]'));
+      const dayPanels = Array.from(document.querySelectorAll('[data-day-panel]'));
+
+      function moveGlider(activeBtn) {
+        if (!tabBar || !tabGlider || !activeBtn) return;
+        const barRect = tabBar.getBoundingClientRect();
+        const btnRect = activeBtn.getBoundingClientRect();
+        const x = btnRect.left - barRect.left;
+        tabGlider.style.width = `${btnRect.width.toFixed(1)}px`;
+        tabGlider.style.transform = `translate3d(${x.toFixed(1)}px, 0, 0)`;
+        tabBar.classList.add('has-glider');
+        tabGlider.classList.add('is-ready');
+      }
+
+      tabBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-day-filter');
+          tabBtns.forEach((b) => b.setAttribute('aria-selected', String(b === btn)));
+          moveGlider(btn);
+          dayPanels.forEach((panel) => {
+            const name = panel.getAttribute('data-day-panel');
+            const show = target === 'all' || name === target;
+            panel.hidden = !show;
+            if (show && !reducedMotion) {
+              panel.classList.remove('is-entering');
+              void panel.offsetWidth;
+              panel.classList.add('is-entering');
+            }
+          });
+        });
+      });
+
+      const initActiveTab = tabBtns.find((b) => b.getAttribute('aria-selected') === 'true');
+      requestAnimationFrame(() => moveGlider(initActiveTab));
+      window.addEventListener('resize', () => {
+        const cur = tabBtns.find((b) => b.getAttribute('aria-selected') === 'true');
+        moveGlider(cur);
+      }, { passive: true });
+
+      // =======================================================================
+      // 4. INTERACTIVE PRICING CALCULATOR WITH SMOOTH ROLLING NUMBER
+      // =======================================================================
+      const TIERS = {
+        1: { val: 600, unit: '600', cur: '¥', suffix: '/ 人（两日全程）', save: '两日全程原价 · 含茶歇可开发票', total: '单人总计 ¥600（进群找同门拼团可低至 ¥450/人）', hint: '暂时单人也别担心，可以先加工作人员微信进交流群找同校或同方向小伙伴拼团。' },
+        2: { val: 550, unit: '550', cur: '¥', suffix: '/ 人（两日全程）', save: '每人立省 ¥50 · 2 人同行拼团价', total: '2 人同行合计 ¥1,100（原价 ¥1,200，共省 ¥100）', hint: '和一位同门或课题组朋友结伴同行，两日全程立享 550 元/人。' },
+        3: { val: 500, unit: '500', cur: '¥', suffix: '/ 人（两日全程）', save: '每人立省 ¥100 · 3 人同行拼团价', total: '3 人同行合计 ¥1,500（原价 ¥1,800，共省 ¥300）', hint: '三人小队同行，每人立省 100 元，会后可按各自需求分别开票。' },
+        4: { val: 450, unit: '450', cur: '¥', suffix: '/ 人（两日全程）', save: '每人立省 ¥150 · 4 人拼团最优价', total: '4 人同行合计 ¥1,800（原价 ¥2,400，共省 ¥600）', hint: '最受欢迎档位：自己约好或在群里拼满 4 人，立享 450 元/人最低价。' },
+        5: { val: null, unit: '团购洽谈', cur: '', suffix: '（5 人及以上）', save: '课题组 / 学院 / 社团批量报名专属方案', total: '请扫码加工作人员微信单独沟通团购价与统一开票事宜', hint: '支持实验室、课题组或同学群 5 人以上集体报名，可统一开具单位发票。' }
+      };
+      const tierChips = document.querySelectorAll('[data-tier]');
+      const tierRows = document.querySelectorAll('[data-tier-row]');
+      const elCur = document.getElementById('priceCurrency');
+      const elNum = document.getElementById('priceNum');
+      const elUnit = document.getElementById('priceUnit');
+      const elSave = document.getElementById('priceSaving');
+      const elTotal = document.getElementById('priceTotal');
+      const elHint = document.getElementById('calcHint');
+
+      let currentNumericPrice = 450;
+      let priceRaf = null;
+
+      function animatePriceTo(targetVal) {
+        if (priceRaf) cancelAnimationFrame(priceRaf);
+        if (reducedMotion || targetVal === null || currentNumericPrice === null) {
+          currentNumericPrice = targetVal;
+          elNum.textContent = targetVal === null ? '团购洽谈' : String(targetVal);
+          return;
+        }
+        const startVal = currentNumericPrice;
+        const startTs = performance.now();
+        const duration = 280;
+        function step(now) {
+          const t = Math.min(1, (now - startTs) / duration);
+          const eased = 1 - Math.pow(1 - t, 3);
+          const val = Math.round(startVal + (targetVal - startVal) * eased);
+          elNum.textContent = String(val);
+          if (t < 1) {
+            priceRaf = requestAnimationFrame(step);
+          } else {
+            currentNumericPrice = targetVal;
+            elNum.textContent = String(targetVal);
+            priceRaf = null;
+          }
+        }
+        priceRaf = requestAnimationFrame(step);
+      }
+
+      function selectTier(n) {
+        const info = TIERS[n];
+        if (!info) return;
+        tierChips.forEach((c) => c.setAttribute('aria-pressed', String(c.getAttribute('data-tier') === String(n))));
+        tierRows.forEach((r) => r.classList.toggle('is-active', r.getAttribute('data-tier-row') === String(n)));
+        elCur.textContent = info.cur;
+        elUnit.textContent = info.suffix;
+        elSave.textContent = info.save;
+        elTotal.textContent = info.total;
+        elHint.textContent = info.hint;
+        animatePriceTo(info.val);
+      }
+      tierChips.forEach((chip) => chip.addEventListener('click', () => selectTier(Number(chip.getAttribute('data-tier')))));
+      tierRows.forEach((row) => row.addEventListener('click', () => selectTier(Number(row.getAttribute('data-tier-row')))));
+
+      // =======================================================================
+      // 5. SMOOTH GRID-ROW ACCORDION FAQ
+      // =======================================================================
+      document.querySelectorAll('.faq-item').forEach((item) => {
+        const trigger = item.querySelector('.faq-trigger');
+        trigger.addEventListener('click', () => {
+          const willOpen = !item.classList.contains('is-open');
+          item.classList.toggle('is-open', willOpen);
+          trigger.setAttribute('aria-expanded', String(willOpen));
+        });
+      });
+
+      // =======================================================================
+      // 6. QR MODAL & ONE-CLICK SHARE LINK
+      // =======================================================================
+      const qrModal = document.getElementById('qrModal');
+      const modalImg = document.getElementById('modalImg');
+      const modalTitle = document.getElementById('modalTitle');
+      const modalSub = document.getElementById('modalSub');
+      const closeModalBtn = document.getElementById('closeModalBtn');
+
+      function openQrModal(src, title, sub) {
+        modalImg.src = src;
+        modalTitle.textContent = title;
+        modalSub.textContent = sub;
+        qrModal.hidden = false;
+        document.body.style.overflow = 'hidden';
+      }
+      function closeQrModal() {
+        qrModal.hidden = true;
+        document.body.style.overflow = '';
+      }
+      document.querySelectorAll('[data-zoom-qr]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          openQrModal(
+            btn.getAttribute('data-zoom-qr'),
+            btn.getAttribute('data-zoom-title'),
+            btn.getAttribute('data-zoom-sub')
+          );
+        });
+      });
+      document.getElementById('openWechatBtn').addEventListener('click', () => {
+        openQrModal('./assets/qr-wechat.png', '扫码加工作人员微信拉群', '了解详情、找同门拼团或提前提议题，都可以先进群聊聊');
+      });
+      closeModalBtn.addEventListener('click', closeQrModal);
+      qrModal.addEventListener('click', (e) => {
+        if (e.target === qrModal) closeQrModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !qrModal.hidden) closeQrModal();
+      });
+
+      const copyBtn = document.getElementById('copyLinkBtn');
+      const shareFeedback = document.getElementById('shareFeedback');
+      copyBtn.addEventListener('click', async () => {
+        const url = window.location.href;
+        try {
+          await navigator.clipboard.writeText(url);
+          shareFeedback.textContent = '已复制当前官网链接，可直接贴到微信群或朋友圈。';
+        } catch {
+          shareFeedback.textContent = '请直接复制浏览器地址栏链接转发给同门。';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
