@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import csv
 import io
+import json
 import os
 import re
 import secrets
@@ -165,27 +166,48 @@ async def notify_feishu(order: sqlite3.Row) -> None:
         pass
 
 
+def _clean_cn_phone(v: str) -> str:
+    clean = re.sub(r"[\s\-]", "", v)
+    if clean.startswith("+86"):
+        clean = clean[3:]
+    elif clean.startswith("86") and len(clean) == 13:
+        clean = clean[2:]
+    if not re.match(r"^1[3-9]\d{9}$", clean):
+        raise ValueError("请输入正确的 11 位中国大陆手机号")
+    return clean
+
+
+class CompanionInfo(BaseModel):
+    name: str = Field(..., min_length=1, max_length=40)
+    phone: str = Field(..., min_length=6, max_length=20)
+    wechat: str = Field(..., min_length=2, max_length=50)
+    affiliation: str = Field(..., min_length=2, max_length=100)
+
+    @field_validator("phone")
+    @classmethod
+    def check_phone(cls, v: str) -> str:
+        return _clean_cn_phone(v)
+
+
 class CreateOrderReq(BaseModel):
     name: str = Field(..., min_length=1, max_length=40)
     phone: str = Field(..., min_length=6, max_length=20)
     wechat: str = Field(..., min_length=2, max_length=50)
     affiliation: str = Field(..., min_length=2, max_length=100)
     people_count: int = Field(..., ge=1, le=4)
+    companions: List[CompanionInfo] = Field(default_factory=list)
     channel: Literal["wechat", "alipay"] = "wechat"
     need_invoice: bool = False
     invoice_title: str = Field("", max_length=100)
     invoice_tax_id: str = Field("", max_length=40)
     invoice_email: str = Field("", max_length=80)
     question_note: str = Field("", max_length=400)
-    companions_note: str = Field("", max_length=200)
+    companions_note: str = Field("", max_length=500)
 
     @field_validator("phone")
     @classmethod
     def check_phone(cls, v: str) -> str:
-        clean = re.sub(r"[\s\-]", "", v)
-        if not re.match(r"^1[3-9]\d{9}$", clean):
-            raise ValueError("请输入正确的 11 位中国大陆手机号")
-        return clean
+        return _clean_cn_phone(v)
 
 
 @app.get("/api/health")
@@ -218,11 +240,30 @@ def api_quota():
 
 @app.post("/api/orders")
 async def api_create_order(req: CreateOrderReq):
+    expected_companions = req.people_count - 1
+    if len(req.companions) != expected_companions:
+        raise HTTPException(
+            status_code=422,
+            detail=f"您选择了 {req.people_count} 人同行，请完整填写其余 {expected_companions} 位同行伙伴的姓名、手机号、微信号与院校专业。",
+        )
+
     unit_price = TIER_UNIT_PRICE[req.people_count]
     total_amount = unit_price * req.people_count
     order_no = make_order_no()
     created_at = now_iso()
     expires_at = (datetime.now() + timedelta(minutes=15)).strftime("%Y-%m-%d %H:%M:%S")
+    companions_serialized = json.dumps(
+        [
+            {
+                "name": c.name.strip(),
+                "phone": c.phone,
+                "wechat": c.wechat.strip(),
+                "affiliation": c.affiliation.strip(),
+            }
+            for c in req.companions
+        ],
+        ensure_ascii=False,
+    )
 
     with db_conn() as conn:
         stats = get_seat_stats(conn)
@@ -271,7 +312,7 @@ async def api_create_order(req: CreateOrderReq):
                 req.invoice_tax_id.strip(),
                 req.invoice_email.strip(),
                 req.question_note.strip(),
-                req.companions_note.strip(),
+                companions_serialized,
                 code_url,
                 created_at,
                 expires_at,
@@ -407,18 +448,33 @@ def api_admin_export_csv(
     buf.write("\ufeff")  # UTF-8 BOM for clean Excel Chinese display
     writer = csv.writer(buf)
     writer.writerow([
-        "订单号", "电子凭证号", "支付状态", "姓名", "手机号", "微信号", "院校/单位与专业",
-        "同行人数", "单价(元)", "实付总额(元)", "支付渠道", "支付模式",
-        "是否开票", "发票抬头", "税号", "开票邮箱", "同行人备注", "最想聊的问题",
+        "订单号", "电子凭证号", "支付状态", "参会身份", "姓名", "手机号", "微信号", "院校/单位与专业",
+        "订单人数", "单价(元)", "订单实付总额(元)", "支付渠道", "支付模式",
+        "是否开票", "发票抬头", "税号", "开票邮箱", "最想聊的问题",
         "下单时间", "支付时间", "商户流水号"
     ])
     for r in rows:
         writer.writerow([
-            r["order_no"], r["ticket_code"] or "", r["status"], r["name"], r["phone"], r["wechat"], r["affiliation"],
+            r["order_no"], r["ticket_code"] or "", r["status"], "主报名人",
+            r["name"], r["phone"], r["wechat"], r["affiliation"],
             r["people_count"], r["unit_price"], r["total_amount"], r["channel"], r["pay_mode"],
             "是" if r["need_invoice"] else "否", r["invoice_title"], r["invoice_tax_id"], r["invoice_email"],
-            r["companions_note"], r["question_note"], r["created_at"], r["paid_at"], r["provider_trade_no"],
+            r["question_note"], r["created_at"], r["paid_at"], r["provider_trade_no"],
         ])
+        # Expand each companion into its own attendance row for effortless check-in
+        try:
+            comp_list = json.loads(r["companions_note"]) if r["companions_note"] else []
+        except Exception:
+            comp_list = []
+        if isinstance(comp_list, list):
+            for idx, c in enumerate(comp_list, start=1):
+                writer.writerow([
+                    r["order_no"], r["ticket_code"] or "", r["status"], f"同行伙伴{idx}",
+                    c.get("name", ""), c.get("phone", ""), c.get("wechat", ""), c.get("affiliation", ""),
+                    r["people_count"], r["unit_price"], "", r["channel"], r["pay_mode"],
+                    "", "", "", "",
+                    "", r["created_at"], r["paid_at"], r["provider_trade_no"],
+                ])
     buf.seek(0)
     return StreamingResponse(
         iter([buf.getvalue()]),
