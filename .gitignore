@@ -1,0 +1,9 @@
+# 严禁将密钥、证书、真实报名数据库提交到 Git 仓库
+server/.env
+server/certs/
+server/data/
+server/__pycache__/
+*.db
+*.pem
+*.key
+*.csv

@@ -1,0 +1,437 @@
+# -*- coding: utf-8 -*-
+"""
+自由与美·科研朋友圈 (2027.01.16—17 · 北京) — 报名登记与动态扫码支付后端
+运行：uvicorn app:app --host 0.0.0.0 --port 8088
+"""
+from __future__ import annotations
+
+import csv
+import io
+import os
+import re
+import secrets
+import sqlite3
+from contextlib import contextmanager
+from datetime import datetime, timedelta
+from pathlib import Path
+from typing import Dict, List, Literal, Optional
+
+import httpx
+from dotenv import load_dotenv
+from fastapi import FastAPI, Header, HTTPException, Query, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, PlainTextResponse, Response, StreamingResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field, field_validator
+
+from pay_providers import AlipayF2F, WeChatNativeV3, create_dynamic_payment_qr
+
+SERVER_DIR = Path(__file__).resolve().parent
+SITE_DIR = SERVER_DIR.parent
+load_dotenv(SERVER_DIR / ".env")
+
+MOCK_PAY = os.getenv("MOCK_PAY", "true").lower() == "true"
+PUBLIC_BASE_URL = os.getenv("PUBLIC_BASE_URL", "https://forum.werdenai.com").rstrip("/")
+MAX_SEATS = int(os.getenv("MAX_SEATS", "80"))
+ADMIN_TOKEN = os.getenv("ADMIN_TOKEN", "zhunyou-admin-2027")
+FEISHU_WEBHOOK_URL = os.getenv("FEISHU_WEBHOOK_URL", "").strip()
+
+DB_PATH_RAW = Path(os.getenv("DB_PATH", "./data/orders.db"))
+DB_PATH = DB_PATH_RAW if DB_PATH_RAW.is_absolute() else (SERVER_DIR / DB_PATH_RAW)
+DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+
+# Official tier unit prices (CNY per person)
+TIER_UNIT_PRICE: Dict[int, int] = {
+    1: 600,
+    2: 550,
+    3: 500,
+    4: 450,
+}
+
+app = FastAPI(title="自由与美·科研朋友圈 报名与支付接口", version="1.0.0")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["*"],
+)
+
+
+@contextmanager
+def db_conn():
+    conn = sqlite3.connect(str(DB_PATH), timeout=15.0)
+    conn.row_factory = sqlite3.Row
+    try:
+        yield conn
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def init_db() -> None:
+    with db_conn() as conn:
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS orders (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                order_no TEXT UNIQUE NOT NULL,
+                ticket_code TEXT,
+                name TEXT NOT NULL,
+                phone TEXT NOT NULL,
+                wechat TEXT NOT NULL,
+                affiliation TEXT NOT NULL,
+                people_count INTEGER NOT NULL,
+                unit_price INTEGER NOT NULL,
+                total_amount INTEGER NOT NULL,
+                channel TEXT NOT NULL,
+                pay_mode TEXT NOT NULL,
+                status TEXT NOT NULL DEFAULT 'PENDING',
+                need_invoice INTEGER NOT NULL DEFAULT 0,
+                invoice_title TEXT DEFAULT '',
+                invoice_tax_id TEXT DEFAULT '',
+                invoice_email TEXT DEFAULT '',
+                question_note TEXT DEFAULT '',
+                companions_note TEXT DEFAULT '',
+                code_url TEXT DEFAULT '',
+                provider_trade_no TEXT DEFAULT '',
+                created_at TEXT NOT NULL,
+                expires_at TEXT NOT NULL,
+                paid_at TEXT DEFAULT ''
+            )
+            """
+        )
+
+
+init_db()
+
+
+def now_iso() -> str:
+    return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+
+def expire_stale_orders(conn: sqlite3.Connection) -> None:
+    conn.execute(
+        "UPDATE orders SET status='EXPIRED' WHERE status='PENDING' AND expires_at < ?",
+        (now_iso(),),
+    )
+
+
+def get_seat_stats(conn: sqlite3.Connection) -> Dict[str, int]:
+    expire_stale_orders(conn)
+    row_paid = conn.execute(
+        "SELECT COALESCE(SUM(people_count), 0) AS s FROM orders WHERE status='PAID'"
+    ).fetchone()
+    row_pending = conn.execute(
+        "SELECT COALESCE(SUM(people_count), 0) AS s FROM orders WHERE status='PENDING'"
+    ).fetchone()
+    paid = int(row_paid["s"])
+    pending = int(row_pending["s"])
+    remaining = max(0, MAX_SEATS - paid - pending)
+    return {
+        "max_seats": MAX_SEATS,
+        "paid_seats": paid,
+        "pending_seats": pending,
+        "remaining_seats": remaining,
+    }
+
+
+def make_order_no() -> str:
+    ts = datetime.now().strftime("%y%m%d%H%M")
+    rand = f"{secrets.randbelow(9000) + 1000}"
+    return f"ZY{ts}{rand}"
+
+
+def make_ticket_code() -> str:
+    return f"KF-{secrets.token_hex(3).upper()}"
+
+
+async def notify_feishu(order: sqlite3.Row) -> None:
+    if not FEISHU_WEBHOOK_URL:
+        return
+    inv = f"需要开票（{order['invoice_title']} / {order['invoice_tax_id']}）" if order["need_invoice"] else "暂不需要"
+    text = (
+        f"【科研朋友圈·新报名到账】\n"
+        f"订单号：{order['order_no']}（凭证 {order['ticket_code']}）\n"
+        f"姓名：{order['name']}｜手机：{order['phone']}｜微信：{order['wechat']}\n"
+        f"院校专业：{order['affiliation']}\n"
+        f"人数金额：{order['people_count']} 人同行 · ¥{order['total_amount']}（{order['channel']} / {order['pay_mode']}）\n"
+        f"发票：{inv}\n"
+        f"关注问题：{order['question_note'] or '未填写'}"
+    )
+    try:
+        async with httpx.AsyncClient(timeout=6.0) as client:
+            await client.post(FEISHU_WEBHOOK_URL, json={"msg_type": "text", "content": {"text": text}})
+    except Exception:
+        pass
+
+
+class CreateOrderReq(BaseModel):
+    name: str = Field(..., min_length=1, max_length=40)
+    phone: str = Field(..., min_length=6, max_length=20)
+    wechat: str = Field(..., min_length=2, max_length=50)
+    affiliation: str = Field(..., min_length=2, max_length=100)
+    people_count: int = Field(..., ge=1, le=4)
+    channel: Literal["wechat", "alipay"] = "wechat"
+    need_invoice: bool = False
+    invoice_title: str = Field("", max_length=100)
+    invoice_tax_id: str = Field("", max_length=40)
+    invoice_email: str = Field("", max_length=80)
+    question_note: str = Field("", max_length=400)
+    companions_note: str = Field("", max_length=200)
+
+    @field_validator("phone")
+    @classmethod
+    def check_phone(cls, v: str) -> str:
+        clean = re.sub(r"[\s\-]", "", v)
+        if not re.match(r"^1[3-9]\d{9}$", clean):
+            raise ValueError("请输入正确的 11 位中国大陆手机号")
+        return clean
+
+
+@app.get("/api/health")
+def api_health():
+    wx_ready = WeChatNativeV3().is_ready()
+    ali_ready = AlipayF2F().is_ready()
+    channels: List[str] = []
+    if MOCK_PAY:
+        channels = ["wechat", "alipay"]
+    else:
+        if wx_ready:
+            channels.append("wechat")
+        if ali_ready:
+            channels.append("alipay")
+    with db_conn() as conn:
+        stats = get_seat_stats(conn)
+    return {
+        "ok": True,
+        "mock_pay": MOCK_PAY,
+        "channels": channels,
+        "quota": stats,
+    }
+
+
+@app.get("/api/quota")
+def api_quota():
+    with db_conn() as conn:
+        return get_seat_stats(conn)
+
+
+@app.post("/api/orders")
+async def api_create_order(req: CreateOrderReq):
+    unit_price = TIER_UNIT_PRICE[req.people_count]
+    total_amount = unit_price * req.people_count
+    order_no = make_order_no()
+    created_at = now_iso()
+    expires_at = (datetime.now() + timedelta(minutes=15)).strftime("%Y-%m-%d %H:%M:%S")
+
+    with db_conn() as conn:
+        stats = get_seat_stats(conn)
+        if stats["remaining_seats"] < req.people_count:
+            raise HTTPException(
+                status_code=409,
+                detail=f"当前剩余席位仅 {stats['remaining_seats']} 个，不足 {req.people_count} 人，请加工作人员微信确认候补。",
+            )
+
+    desc = f"自由与美科研朋友圈论坛({req.people_count}人同行)"
+    try:
+        code_url, qr_data_uri, pay_mode = await create_dynamic_payment_qr(
+            channel=req.channel,
+            order_no=order_no,
+            total_yuan=total_amount,
+            description=desc,
+            public_base_url=PUBLIC_BASE_URL,
+            mock_pay=MOCK_PAY,
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail=str(exc))
+
+    with db_conn() as conn:
+        conn.execute(
+            """
+            INSERT INTO orders (
+                order_no, name, phone, wechat, affiliation,
+                people_count, unit_price, total_amount, channel, pay_mode,
+                status, need_invoice, invoice_title, invoice_tax_id, invoice_email,
+                question_note, companions_note, code_url, created_at, expires_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                order_no,
+                req.name.strip(),
+                req.phone,
+                req.wechat.strip(),
+                req.affiliation.strip(),
+                req.people_count,
+                unit_price,
+                total_amount,
+                req.channel,
+                pay_mode,
+                1 if req.need_invoice else 0,
+                req.invoice_title.strip(),
+                req.invoice_tax_id.strip(),
+                req.invoice_email.strip(),
+                req.question_note.strip(),
+                req.companions_note.strip(),
+                code_url,
+                created_at,
+                expires_at,
+            ),
+        )
+
+    return {
+        "order_no": order_no,
+        "people_count": req.people_count,
+        "unit_price": unit_price,
+        "total_amount": total_amount,
+        "channel": req.channel,
+        "pay_mode": pay_mode,
+        "mock_pay": MOCK_PAY,
+        "qr_data_uri": qr_data_uri,
+        "expires_at": expires_at,
+        "expires_in_sec": 900,
+    }
+
+
+@app.get("/api/orders/{order_no}/status")
+def api_order_status(order_no: str):
+    with db_conn() as conn:
+        expire_stale_orders(conn)
+        row = conn.execute("SELECT * FROM orders WHERE order_no=?", (order_no,)).fetchone()
+        if not row:
+            raise HTTPException(status_code=404, detail="订单不存在")
+        return {
+            "order_no": row["order_no"],
+            "status": row["status"],
+            "ticket_code": row["ticket_code"] or "",
+            "name": row["name"],
+            "people_count": row["people_count"],
+            "total_amount": row["total_amount"],
+            "paid_at": row["paid_at"] or "",
+            "expires_at": row["expires_at"],
+        }
+
+
+async def _mark_order_paid(order_no: str, provider_trade_no: str) -> Optional[sqlite3.Row]:
+    with db_conn() as conn:
+        row = conn.execute("SELECT * FROM orders WHERE order_no=?", (order_no,)).fetchone()
+        if not row:
+            return None
+        if row["status"] == "PAID":
+            return row
+        ticket_code = make_ticket_code()
+        paid_at = now_iso()
+        conn.execute(
+            "UPDATE orders SET status='PAID', ticket_code=?, provider_trade_no=?, paid_at=? WHERE order_no=?",
+            (ticket_code, provider_trade_no, paid_at, order_no),
+        )
+        updated = conn.execute("SELECT * FROM orders WHERE order_no=?", (order_no,)).fetchone()
+    if updated:
+        await notify_feishu(updated)
+    return updated
+
+
+@app.post("/api/orders/{order_no}/mock-pay")
+async def api_mock_pay(order_no: str):
+    if not MOCK_PAY:
+        raise HTTPException(status_code=403, detail="当前为正式收款模式，模拟支付已关闭")
+    updated = await _mark_order_paid(order_no, f"MOCK-{secrets.token_hex(4).upper()}")
+    if not updated:
+        raise HTTPException(status_code=404, detail="订单不存在")
+    return {
+        "ok": True,
+        "order_no": updated["order_no"],
+        "status": updated["status"],
+        "ticket_code": updated["ticket_code"],
+        "paid_at": updated["paid_at"],
+    }
+
+
+@app.post("/api/pay/wechat/notify")
+async def api_wechat_notify(request: Request):
+    raw_body = await request.body()
+    wx = WeChatNativeV3()
+    try:
+        info = wx.verify_and_decrypt_notify({k.lower(): v for k, v in request.headers.items()}, raw_body)
+    except Exception as exc:
+        return Response(
+            content=f'{{"code":"FAIL","message":"{str(exc)[:120]}"}}',
+            status_code=400,
+            media_type="application/json",
+        )
+    if info.get("trade_state") == "SUCCESS":
+        await _mark_order_paid(info["out_trade_no"], info.get("transaction_id", ""))
+    return {"code": "SUCCESS", "message": "成功"}
+
+
+@app.post("/api/pay/alipay/notify")
+async def api_alipay_notify(request: Request):
+    form = dict(await request.form())
+    str_form = {str(k): str(v) for k, v in form.items()}
+    ali = AlipayF2F()
+    if not ali.verify_notify(str_form):
+        return PlainTextResponse("failure", status_code=400)
+    if str_form.get("trade_status") in ("TRADE_SUCCESS", "TRADE_FINISHED"):
+        await _mark_order_paid(str_form["out_trade_no"], str_form.get("trade_no", ""))
+    return PlainTextResponse("success")
+
+
+def _check_admin(token_q: Optional[str], token_h: Optional[str]) -> None:
+    token = token_h or token_q or ""
+    if not secrets.compare_digest(token, ADMIN_TOKEN):
+        raise HTTPException(status_code=401, detail="管理员口令无效")
+
+
+@app.get("/api/admin/orders")
+def api_admin_orders(
+    token: Optional[str] = Query(default=None),
+    x_admin_token: Optional[str] = Header(default=None),
+):
+    _check_admin(token, x_admin_token)
+    with db_conn() as conn:
+        stats = get_seat_stats(conn)
+        rows = conn.execute("SELECT * FROM orders ORDER BY id DESC").fetchall()
+        return {"quota": stats, "orders": [dict(r) for r in rows]}
+
+
+@app.get("/api/admin/export.csv")
+def api_admin_export_csv(
+    token: Optional[str] = Query(default=None),
+    x_admin_token: Optional[str] = Header(default=None),
+):
+    _check_admin(token, x_admin_token)
+    with db_conn() as conn:
+        expire_stale_orders(conn)
+        rows = conn.execute("SELECT * FROM orders ORDER BY id DESC").fetchall()
+
+    buf = io.StringIO()
+    buf.write("\ufeff")  # UTF-8 BOM for clean Excel Chinese display
+    writer = csv.writer(buf)
+    writer.writerow([
+        "订单号", "电子凭证号", "支付状态", "姓名", "手机号", "微信号", "院校/单位与专业",
+        "同行人数", "单价(元)", "实付总额(元)", "支付渠道", "支付模式",
+        "是否开票", "发票抬头", "税号", "开票邮箱", "同行人备注", "最想聊的问题",
+        "下单时间", "支付时间", "商户流水号"
+    ])
+    for r in rows:
+        writer.writerow([
+            r["order_no"], r["ticket_code"] or "", r["status"], r["name"], r["phone"], r["wechat"], r["affiliation"],
+            r["people_count"], r["unit_price"], r["total_amount"], r["channel"], r["pay_mode"],
+            "是" if r["need_invoice"] else "否", r["invoice_title"], r["invoice_tax_id"], r["invoice_email"],
+            r["companions_note"], r["question_note"], r["created_at"], r["paid_at"], r["provider_trade_no"],
+        ])
+    buf.seek(0)
+    return StreamingResponse(
+        iter([buf.getvalue()]),
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": 'attachment; filename="zhunyou_forum_orders.csv"'},
+    )
+
+
+# Serve static website directly when running locally (http://127.0.0.1:8088)
+if (SITE_DIR / "assets").exists():
+    app.mount("/assets", StaticFiles(directory=str(SITE_DIR / "assets")), name="assets")
+
+
+@app.get("/")
+def serve_home():
+    return FileResponse(str(SITE_DIR / "index.html"))

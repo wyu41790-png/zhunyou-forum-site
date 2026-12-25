@@ -1323,6 +1323,282 @@
     }
 
     /* =========================================================================
+       THREE-STEP REGISTRATION & DYNAMIC QR PAYMENT MODAL (Editorial Calm)
+       ========================================================================= */
+    .enroll-panel {
+      width: min(100%, 580px);
+      max-height: min(92vh, 820px);
+      overflow-y: auto;
+      background: var(--bg-elevated);
+      border: 1px solid var(--rule-strong);
+      padding: clamp(1.5rem, 3.2vw, 2.35rem);
+      box-shadow: var(--shadow-modal);
+      position: relative;
+      text-align: left;
+      animation: modalRise 300ms var(--ease-expo) both;
+    }
+    .enroll-steps {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 1.35rem;
+      padding-bottom: 0.9rem;
+      border-bottom: 1px solid var(--rule);
+      font-size: var(--text-xs);
+      color: var(--ink-subtle);
+    }
+    .enroll-step-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.22rem 0.55rem;
+      border-radius: var(--radius-sm);
+      font-weight: 500;
+    }
+    .enroll-step-pill.is-active {
+      background: var(--ink-strong);
+      color: var(--s-1);
+    }
+    .enroll-step-pill.is-done {
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .enroll-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.5rem 1rem;
+      margin-bottom: 1.2rem;
+    }
+    .enroll-head h3 {
+      font-size: clamp(1.35rem, 1.2rem + 0.5vw, 1.65rem);
+    }
+    .quota-badge {
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 0.2rem 0.6rem;
+      border-radius: var(--radius-sm);
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.9rem 1rem;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+    .field.is-full { grid-column: 1 / -1; }
+    .field label {
+      font-size: var(--text-xs);
+      font-weight: 600;
+      color: var(--ink-strong);
+    }
+    .field label em {
+      font-style: normal;
+      color: var(--accent);
+      margin-left: 2px;
+    }
+    .field input,
+    .field textarea {
+      width: 100%;
+      padding: 0.62rem 0.8rem;
+      background: var(--bg);
+      border: 1px solid var(--rule-strong);
+      border-radius: var(--radius-sm);
+      font: inherit;
+      font-size: var(--text-sm);
+      color: var(--ink-strong);
+      transition: border-color 180ms ease, background-color 180ms ease;
+    }
+    .field input:focus,
+    .field textarea:focus {
+      outline: none;
+      border-color: var(--ink-strong);
+      background: var(--bg-elevated);
+    }
+    .enroll-tiers {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.5rem;
+    }
+    .enroll-tier-btn {
+      padding: 0.55rem 0.4rem;
+      border: 1px solid var(--rule-strong);
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      text-align: center;
+      transition: all 180ms ease;
+    }
+    .enroll-tier-btn strong {
+      display: block;
+      font-size: var(--text-xs);
+      color: var(--ink-strong);
+    }
+    .enroll-tier-btn span {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+    .enroll-tier-btn[aria-pressed="true"] {
+      background: var(--ink-strong);
+      border-color: var(--ink-strong);
+    }
+    .enroll-tier-btn[aria-pressed="true"] strong,
+    .enroll-tier-btn[aria-pressed="true"] span {
+      color: var(--s-1);
+    }
+    .pay-channels {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.6rem;
+    }
+    .channel-btn {
+      padding: 0.6rem 0.8rem;
+      border: 1px solid var(--rule-strong);
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      font-size: var(--text-xs);
+      font-weight: 600;
+      color: var(--ink);
+      text-align: center;
+      transition: all 180ms ease;
+    }
+    .channel-btn[aria-pressed="true"] {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .check-line {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: var(--text-xs);
+      color: var(--ink-muted);
+      cursor: pointer;
+    }
+    .check-line input { width: auto; accent-color: var(--accent); }
+    .invoice-box {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+      padding: 0.9rem;
+      background: var(--bg-recessed);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-sm);
+    }
+    .enroll-foot {
+      margin-top: 1.35rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--rule);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.9rem;
+    }
+    .enroll-sum-label {
+      font-size: var(--text-xs);
+      color: var(--ink-muted);
+      display: block;
+    }
+    .enroll-sum-val {
+      font-family: var(--font-serif);
+      font-size: 1.65rem;
+      font-weight: 900;
+      color: var(--accent);
+      line-height: 1.1;
+    }
+    .form-error {
+      margin-top: 0.75rem;
+      padding: 0.65rem 0.85rem;
+      background: var(--accent-soft);
+      border-left: 3px solid var(--accent);
+      font-size: var(--text-xs);
+      color: var(--accent);
+    }
+    .form-error a {
+      text-decoration: underline;
+      font-weight: 600;
+    }
+    .pay-stage {
+      text-align: center;
+      padding-block: 0.4rem;
+    }
+    .pay-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.4rem 1.25rem;
+      font-size: var(--text-xs);
+      color: var(--ink-muted);
+      margin-bottom: 0.9rem;
+    }
+    .pay-amount-hero {
+      font-family: var(--font-serif);
+      font-size: 2.35rem;
+      font-weight: 900;
+      color: var(--ink-strong);
+      line-height: 1.1;
+      margin-bottom: 0.4rem;
+    }
+    .pay-qr-box {
+      width: 224px;
+      height: 224px;
+      margin: 1rem auto;
+      background: var(--qr-paper);
+      border: 1px solid var(--rule-strong);
+      padding: 0.65rem;
+      box-shadow: var(--shadow-card);
+    }
+    .pay-qr-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .mock-banner {
+      margin-top: 1.15rem;
+      padding: 0.95rem 1rem;
+      border: 1px dashed var(--accent);
+      background: var(--accent-soft);
+      border-radius: var(--radius-sm);
+    }
+    .mock-banner p {
+      font-size: var(--text-xs);
+      color: var(--ink);
+      margin-bottom: 0.65rem;
+    }
+    .ticket-card {
+      margin: 1rem 0 1.25rem;
+      padding: 1.1rem 1.25rem;
+      background: var(--bg-recessed);
+      border: 1px solid var(--rule-strong);
+      border-left: 3px solid var(--accent);
+      text-align: left;
+      font-size: var(--text-xs);
+      display: grid;
+      gap: 0.35rem;
+    }
+    .ticket-code-big {
+      font-family: var(--font-mono);
+      font-size: 1.45rem;
+      font-weight: 600;
+      color: var(--accent);
+      letter-spacing: 0.08em;
+    }
+    @media (max-width: 600px) {
+      .form-grid, .invoice-box { grid-template-columns: minmax(0, 1fr); }
+      .enroll-tiers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    /* =========================================================================
        CHOREOGRAPHED MOTION LAYER (Progressive, zero flash, reduced-motion safe)
        ========================================================================= */
     @media (prefers-reduced-motion: no-preference) {
@@ -1494,7 +1770,7 @@
           <a href="#pricing">费用拼团</a>
           <a href="#faq">常见问答</a>
         </nav>
-        <a class="masthead-action" href="#register">申请席位 ↗</a>
+        <button class="masthead-action" type="button" data-open-enroll>在线报名 ↗</button>
       </div>
     </div>
   </header>
@@ -1517,10 +1793,10 @@
               由清华、北大、北航、北理工十余位在读硕博生自发发起，北京准有科技有限公司承办。不念 PPT、不按头衔排座次，我们邀约 80 位同路人坐成 8—10 桌圆桌，在寒假北京花两天时间，聊点真实的问题。
             </p>
             <div class="hero-cta-row hero-stagger-3">
-              <a class="btn-primary" href="https://wj.qq.com/s2/29053356/uo12/" target="_blank" rel="noopener">
-                <span>填写报名问卷</span>
+              <button class="btn-primary" type="button" data-open-enroll>
+                <span>在线报名并锁定席位</span>
                 <span class="arrow" aria-hidden="true">→</span>
-              </a>
+              </button>
               <button class="link-quiet" type="button" id="openWechatBtn">
                 或扫码加工作人员微信拉群
               </button>
@@ -1945,10 +2221,10 @@
               2 分钟填写报名问卷锁定审核席位；如果还在观望、想先看看大家聊什么或找小伙伴拼团，也非常欢迎扫码加工作人员微信进交流群。
             </p>
             <div class="register-actions">
-              <a class="btn-primary" href="https://wj.qq.com/s2/29053356/uo12/" target="_blank" rel="noopener">
-                <span>前往报名问卷</span>
+              <button class="btn-primary" type="button" data-open-enroll>
+                <span>在线填表并扫码付费</span>
                 <span class="arrow" aria-hidden="true">→</span>
-              </a>
+              </button>
               <button class="btn-ghost" type="button" id="copyLinkBtn">
                 复制官网链接转发给同门
               </button>
@@ -2001,7 +2277,7 @@
       <a class="dock-link" href="#pricing">费用</a>
       <a class="dock-link" href="#faq" data-hide-sm>问答</a>
     </div>
-    <a class="dock-cta" href="#register">立即报名</a>
+    <button class="dock-cta" type="button" data-open-enroll>立即报名</button>
   </nav>
 
   <!-- QR Zoom Modal -->
@@ -2013,6 +2289,164 @@
         <img id="modalImg" src="./assets/qr-wechat.png" alt="二维码放大图" />
       </div>
       <p class="qr-sub" id="modalSub">微信扫一扫或手机长按识别，备注「科研朋友圈」优先通过</p>
+    </div>
+  </div>
+
+  <!-- Three-Step Online Registration & Dynamic QR Payment Modal -->
+  <div class="modal-backdrop" id="enrollModal" hidden role="dialog" aria-modal="true" aria-labelledby="enrollHeading">
+    <div class="enroll-panel">
+      <button class="modal-close" type="button" id="closeEnrollBtn" aria-label="关闭报名窗口">×</button>
+
+      <div class="enroll-steps" aria-label="报名进度">
+        <span class="enroll-step-pill is-active" data-step-pill="1">01 填写信息</span>
+        <span>→</span>
+        <span class="enroll-step-pill" data-step-pill="2">02 扫码支付</span>
+        <span>→</span>
+        <span class="enroll-step-pill" data-step-pill="3">03 完成登记</span>
+      </div>
+
+      <!-- STEP 1: Registration Form -->
+      <div id="enrollStep1">
+        <div class="enroll-head">
+          <h3 class="serif" id="enrollHeading">首届论坛在线报名</h3>
+          <span class="quota-badge" id="quotaBadge">限 80 席 · 1.10 截止</span>
+        </div>
+
+        <form id="enrollForm" novalidate>
+          <div class="form-grid">
+            <div class="field">
+              <label for="fName">姓名<em>*</em></label>
+              <input id="fName" name="name" type="text" required placeholder="真实姓名" autocomplete="name" />
+            </div>
+            <div class="field">
+              <label for="fPhone">手机号<em>*</em></label>
+              <input id="fPhone" name="phone" type="tel" required placeholder="11 位手机号" autocomplete="tel" />
+            </div>
+            <div class="field">
+              <label for="fWechat">微信号<em>*</em></label>
+              <input id="fWechat" name="wechat" type="text" required placeholder="用于拉群与审核通知" />
+            </div>
+            <div class="field">
+              <label for="fAffil">院校/单位与专业年级<em>*</em></label>
+              <input id="fAffil" name="affiliation" type="text" required placeholder="如：北航 博二 / 人工智能" />
+            </div>
+
+            <div class="field is-full">
+              <label>同行人数与拼团阶梯<em>*</em></label>
+              <div class="enroll-tiers" role="group" aria-label="选择报名人数">
+                <button class="enroll-tier-btn" type="button" data-enroll-people="1" aria-pressed="true"><strong>1 人报名</strong><span>¥600</span></button>
+                <button class="enroll-tier-btn" type="button" data-enroll-people="2" aria-pressed="false"><strong>2 人同行</strong><span>¥550×2</span></button>
+                <button class="enroll-tier-btn" type="button" data-enroll-people="3" aria-pressed="false"><strong>3 人同行</strong><span>¥500×3</span></button>
+                <button class="enroll-tier-btn" type="button" data-enroll-people="4" aria-pressed="false"><strong>4 人同行</strong><span>¥450×4</span></button>
+              </div>
+            </div>
+
+            <div class="field is-full" id="companionsWrap" hidden>
+              <label for="fCompanions">同行小伙伴姓名与微信号（选填，便于合并登记）</label>
+              <input id="fCompanions" name="companions_note" type="text" placeholder="如：李四(wx123)、王五(wx456)" />
+            </div>
+
+            <div class="field is-full">
+              <label>选择支付方式<em>*</em></label>
+              <div class="pay-channels" role="group" aria-label="支付方式">
+                <button class="channel-btn" type="button" data-pay-channel="wechat" aria-pressed="true">微信支付（动态扫码）</button>
+                <button class="channel-btn" type="button" data-pay-channel="alipay" aria-pressed="false">支付宝（动态扫码）</button>
+              </div>
+            </div>
+
+            <div class="field is-full">
+              <label class="check-line">
+                <input type="checkbox" id="fNeedInvoice" />
+                <span>需要开具正规发票（北京准有科技有限公司承办）</span>
+              </label>
+            </div>
+
+            <div class="invoice-box" id="invoiceFields" hidden>
+              <div class="field">
+                <label for="fInvTitle">发票抬头</label>
+                <input id="fInvTitle" name="invoice_title" type="text" placeholder="学校或单位全称" />
+              </div>
+              <div class="field">
+                <label for="fInvTax">纳税人识别号</label>
+                <input id="fInvTax" name="invoice_tax_id" type="text" placeholder="18 位统一社会信用代码" />
+              </div>
+              <div class="field is-full">
+                <label for="fInvEmail">接收电子发票邮箱</label>
+                <input id="fInvEmail" name="invoice_email" type="email" placeholder="name@university.edu.cn" />
+              </div>
+            </div>
+
+            <div class="field is-full">
+              <label for="fQuestion">最想在圆桌上聊的一个问题（选填）</label>
+              <textarea id="fQuestion" name="question_note" rows="2" placeholder="用于提前共定议题，我们会认真阅读每一条"></textarea>
+            </div>
+          </div>
+
+          <div class="form-error" id="enrollError" hidden></div>
+
+          <div class="enroll-foot">
+            <div>
+              <span class="enroll-sum-label" id="enrollSumLabel">1 人全程 · 含茶歇可开发票</span>
+              <span class="enroll-sum-val mono" id="enrollSumVal">¥600</span>
+            </div>
+            <button class="btn-primary" type="submit" id="enrollSubmitBtn">
+              <span>提交并生成动态付款码</span>
+              <span class="arrow" aria-hidden="true">→</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- STEP 2: Dynamic Order QR Payment -->
+      <div id="enrollStep2" hidden class="pay-stage">
+        <div class="pay-meta-row">
+          <span>订单号：<strong class="mono" id="payOrderNo">-</strong></span>
+          <span>有效期：<strong class="mono" id="payCountdown">15:00</strong></span>
+        </div>
+        <div class="pay-amount-hero mono" id="payAmountText">¥600</div>
+        <p class="qr-sub" id="payChannelHint">请使用微信扫一扫完成支付，付款成功后本页将自动确认登记</p>
+
+        <div class="pay-qr-box">
+          <img id="payQrImg" src="" alt="专属动态付款二维码" />
+        </div>
+
+        <p class="qr-sub">收款主体：北京准有科技有限公司 · 订单专属动态码（15 分钟有效）</p>
+
+        <div class="mock-banner" id="mockPayBox" hidden>
+          <p><strong>当前为本地演练模式（MOCK_PAY=true）</strong>：无需真实扣款，点击下方按钮即可模拟手机扫码付款成功并测试入库全流程。</p>
+          <button class="btn-primary" type="button" id="mockPayBtn">
+            <span>[演练模式] 模拟扫码支付成功</span>
+            <span class="arrow" aria-hidden="true">✓</span>
+          </button>
+        </div>
+
+        <div style="margin-top: 1.15rem;">
+          <button class="link-quiet" type="button" id="backToStep1Btn">返回修改报名信息</button>
+        </div>
+      </div>
+
+      <!-- STEP 3: Payment Confirmed & Join Group -->
+      <div id="enrollStep3" hidden class="pay-stage">
+        <div class="sec-kicker" style="justify-content:center; margin-bottom:0.4rem;"><span>CONFIRMED</span></div>
+        <h3 class="serif" style="font-size:1.65rem; margin-bottom:0.35rem;">报名登记成功，一月北京见</h3>
+        <p class="qr-sub">你的席位与缴费信息已自动记录，请截图留存下方电子凭证并扫码入群。</p>
+
+        <div class="ticket-card">
+          <div>电子凭证号：<span class="ticket-code-big" id="doneTicketCode">KF-000000</span></div>
+          <div>订单编号：<span class="mono" id="doneOrderNo">-</span></div>
+          <div>参会信息：<span id="doneSummary">-</span></div>
+          <div>登记时间：<span class="mono" id="donePaidAt">-</span></div>
+        </div>
+
+        <div class="pay-qr-box" style="width:184px; height:184px; margin-bottom:0.65rem;">
+          <img src="./assets/qr-wechat.png" alt="扫码加工作人员微信拉群" />
+        </div>
+        <div class="qr-title">扫码加工作人员微信拉入 80 人交流群</div>
+        <p class="qr-sub" style="margin-bottom:1.1rem;">备注「姓名 + 凭证号」优先通过，提前参与议题共创</p>
+
+        <button class="btn-ghost" type="button" id="copyTicketBtn">复制电子凭证号</button>
+        <p class="share-feedback" id="ticketCopyMsg" role="status"></p>
+      </div>
     </div>
   </div>
 
@@ -2336,6 +2770,278 @@
           shareFeedback.textContent = '请直接复制浏览器地址栏链接转发给同门。';
         }
       });
+
+      // =======================================================================
+      // 7. THREE-STEP REGISTRATION & DYNAMIC QR PAYMENT CONTROLLER
+      // =======================================================================
+      const ENROLL_PRICES = { 1: 600, 2: 550, 3: 500, 4: 450 };
+      const enrollModal = document.getElementById('enrollModal');
+      const closeEnrollBtn = document.getElementById('closeEnrollBtn');
+      const enrollStep1 = document.getElementById('enrollStep1');
+      const enrollStep2 = document.getElementById('enrollStep2');
+      const enrollStep3 = document.getElementById('enrollStep3');
+      const stepPills = document.querySelectorAll('[data-step-pill]');
+      const enrollForm = document.getElementById('enrollForm');
+      const enrollError = document.getElementById('enrollError');
+      const enrollSubmitBtn = document.getElementById('enrollSubmitBtn');
+      const quotaBadge = document.getElementById('quotaBadge');
+      const companionsWrap = document.getElementById('companionsWrap');
+      const invoiceCheck = document.getElementById('fNeedInvoice');
+      const invoiceFields = document.getElementById('invoiceFields');
+      const enrollSumLabel = document.getElementById('enrollSumLabel');
+      const enrollSumVal = document.getElementById('enrollSumVal');
+      const payOrderNo = document.getElementById('payOrderNo');
+      const payCountdown = document.getElementById('payCountdown');
+      const payAmountText = document.getElementById('payAmountText');
+      const payChannelHint = document.getElementById('payChannelHint');
+      const payQrImg = document.getElementById('payQrImg');
+      const mockPayBox = document.getElementById('mockPayBox');
+      const mockPayBtn = document.getElementById('mockPayBtn');
+      const backToStep1Btn = document.getElementById('backToStep1Btn');
+      const doneTicketCode = document.getElementById('doneTicketCode');
+      const doneOrderNo = document.getElementById('doneOrderNo');
+      const doneSummary = document.getElementById('doneSummary');
+      const donePaidAt = document.getElementById('donePaidAt');
+      const copyTicketBtn = document.getElementById('copyTicketBtn');
+      const ticketCopyMsg = document.getElementById('ticketCopyMsg');
+
+      let enrollPeople = 1;
+      let enrollChannel = 'wechat';
+      let activeOrderNo = '';
+      let pollTimer = null;
+      let countdownTimer = null;
+
+      function setEnrollStep(step) {
+        enrollStep1.hidden = step !== 1;
+        enrollStep2.hidden = step !== 2;
+        enrollStep3.hidden = step !== 3;
+        stepPills.forEach((pill) => {
+          const n = Number(pill.getAttribute('data-step-pill'));
+          pill.classList.toggle('is-active', n === step);
+          pill.classList.toggle('is-done', n < step);
+        });
+      }
+
+      function stopOrderTimers() {
+        if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+        if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
+      }
+
+      function setEnrollPeople(n) {
+        enrollPeople = Math.min(4, Math.max(1, Number(n) || 1));
+        document.querySelectorAll('[data-enroll-people]').forEach((b) => {
+          b.setAttribute('aria-pressed', String(Number(b.getAttribute('data-enroll-people')) === enrollPeople));
+        });
+        companionsWrap.hidden = enrollPeople <= 1;
+        const unit = ENROLL_PRICES[enrollPeople];
+        const total = unit * enrollPeople;
+        enrollSumLabel.textContent = `${enrollPeople} 人同行（¥${unit}/人）· 含茶歇可开发票`;
+        enrollSumVal.textContent = `¥${total.toLocaleString('en-US')}`;
+      }
+
+      function setEnrollChannel(ch) {
+        enrollChannel = ch;
+        document.querySelectorAll('[data-pay-channel]').forEach((b) => {
+          b.setAttribute('aria-pressed', String(b.getAttribute('data-pay-channel') === ch));
+        });
+      }
+
+      async function refreshQuota() {
+        if (window.location.protocol === 'file:') return;
+        try {
+          const res = await fetch('/api/quota');
+          if (!res.ok) return;
+          const q = await res.json();
+          if (typeof q.remaining_seats === 'number') {
+            quotaBadge.textContent = `剩余 ${q.remaining_seats} / ${q.max_seats} 席 · 1.10 截止`;
+          }
+        } catch {
+          /* Static hosting without backend gracefully keeps default badge */
+        }
+      }
+
+      function openEnrollModal(presetPeople) {
+        stopOrderTimers();
+        enrollError.hidden = true;
+        setEnrollStep(1);
+        if (presetPeople && presetPeople >= 1 && presetPeople <= 4) {
+          setEnrollPeople(presetPeople);
+        }
+        enrollModal.hidden = false;
+        document.body.style.overflow = 'hidden';
+        refreshQuota();
+      }
+
+      function closeEnrollModal() {
+        stopOrderTimers();
+        enrollModal.hidden = true;
+        document.body.style.overflow = '';
+      }
+
+      document.querySelectorAll('[data-open-enroll]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const activeChip = document.querySelector('.tier-chip[aria-pressed="true"]');
+          const preset = activeChip ? Number(activeChip.getAttribute('data-tier')) : 1;
+          openEnrollModal(preset <= 4 ? preset : 1);
+        });
+      });
+
+      document.querySelectorAll('[data-enroll-people]').forEach((btn) => {
+        btn.addEventListener('click', () => setEnrollPeople(Number(btn.getAttribute('data-enroll-people'))));
+      });
+      document.querySelectorAll('[data-pay-channel]').forEach((btn) => {
+        btn.addEventListener('click', () => setEnrollChannel(btn.getAttribute('data-pay-channel')));
+      });
+      invoiceCheck.addEventListener('change', () => {
+        invoiceFields.hidden = !invoiceCheck.checked;
+      });
+      closeEnrollBtn.addEventListener('click', closeEnrollModal);
+      enrollModal.addEventListener('click', (e) => {
+        if (e.target === enrollModal) closeEnrollModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !enrollModal.hidden) closeEnrollModal();
+      });
+      backToStep1Btn.addEventListener('click', () => {
+        stopOrderTimers();
+        setEnrollStep(1);
+      });
+
+      function showEnrollError(htmlMsg) {
+        enrollError.innerHTML = htmlMsg;
+        enrollError.hidden = false;
+      }
+
+      function showOrderPaid(statusData) {
+        stopOrderTimers();
+        doneTicketCode.textContent = statusData.ticket_code || 'KF-VERIFIED';
+        doneOrderNo.textContent = statusData.order_no;
+        doneSummary.textContent = `${statusData.name} · ${statusData.people_count} 人同行 · 实付 ¥${statusData.total_amount}`;
+        donePaidAt.textContent = statusData.paid_at || '刚刚';
+        setEnrollStep(3);
+        refreshQuota();
+      }
+
+      function startPollingAndCountdown(orderNo, secTotal) {
+        stopOrderTimers();
+        let left = secTotal;
+        const renderClock = () => {
+          const m = String(Math.floor(left / 60)).padStart(2, '0');
+          const s = String(left % 60).padStart(2, '0');
+          payCountdown.textContent = `${m}:${s}`;
+        };
+        renderClock();
+        countdownTimer = setInterval(() => {
+          left = Math.max(0, left - 1);
+          renderClock();
+          if (left <= 0) {
+            stopOrderTimers();
+            payChannelHint.textContent = '当前付款码已超时，请返回重新生成新订单。';
+          }
+        }, 1000);
+
+        pollTimer = setInterval(async () => {
+          try {
+            const res = await fetch(`/api/orders/${encodeURIComponent(orderNo)}/status`);
+            if (!res.ok) return;
+            const st = await res.json();
+            if (st.status === 'PAID') {
+              showOrderPaid(st);
+            } else if (st.status === 'EXPIRED') {
+              stopOrderTimers();
+              payChannelHint.textContent = '订单已超时，请返回重新下单。';
+            }
+          } catch {
+            /* ignore transient network hiccup */
+          }
+        }, 2000);
+      }
+
+      enrollForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        enrollError.hidden = true;
+        const fd = new FormData(enrollForm);
+        const name = String(fd.get('name') || '').trim();
+        const phone = String(fd.get('phone') || '').trim().replace(/[\s\-]/g, '');
+        const wechat = String(fd.get('wechat') || '').trim();
+        const affiliation = String(fd.get('affiliation') || '').trim();
+
+        if (!name || !/^1[3-9]\d{9}$/.test(phone) || !wechat || !affiliation) {
+          showEnrollError('请完整填写姓名、11 位手机号、微信号及院校专业年级。');
+          return;
+        }
+
+        const payload = {
+          name,
+          phone,
+          wechat,
+          affiliation,
+          people_count: enrollPeople,
+          channel: enrollChannel,
+          need_invoice: invoiceCheck.checked,
+          invoice_title: String(fd.get('invoice_title') || '').trim(),
+          invoice_tax_id: String(fd.get('invoice_tax_id') || '').trim(),
+          invoice_email: String(fd.get('invoice_email') || '').trim(),
+          question_note: String(fd.get('question_note') || '').trim(),
+          companions_note: String(fd.get('companions_note') || '').trim(),
+        };
+
+        enrollSubmitBtn.disabled = true;
+        try {
+          const res = await fetch('/api/orders', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            const msg = data.detail || '下单失败，请稍后重试。';
+            showEnrollError(typeof msg === 'string' ? msg : '信息校验未通过，请检查手机号等必填项。');
+            return;
+          }
+          activeOrderNo = data.order_no;
+          payOrderNo.textContent = data.order_no;
+          payAmountText.textContent = `¥${Number(data.total_amount).toLocaleString('en-US')}`;
+          payChannelHint.textContent = data.channel === 'alipay'
+            ? '请使用支付宝扫一扫完成支付，付款成功后本页将自动确认登记'
+            : '请使用微信扫一扫完成支付，付款成功后本页将自动确认登记';
+          payQrImg.src = data.qr_data_uri;
+          mockPayBox.hidden = !data.mock_pay;
+          setEnrollStep(2);
+          startPollingAndCountdown(data.order_no, data.expires_in_sec || 900);
+        } catch {
+          showEnrollError('当前在线支付接口尚未连接（若为纯静态部署请先启动后端服务），你也可以直接前往 <a href="https://wj.qq.com/s2/29053356/uo12/" target="_blank" rel="noopener">腾讯报名问卷 ↗</a> 锁定审核席位。');
+        } finally {
+          enrollSubmitBtn.disabled = false;
+        }
+      });
+
+      mockPayBtn.addEventListener('click', async () => {
+        if (!activeOrderNo) return;
+        mockPayBtn.disabled = true;
+        try {
+          const res = await fetch(`/api/orders/${encodeURIComponent(activeOrderNo)}/mock-pay`, { method: 'POST' });
+          if (res.ok) {
+            const stRes = await fetch(`/api/orders/${encodeURIComponent(activeOrderNo)}/status`);
+            if (stRes.ok) showOrderPaid(await stRes.json());
+          }
+        } finally {
+          mockPayBtn.disabled = false;
+        }
+      });
+
+      copyTicketBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(doneTicketCode.textContent);
+          ticketCopyMsg.textContent = '已复制电子凭证号，加群时直接粘贴备注即可。';
+        } catch {
+          ticketCopyMsg.textContent = '请手动长按上方凭证号复制。';
+        }
+      });
+
+      // Initialize default modal people count & live seat quota
+      setEnrollPeople(1);
+      refreshQuota();
     })();
   </script>
 </body>
