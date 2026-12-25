@@ -995,9 +995,10 @@
       background: var(--s-12);
       overflow: hidden;
     }
-    .video-stage video {
+    .video-stage iframe {
       width: 100%;
       height: 100%;
+      border: 0;
       display: block;
       background: var(--s-12);
     }
@@ -2334,18 +2335,18 @@
             </a>
           </div>
 
-          <button class="proof-card reveal" data-delay="1" type="button" data-play-video="c01" style="text-align:left;width:100%;" aria-label="点击播放蒋玉祥教授访谈精选视频">
+          <button class="proof-card reveal" data-delay="1" type="button" data-play-video="main" style="text-align:left;width:100%;" aria-label="点击播放蒋玉祥教授深度访谈主片">
             <div class="proof-thumb">
               <img src="./assets/interviews/jiang-cover.jpg" alt="蒋玉祥教授深度访谈主片封面" />
               <span class="play-orb" aria-hidden="true"></span>
-              <span class="proof-badge">点击播放精选 · 完整主片 19′16″</span>
+              <span class="proof-badge">点击在线播放 · 完整主片 19′17″</span>
             </div>
             <div class="proof-card-body">
               <div class="proof-guest">受访学者 · 蒋玉祥 教授（北京林业大学）</div>
               <div class="proof-film-title">一个植物细胞可以长到二十厘米吗？——从开花到结果的奥秘</div>
               <div class="proof-card-meta">
                 <span>Nature Plants · J. Cell Biol. · PNAS 学术把关</span>
-                <span>点此在线试看 4 条精选片段</span>
+                <span>点此观看完整主片与 4 条精选</span>
               </div>
             </div>
           </button>
@@ -2591,24 +2592,25 @@
     </div>
   </div>
 
-  <!-- Cinema Video Lightbox for Scholar Interviews -->
+  <!-- Cinema Video Lightbox for Scholar Interviews (Bilibili CDN embed, zero server bandwidth) -->
   <div class="modal-backdrop" id="videoModal" hidden role="dialog" aria-modal="true" aria-labelledby="videoModalTitle">
     <div class="video-modal-panel">
       <div class="video-modal-top">
-        <div class="video-modal-title" id="videoModalTitle">玉米须里的 20 厘米单细胞</div>
+        <div class="video-modal-title" id="videoModalTitle">蒋玉祥教授 · 完整深度访谈（19′17″）</div>
         <button class="video-modal-close" type="button" id="closeVideoBtn" aria-label="关闭视频播放器">×</button>
       </div>
       <div class="video-stage">
-        <video id="interviewVideo" controls playsinline preload="none" poster="./assets/interviews/jiang-cover.jpg"></video>
+        <iframe id="interviewIframe" title="准有科言 B 站视频播放器" allowfullscreen="true" scrolling="no" frameborder="0" referrerpolicy="no-referrer" allow="autoplay; fullscreen"></iframe>
       </div>
       <div class="video-tabs" role="group" aria-label="切换精选视频">
-        <button class="video-tab" type="button" data-video-key="c01" aria-pressed="true">01 · 玉米须 20 厘米单细胞</button>
-        <button class="video-tab" type="button" data-video-key="c05" aria-pressed="false">02 · 研究生 3 步找创新点</button>
-        <button class="video-tab" type="button" data-video-key="c03" aria-pressed="false">03 · 好科研像数学公式</button>
-        <button class="video-tab" type="button" data-video-key="3d" aria-pressed="false">04 · 「准懂科学」3D 科普</button>
+        <button class="video-tab" type="button" data-video-key="main" aria-pressed="true">01 · 完整主片 (19′17″)</button>
+        <button class="video-tab" type="button" data-video-key="c01" aria-pressed="false">02 · 20 厘米单细胞</button>
+        <button class="video-tab" type="button" data-video-key="c05" aria-pressed="false">03 · 研究生 3 步找创新点</button>
+        <button class="video-tab" type="button" data-video-key="c03" aria-pressed="false">04 · 顶刊审稿人看重什么</button>
+        <button class="video-tab" type="button" data-video-key="3d" aria-pressed="false">05 · 「准懂科学」3D 科普</button>
       </div>
       <div class="video-modal-foot">
-        <span>完整 19′16″ 深度访谈主片，可在抖音 / 微信视频号搜索「准有科言」观看</span>
+        <a id="videoBiliLink" href="https://www.bilibili.com/video/BV14N11ziEeN/" target="_blank" rel="noopener">在 B 站打开高清原片 ↗</a>
         <a href="./interviews.html">查看完整导师访谈页 ↗</a>
       </div>
     </div>
@@ -3091,42 +3093,38 @@
       });
 
       // =======================================================================
-      // 6B. SCHOLAR INTERVIEW CINEMA VIDEO PLAYER
+      // 6B. SCHOLAR INTERVIEW CINEMA VIDEO PLAYER (Bilibili Embed · 0 Bandwidth)
       // =======================================================================
       const INTERVIEW_VIDEOS = {
-        c01: { title: '蒋玉祥教授 · 玉米须里的 20 厘米单细胞', src: './assets/videos/jiang-c01.mp4', poster: './assets/interviews/jiang-cover.jpg' },
-        c05: { title: '蒋玉祥教授 · 研究生 3 步找到创新点', src: './assets/videos/jiang-c05.mp4', poster: './assets/interviews/jiang-talk.jpg' },
-        c03: { title: '蒋玉祥教授 · 好科研像数学公式一样美', src: './assets/videos/jiang-c03.mp4', poster: './assets/interviews/jiang-talk.jpg' },
-        '3d': { title: '「准懂科学」3D 科普 · 花粉管发育的分子机制', src: './assets/videos/jiang-3d.mp4', poster: './assets/interviews/jiang-3d.jpg' }
+        main: { title: '蒋玉祥教授 · 一个植物细胞可以长到二十厘米吗？（19′17″ 完整主片）', bvid: 'BV14N11ziEeN' },
+        c01:  { title: '蒋玉祥教授 · 玉米须里的 20 厘米单细胞（01′22″）', bvid: 'BV1Zp1ezsEPf' },
+        c05:  { title: '蒋玉祥教授 · 研究生 3 步找到创新点（01′23″）', bvid: 'BV16j1ezbEat' },
+        c03:  { title: '蒋玉祥教授 · 顶刊审稿人到底看重什么？（00′53″）', bvid: 'BV1J71ezZE41' },
+        '3d': { title: '「准懂科学」3D 科普 · 花粉到了，为什么还不一定结籽？（04′33″）', bvid: 'BV14G1Sz7Eou' }
       };
       const videoModal = document.getElementById('videoModal');
-      const videoEl = document.getElementById('interviewVideo');
+      const iframeEl = document.getElementById('interviewIframe');
       const videoTitleEl = document.getElementById('videoModalTitle');
+      const videoBiliLink = document.getElementById('videoBiliLink');
       const closeVideoBtn = document.getElementById('closeVideoBtn');
 
-      function loadInterviewVideo(key, autoPlay) {
-        const item = INTERVIEW_VIDEOS[key] || INTERVIEW_VIDEOS.c01;
+      function loadInterviewVideo(key) {
+        const item = INTERVIEW_VIDEOS[key] || INTERVIEW_VIDEOS.main;
         videoTitleEl.textContent = item.title;
-        videoEl.poster = item.poster;
-        if (videoEl.getAttribute('data-current-key') !== key) {
-          videoEl.src = item.src;
-          videoEl.setAttribute('data-current-key', key);
-        }
+        iframeEl.src = `https://player.bilibili.com/player.html?bvid=${item.bvid}&page=1&high_quality=1&danmaku=0&autoplay=0`;
+        if (videoBiliLink) videoBiliLink.href = `https://www.bilibili.com/video/${item.bvid}/`;
         document.querySelectorAll('[data-video-key]').forEach((b) => {
           b.setAttribute('aria-pressed', String(b.getAttribute('data-video-key') === key));
         });
-        if (autoPlay) {
-          videoEl.play().catch(() => {});
-        }
       }
 
       function openVideoModal(key) {
         videoModal.hidden = false;
         document.body.style.overflow = 'hidden';
-        loadInterviewVideo(key || 'c01', true);
+        loadInterviewVideo(key || 'main');
       }
       function closeVideoModal() {
-        videoEl.pause();
+        iframeEl.src = 'about:blank';
         videoModal.hidden = true;
         document.body.style.overflow = '';
       }
@@ -3135,7 +3133,7 @@
         el.addEventListener('click', () => openVideoModal(el.getAttribute('data-play-video')));
       });
       document.querySelectorAll('[data-video-key]').forEach((btn) => {
-        btn.addEventListener('click', () => loadInterviewVideo(btn.getAttribute('data-video-key'), true));
+        btn.addEventListener('click', () => loadInterviewVideo(btn.getAttribute('data-video-key')));
       });
       closeVideoBtn.addEventListener('click', closeVideoModal);
       videoModal.addEventListener('click', (e) => { if (e.target === videoModal) closeVideoModal(); });
