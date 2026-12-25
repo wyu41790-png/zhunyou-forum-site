@@ -491,3 +491,8 @@ if (SITE_DIR / "assets").exists():
 @app.get("/")
 def serve_home():
     return FileResponse(str(SITE_DIR / "index.html"))
+
+
+@app.get("/interviews.html")
+def serve_interviews():
+    return FileResponse(str(SITE_DIR / "interviews.html"))

@@ -870,6 +870,104 @@
     }
 
     /* =========================================================================
+       CREDIBILITY CHAPTER — SCHOLAR INTERVIEW PROOF (Zero-friction trust boost)
+       ========================================================================= */
+    .proof-grid {
+      margin-top: 2.5rem;
+      display: grid;
+      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+      gap: clamp(1.75rem, 4.5vw, 4rem);
+      align-items: center;
+    }
+    .proof-metrics {
+      margin-block: 1.75rem 2rem;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-top: 1px solid var(--ink-strong);
+      border-bottom: 1px solid var(--rule);
+    }
+    .proof-metric {
+      padding: 1.1rem 0.9rem 1.1rem 0;
+      border-right: 1px solid var(--rule);
+    }
+    .proof-metric:not(:first-child) { padding-left: 1rem; }
+    .proof-metric:last-child { border-right: none; padding-right: 0; }
+    .proof-metric-val {
+      font-family: var(--font-serif);
+      font-size: clamp(1.45rem, 1.25rem + 0.65vw, 1.95rem);
+      font-weight: 900;
+      color: var(--ink-strong);
+      line-height: 1.15;
+    }
+    .proof-metric-val.is-accent { color: var(--accent); }
+    .proof-metric-lbl {
+      margin-top: 0.28rem;
+      font-size: var(--text-xs);
+      color: var(--ink-muted);
+    }
+    .proof-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--rule-strong);
+      padding: 0.75rem;
+      box-shadow: var(--shadow-card);
+      transition: transform 320ms var(--ease-expo), box-shadow 320ms var(--ease-expo);
+    }
+    .proof-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-float);
+    }
+    .proof-thumb {
+      overflow: hidden;
+      aspect-ratio: 16 / 9;
+      background: var(--s-11);
+      position: relative;
+    }
+    .proof-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 520ms var(--ease-expo);
+    }
+    .proof-card:hover .proof-thumb img { transform: scale(1.03); }
+    .proof-badge {
+      position: absolute;
+      left: 0.8rem;
+      bottom: 0.8rem;
+      padding: 0.25rem 0.65rem;
+      background: color-mix(in srgb, var(--s-12) 82%, transparent);
+      color: var(--s-1);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.04em;
+    }
+    .proof-card-body {
+      padding: 1rem 0.4rem 0.35rem;
+    }
+    .proof-guest {
+      font-size: var(--text-xs);
+      color: var(--accent);
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      margin-bottom: 0.3rem;
+    }
+    .proof-film-title {
+      font-family: var(--font-serif);
+      font-size: var(--text-lg);
+      font-weight: 700;
+      color: var(--ink-strong);
+      margin-bottom: 0.45rem;
+      line-height: 1.38;
+    }
+    .proof-card-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.4rem 1rem;
+      font-size: var(--text-xs);
+      color: var(--ink-subtle);
+    }
+
+    /* =========================================================================
        SECTION 05 — PRICING & ROLLING GROUP CALCULATOR
        ========================================================================= */
     .pricing-shell {
@@ -1720,6 +1818,7 @@
       .hero-grid,
       .split-4-8,
       .manifesto-grid,
+      .proof-grid,
       .calc-top,
       .register-box,
       .slot-feature {
@@ -1771,6 +1870,10 @@
 
     @media (max-width: 380px) {
       .ledger { grid-template-columns: minmax(0, 1fr); }
+      .proof-metrics { grid-template-columns: minmax(0, 1fr); }
+      .proof-metric { border-right: none; border-bottom: 1px solid var(--rule); padding: 0.85rem 0; }
+      .proof-metric:not(:first-child) { padding-left: 0; }
+      .proof-metric:last-child { border-bottom: none; }
       .ledger-cell:nth-child(even) { padding-left: 0; border-left: none; }
       .ledger-cell:nth-last-child(2) { border-bottom: 1px solid var(--rule); }
       .tier-ledger { grid-template-columns: minmax(0, 1fr); }
@@ -1802,7 +1905,7 @@
           <a href="#manifesto">公约</a>
           <a href="#schedule">日程</a>
           <a href="#pricing">费用拼团</a>
-          <a href="#faq">常见问答</a>
+          <a href="./interviews.html">导师访谈 ↗</a>
         </nav>
         <button class="masthead-action" type="button" data-open-enroll>在线报名 ↗</button>
       </div>
@@ -2084,6 +2187,58 @@
             <span>·</span>
             <span>80 人长期交流群</span>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         CREDIBILITY PROOF — SCHOLAR INTERVIEWS BY ZHUNYOU
+         ======================================================================= -->
+    <section class="section section-hairline" id="interviews-preview">
+      <div class="wrap">
+        <div class="reveal">
+          <div class="sec-kicker"><span>ABOUT US</span><span>/</span><span>SCHOLAR INTERVIEWS</span></div>
+          <h2 class="sec-title">发起方「准有科言」：<span class="nowrap">一直在做真学术传播</span></h2>
+        </div>
+
+        <div class="proof-grid">
+          <div class="reveal">
+            <p class="sec-desc" style="margin-top:0;">
+              在发起线下寒假论坛之前，我们一直在做高校学者深度访谈栏目《科研朋友圈》与 3D 学术科普栏目《准懂科学》——走进一线实验室，与高校教授一起把顶刊研究讲清、把真实科研历程留下来。
+            </p>
+            <div class="proof-metrics" data-enumerable="interview-metrics">
+              <div class="proof-metric">
+                <div class="proof-metric-val is-accent">5万+</div>
+                <div class="proof-metric-lbl">抖音主片播放</div>
+              </div>
+              <div class="proof-metric">
+                <div class="proof-metric-val">近2万</div>
+                <div class="proof-metric-lbl">视频号切片播放</div>
+              </div>
+              <div class="proof-metric">
+                <div class="proof-metric-val">7条</div>
+                <div class="proof-metric-lbl">首期系列科普作品</div>
+              </div>
+            </div>
+            <a class="btn-ghost" href="./interviews.html">
+              <span>进入「导师访谈」完整栏目</span>
+            </a>
+          </div>
+
+          <a class="proof-card reveal" data-delay="1" href="./interviews.html" aria-label="查看蒋玉祥教授深度访谈详情">
+            <div class="proof-thumb">
+              <img src="./assets/interviews/jiang-cover.jpg" alt="蒋玉祥教授深度访谈主片封面" />
+              <span class="proof-badge">深度访谈主片 · 19′16″</span>
+            </div>
+            <div class="proof-card-body">
+              <div class="proof-guest">受访学者 · 蒋玉祥 教授（北京林业大学）</div>
+              <div class="proof-film-title">一个植物细胞可以长到二十厘米吗？——从开花到结果的奥秘</div>
+              <div class="proof-card-meta">
+                <span>Nature Plants · J. Cell Biol. · PNAS 学术把关</span>
+                <span>抖音 / 视频号搜「准有科言」</span>
+              </div>
+            </div>
+          </a>
         </div>
       </div>
     </section>

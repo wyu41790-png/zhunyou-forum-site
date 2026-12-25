@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>导师访谈｜准有科言 · 科研朋友圈 — 走近科学家，发现科学之美</title>
+  <meta name="description" content="准有科言《科研朋友圈》高校学者深度访谈与《准懂科学》3D 科普栏目。走近一线科学家，把扎实的研究与真实的科研历程讲给青年学子听。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://forum.werdenai.com/interviews.html" />
+  <meta property="og:title" content="科研朋友圈 · 导师访谈栏目｜准有科言" />
+  <meta property="og:description" content="走近一线高校学者，讲清真学问，留住科研里的自由与美。" />
+  <meta property="og:image" content="https://forum.werdenai.com/assets/interviews/jiang-cover.jpg" />
+  <link rel="icon" type="image/png" href="./assets/favicon.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@400;600;700;900&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --s-1: #FAF7F1;
+      --s-2: #F5F0E6;
+      --s-3: #EFE9DC;
+      --s-4: #E7DFCF;
+      --s-5: #D8CEBC;
+      --s-6: #C2B6A1;
+      --s-7: #8E8372;
+      --s-8: #655D52;
+      --s-9: #403A33;
+      --s-10: #25221E;
+      --s-11: #171B1E;
+      --s-12: #0F1316;
+
+      --accent: #9A3A2B;
+      --accent-hover: #7E2D21;
+      --accent-soft: #F2E3DD;
+
+      --bg: var(--s-2);
+      --bg-elevated: var(--s-1);
+      --bg-recessed: var(--s-3);
+      --ink-strong: var(--s-11);
+      --ink: var(--s-9);
+      --ink-muted: var(--s-8);
+      --ink-subtle: var(--s-7);
+      --rule: var(--s-5);
+      --rule-strong: var(--s-6);
+
+      --shadow-card: 0 18px 44px color-mix(in srgb, var(--s-11) 8%, transparent);
+      --shadow-float: 0 12px 30px color-mix(in srgb, var(--s-11) 11%, transparent);
+
+      --font-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", Georgia, serif;
+      --font-sans: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+      --text-xs: clamp(0.8125rem, 0.78rem + 0.14vw, 0.875rem);
+      --text-sm: clamp(0.9375rem, 0.90rem + 0.16vw, 1rem);
+      --text-base: clamp(1rem, 0.97rem + 0.18vw, 1.09375rem);
+      --text-lg: clamp(1.125rem, 1.06rem + 0.32vw, 1.3125rem);
+      --text-xl: clamp(1.45rem, 1.25rem + 0.8vw, 1.9rem);
+      --text-2xl: clamp(1.85rem, 1.5rem + 1.45vw, 2.75rem);
+      --text-hero: clamp(2.15rem, 1.8rem + 2.8vw, 4.15rem);
+
+      --container: 1220px;
+      --gutter: clamp(1.25rem, 4vw, 3.25rem);
+      --section-py: clamp(4rem, 7.5vw, 6.5rem);
+      --radius-sm: 4px;
+      --ease-expo: cubic-bezier(0.19, 1, 0.22, 1);
+    }
+
+    [data-surface="inverted"] {
+      --bg: var(--s-11);
+      --bg-elevated: var(--s-12);
+      --bg-recessed: color-mix(in srgb, var(--s-1) 6%, var(--s-11));
+      --ink-strong: var(--s-1);
+      --ink: color-mix(in srgb, var(--s-1) 82%, var(--s-6));
+      --ink-muted: color-mix(in srgb, var(--s-1) 58%, var(--s-7));
+      --ink-subtle: color-mix(in srgb, var(--s-1) 42%, var(--s-7));
+      --rule: color-mix(in srgb, var(--s-1) 14%, transparent);
+      --rule-strong: color-mix(in srgb, var(--s-1) 24%, transparent);
+      --accent: #D77B69;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; font-size: 16px; background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: var(--text-base);
+      line-height: 1.78;
+      background:
+        radial-gradient(ellipse 80% 42% at 72% 6%, color-mix(in srgb, var(--s-1) 75%, transparent), transparent 70%),
+        var(--bg);
+      color: var(--ink);
+      overflow-x: clip;
+    }
+    img { max-width: 100%; height: auto; display: block; }
+    a { color: inherit; text-decoration: none; }
+    h1, h2, h3, h4 { margin: 0; font-family: var(--font-serif); color: var(--ink-strong); font-weight: 700; text-wrap: balance; }
+    p { margin: 0; }
+    .nowrap { white-space: nowrap; }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+    .wrap { width: 100%; max-width: var(--container); margin-inline: auto; padding-inline: var(--gutter); }
+
+    /* Masthead */
+    .masthead { padding-block: clamp(1.25rem, 2.5vw, 2rem) 0; }
+    .masthead-inner {
+      display: flex; align-items: center; justify-content: space-between; gap: 1.25rem;
+      padding-bottom: 1.1rem; border-bottom: 1px solid var(--rule);
+    }
+    .brand-mark { display: inline-flex; align-items: center; gap: 0.9rem; }
+    .brand-mark img { height: clamp(24px, 2.6vw, 30px); width: auto; }
+    .brand-divider { width: 1px; height: 16px; background: var(--rule-strong); }
+    .brand-edition { font-size: var(--text-xs); letter-spacing: 0.12em; color: var(--accent); font-weight: 600; }
+    .masthead-nav { display: flex; align-items: center; gap: 1.5rem; font-size: var(--text-xs); color: var(--ink-muted); }
+    .masthead-nav a:hover { color: var(--ink-strong); }
+    .masthead-nav .is-forum {
+      font-weight: 600; color: var(--ink-strong); border-bottom: 1px solid var(--ink-strong); padding-bottom: 2px;
+    }
+    .masthead-nav .is-forum:hover { color: var(--accent); border-color: var(--accent); }
+
+    /* Hero */
+    .hero { padding-block: clamp(2.75rem, 5.5vw, 4.75rem) clamp(2rem, 4vw, 3.25rem); }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 0.65rem;
+      font-size: var(--text-xs); font-weight: 600; letter-spacing: 0.14em; color: var(--accent);
+      margin-bottom: 1.15rem;
+    }
+    .eyebrow::before { content: ""; width: 24px; height: 1.5px; background: var(--accent); }
+    .hero-title { font-size: var(--text-hero); font-weight: 900; line-height: 1.15; margin-bottom: 1.1rem; }
+    .hero-lead { max-width: 40em; color: var(--ink-muted); line-height: 1.85; }
+
+    /* Scholar Case Study (Scalable template: add more <article class="scholar-case"> as interviews grow) */
+    .section { padding-block: var(--section-py); position: relative; }
+    .section-rule { border-top: 1px solid var(--rule); }
+    .scholar-head {
+      display: grid;
+      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+      gap: clamp(1.75rem, 4.5vw, 4rem);
+      align-items: center;
+      margin-bottom: 2.75rem;
+    }
+    .kicker {
+      font-family: var(--font-mono); font-size: var(--text-xs); color: var(--accent);
+      letter-spacing: 0.1em; margin-bottom: 0.75rem;
+    }
+    .guest-name { font-size: var(--text-2xl); font-weight: 900; line-height: 1.2; margin-bottom: 0.45rem; }
+    .guest-name small { font-size: 0.52em; font-weight: 600; color: var(--ink-muted); margin-left: 0.55rem; }
+    .guest-org { font-size: var(--text-sm); color: var(--ink-muted); margin-bottom: 0.35rem; }
+    .guest-field { font-size: var(--text-sm); color: var(--ink-strong); font-weight: 600; margin-bottom: 1.35rem; }
+    .film-quote {
+      padding-left: 1rem; border-left: 2.5px solid var(--accent);
+      font-family: var(--font-serif); font-size: var(--text-lg); font-weight: 700; color: var(--ink-strong);
+      margin-bottom: 1.35rem; line-height: 1.45;
+    }
+    .paper-chips { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 1.5rem; }
+    .paper-chip {
+      padding: 0.25rem 0.65rem; background: var(--bg-recessed); border: 1px solid var(--rule);
+      font-family: var(--font-mono); font-size: 0.78rem; color: var(--ink-muted); border-radius: var(--radius-sm);
+    }
+    .metrics-row {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-top: 1px solid var(--ink-strong); border-bottom: 1px solid var(--rule);
+    }
+    .m-cell { padding: 0.95rem 0.8rem 0.95rem 0; border-right: 1px solid var(--rule); }
+    .m-cell:not(:first-child) { padding-left: 0.95rem; }
+    .m-cell:last-child { border-right: none; padding-right: 0; }
+    .m-val { font-family: var(--font-serif); font-size: clamp(1.35rem, 1.2rem + 0.6vw, 1.85rem); font-weight: 900; color: var(--ink-strong); line-height: 1.15; }
+    .m-val.is-accent { color: var(--accent); }
+    .m-lbl { font-size: var(--text-xs); color: var(--ink-muted); margin-top: 0.25rem; }
+    .m-note { margin-top: 0.65rem; font-size: 0.78rem; color: var(--ink-subtle); }
+
+    .hero-frame {
+      background: var(--bg-elevated); border: 1px solid var(--rule-strong); padding: 0.75rem;
+      box-shadow: var(--shadow-card);
+    }
+    .hero-frame-img { aspect-ratio: 16 / 9; overflow: hidden; background: var(--s-11); position: relative; }
+    .hero-frame-img img { width: 100%; height: 100%; object-fit: cover; }
+    .hero-frame-cap {
+      display: flex; justify-content: space-between; align-items: baseline; gap: 0.75rem;
+      padding-top: 0.75rem; font-size: var(--text-xs); color: var(--ink-subtle);
+    }
+
+    /* Stills + Highlights + Clips */
+    .sub-heading {
+      font-size: var(--text-xl); font-weight: 700; margin-bottom: 1.35rem;
+      padding-bottom: 0.65rem; border-bottom: 1px solid var(--rule);
+    }
+    .stills-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.5rem; margin-bottom: 3rem;
+    }
+    .still-fig { margin: 0; background: var(--bg-elevated); border: 1px solid var(--rule); padding: 0.65rem; }
+    .still-fig img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+    .still-fig figcaption { padding-top: 0.6rem; font-size: var(--text-xs); color: var(--ink-muted); }
+
+    .clips-layout {
+      display: grid; grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+      gap: clamp(1.5rem, 4vw, 3.5rem); align-items: start;
+    }
+    .deliver-list { display: flex; flex-direction: column; }
+    .deliver-item { padding: 1.15rem 0; border-top: 1px solid var(--rule); }
+    .deliver-item:last-child { border-bottom: 1px solid var(--rule); }
+    .deliver-item h4 { font-size: var(--text-lg); margin-bottom: 0.35rem; }
+    .deliver-item p { font-size: var(--text-sm); color: var(--ink-muted); }
+
+    .clips-grid { display: grid; grid-template-columns: 1.18fr 1fr 1fr; gap: 1rem; align-items: end; }
+    .clip-card { background: var(--bg-elevated); border: 1px solid var(--rule); padding: 0.5rem; }
+    .clip-card img { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; }
+    .clip-cap { padding-top: 0.55rem; font-size: var(--text-xs); font-weight: 600; color: var(--ink-strong); text-align: center; }
+
+    /* Inverted Footer Banner linking back to Forum */
+    .next-band { padding-block: clamp(3.75rem, 7vw, 5.75rem); }
+    .next-grid {
+      display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 2rem 3.5rem; align-items: center;
+    }
+    .next-title { font-size: var(--text-2xl); font-weight: 900; margin-bottom: 0.9rem; color: var(--ink-strong); }
+    .next-desc { color: var(--ink); line-height: 1.85; margin-bottom: 1.65rem; max-width: 36em; }
+    .btn-light {
+      display: inline-flex; align-items: center; gap: 0.65rem;
+      padding: 0.9rem 1.75rem; background: var(--s-1); color: var(--s-11);
+      font-size: var(--text-sm); font-weight: 600; border-radius: var(--radius-sm);
+      transition: background-color 220ms ease, transform 220ms ease;
+    }
+    .btn-light:hover { background: var(--accent); color: var(--s-1); transform: translateY(-2px); }
+    .collab-box {
+      padding: 1.6rem 1.75rem; border: 1px solid var(--rule-strong); background: var(--bg-recessed);
+      font-size: var(--text-sm);
+    }
+    .collab-box h3 { font-size: var(--text-lg); margin-bottom: 0.65rem; color: var(--ink-strong); }
+    .collab-box p { color: var(--ink-muted); line-height: 1.8; }
+
+    .site-footer { padding: 2rem 0 2.75rem; border-top: 1px solid var(--rule); font-size: var(--text-xs); color: var(--ink-subtle); }
+    .footer-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; }
+    .footer-brand { display: inline-flex; align-items: center; gap: 0.8rem; color: var(--ink-muted); }
+    .footer-brand img { height: 22px; width: auto; }
+
+    @media (max-width: 920px) {
+      .scholar-head, .clips-layout, .next-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .brand-divider, .brand-edition { display: none; }
+      .stills-grid { grid-template-columns: minmax(0, 1fr); }
+      .clips-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
+    }
+    @media (max-width: 400px) {
+      .masthead-inner { gap: 0.6rem; flex-wrap: wrap; }
+      .masthead-nav { gap: 0.85rem; }
+      .hero-frame-cap { flex-wrap: wrap; }
+      .metrics-row { grid-template-columns: minmax(0, 1fr); }
+      .m-cell { border-right: none; border-bottom: 1px solid var(--rule); padding: 0.75rem 0; }
+      .m-cell:not(:first-child) { padding-left: 0; }
+      .m-cell:last-child { border-bottom: none; }
+      .clips-grid { grid-template-columns: minmax(0, 1fr); max-width: 240px; margin-inline: auto; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="brand-mark" href="./index.html">
+        <img src="./assets/logo-zhunyou.png" alt="准有科言" />
+        <span class="brand-divider" aria-hidden="true"></span>
+        <span class="brand-edition">科研朋友圈 · 导师访谈</span>
+      </a>
+      <nav class="masthead-nav" aria-label="栏目切换">
+        <a href="./index.html">← 返回寒假论坛</a>
+        <a class="is-forum" href="./index.html#register">论坛报名 ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <div class="eyebrow">SCHOLAR INTERVIEWS · 准有科言</div>
+        <h1 class="hero-title">走近一线科学家，<br /><span class="nowrap">看见科学之美</span></h1>
+        <p class="hero-lead">
+          由清华、北大、北航、北理工硕博生组成的「准有科言」团队出品。我们走进高校实验室与教授对谈，把留在顶刊里的核心研究做成严谨好看的访谈与 3D 科普视频，也把一线学者走过的弯路和治学思考留给更多年轻人。
+        </p>
+      </div>
+    </section>
+
+    <!-- Scholar Archive Item 01: Prof. Jiang Yuxiang -->
+    <section class="section section-rule" id="jiang-yuxiang">
+      <div class="wrap">
+        <article class="scholar-case">
+          <div class="scholar-head">
+            <div>
+              <div class="kicker">ARCHIVE 01 / PLANT SCIENCE</div>
+              <h2 class="guest-name">蒋玉祥<small>教授</small></h2>
+              <p class="guest-org">北京林业大学 · 生物科学与技术学院</p>
+              <p class="guest-field">研究方向：植物发育分子生物学</p>
+              <blockquote class="film-quote">
+                「一个植物细胞可以长到二十厘米吗？——从开花到结果的奥秘」
+              </blockquote>
+              <div class="paper-chips" aria-label="代表发表期刊">
+                <span class="paper-chip">Nature Plants 2024</span>
+                <span class="paper-chip">J. Cell Biol. 2023</span>
+                <span class="paper-chip">PNAS 2019</span>
+                <span class="paper-chip">J. Cell Sci. 2017</span>
+              </div>
+              <div class="metrics-row" data-enumerable="jiang-metrics">
+                <div class="m-cell">
+                  <div class="m-val is-accent">5万+</div>
+                  <div class="m-lbl">抖音 · 主片播放</div>
+                </div>
+                <div class="m-cell">
+                  <div class="m-val">近2万</div>
+                  <div class="m-lbl">视频号 · 切片播放</div>
+                </div>
+                <div class="m-cell">
+                  <div class="m-val">7条</div>
+                  <div class="m-lbl">多平台系列作品</div>
+                </div>
+              </div>
+              <p class="m-note">播放数据来自平台后台（统计截至 2026.12.04）· 抖音 / 微信视频号搜索「准有科言」可观看全片</p>
+            </div>
+
+            <div class="hero-frame">
+              <div class="hero-frame-img">
+                <img src="./assets/interviews/jiang-cover.jpg" alt="蒋玉祥教授深度访谈主片封面" />
+              </div>
+              <div class="hero-frame-cap">
+                <span>深度访谈主片 · 时长 19′16″</span>
+                <span class="mono">DOUYIN · WECHAT CHANNELS</span>
+              </div>
+            </div>
+          </div>
+
+          <h3 class="sub-heading">实拍对谈与 3D 机制科普</h3>
+          <div class="stills-grid">
+            <figure class="still-fig">
+              <img src="./assets/interviews/jiang-talk.jpg" alt="蒋玉祥教授实拍对谈现场画面" />
+              <figcaption>实拍对谈 · 一对一深度聊透研究问题、弯路与研究生培养</figcaption>
+            </figure>
+            <figure class="still-fig">
+              <img src="./assets/interviews/jiang-3d.jpg" alt="花柱发育机制 3D 科普动画画面" />
+              <figcaption>3D 科普动画 · 教授科学把关，将论文里的分子机制直观呈现</figcaption>
+            </figure>
+          </div>
+
+          <h3 class="sub-heading">单期完整产出与精选切片</h3>
+          <div class="clips-layout">
+            <div class="deliver-list">
+              <div class="deliver-item">
+                <h4>1 条深度访谈主片</h4>
+                <p>30–60 分钟轻松对谈，由同为硕博生的学术专员提前研读论文，讲清研究问题，也讲科研历程与育人理念。</p>
+              </div>
+              <div class="deliver-item">
+                <h4>1–2 条「准懂科学」3D 科普视频</h4>
+                <p>把复杂分子或物理机制做成直观动画，全流程由受访教授本人把关事实与学术表述。</p>
+              </div>
+              <div class="deliver-item">
+                <h4>3–5 条主题传播切片</h4>
+                <p>聚焦科研方法、创新点寻找与学科趣闻，适配多平台分发，让更多保研、考研与青年学子看见课题组。</p>
+              </div>
+            </div>
+
+            <div class="clips-grid" data-enumerable="featured-clips">
+              <div class="clip-card">
+                <img src="./assets/interviews/jiang-clip1.jpg" alt="玉米须里的 20 厘米单细胞" />
+                <div class="clip-cap">20 厘米单细胞</div>
+              </div>
+              <div class="clip-card">
+                <img src="./assets/interviews/jiang-clip2.jpg" alt="研究生 3 步找创新点" />
+                <div class="clip-cap">3 步找创新点</div>
+              </div>
+              <div class="clip-card">
+                <img src="./assets/interviews/jiang-clip3.jpg" alt="准懂科学 3D 科普动画" />
+                <div class="clip-cap">3D 科普动画</div>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Ongoing series + Cross-link back to Forum -->
+    <section class="next-band" data-surface="inverted">
+      <div class="wrap next-grid">
+        <div>
+          <div class="kicker">LIVE EVENT · 2027.01.16—17 BEIJING</div>
+          <h2 class="next-title">线上看学者对谈，<br />线下坐进 80 人<span class="nowrap">科研圆桌</span></h2>
+          <p class="next-desc">
+            2027 年 1 月 16—17 日（周六、周日），我们把《科研朋友圈》搬到北京线下——首届「自由与美·科研朋友圈」AI 时代下硕博生成长论坛正在报名中，1 月 10 日截止。
+          </p>
+          <a class="btn-light" href="./index.html">
+            <span>查看寒假论坛完整日程与报名</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
+
+        <div class="collab-box">
+          <h3>更多高校学者访谈正在拍摄中</h3>
+          <p>
+            本栏目将随后续受访学者持续更新。如果您是高校科研工作者，希望将课题组的代表性工作讲给更多年轻学子听，或在寻找面向公众的规范学术科普合作，欢迎通过寒假论坛主页底部微信联系「准有科言」团队。
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div class="footer-brand">
+        <img src="./assets/logo-zhunyou.png" alt="准有科言" />
+        <span>·</span>
+        <span>北京准有科技有限公司</span>
+      </div>
+      <div>在 0 与 1 之间，向真知生长</div>
+    </div>
+  </footer>
+</body>
+</html>
