@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>报名实时管理看板 — 自由与美·科研朋友圈</title>
+  <link rel="icon" type="image/png" href="./assets/logo-zhunyou.png" />
+  <style>
+    :root {
+      --bg: #F6F3EC;
+      --bg-card: #FCFBF8;
+      --bg-recess: #EFEAE0;
+      --ink-strong: #171B1E;
+      --ink: #2C3339;
+      --ink-muted: #5A626A;
+      --ink-subtle: #7B828A;
+      --rule: rgba(23, 27, 30, 0.12);
+      --rule-strong: rgba(23, 27, 30, 0.24);
+      --accent: #A83B28;
+      --accent-soft: rgba(168, 59, 40, 0.09);
+      --ok: #256D4A;
+      --ok-soft: rgba(37, 109, 74, 0.11);
+      --warn: #A86B14;
+      --warn-soft: rgba(168, 107, 20, 0.11);
+      --font-serif: "Noto Serif SC", "Songti SC", "STSong", serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --radius: 6px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    [hidden] { display: none !important; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .serif { font-family: var(--font-serif); }
+
+    /* Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(246, 243, 236, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--rule);
+    }
+    .wrap {
+      width: min(1160px, 100% - 2rem);
+      margin: 0 auto;
+    }
+    .topbar-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.85rem 0;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+    }
+    .brand img { height: 26px; width: auto; }
+    .brand-title {
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--ink-strong);
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: var(--ink-subtle);
+    }
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.48rem 0.9rem;
+      border-radius: var(--radius);
+      border: 1px solid var(--rule-strong);
+      background: var(--bg-card);
+      color: var(--ink-strong);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 160ms ease;
+    }
+    .btn:hover { border-color: var(--ink-strong); background: var(--bg-recess); }
+    .btn-primary {
+      background: var(--ink-strong);
+      border-color: var(--ink-strong);
+      color: #FCFBF8;
+    }
+    .btn-primary:hover { background: #2D3338; }
+    .btn-accent {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FCFBF8;
+    }
+    .btn-accent:hover { background: #8E301F; }
+
+    /* Login Gate */
+    .login-shell {
+      min-height: calc(100vh - 64px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+    .login-card {
+      width: min(100%, 420px);
+      background: var(--bg-card);
+      border: 1px solid var(--rule-strong);
+      padding: 2rem 1.75rem;
+      border-radius: var(--radius);
+    }
+    .login-card h1 {
+      font-family: var(--font-serif);
+      font-size: 1.4rem;
+      color: var(--ink-strong);
+      margin-bottom: 0.4rem;
+    }
+    .login-card p {
+      font-size: 13px;
+      color: var(--ink-muted);
+      margin-bottom: 1.25rem;
+    }
+    .input {
+      width: 100%;
+      padding: 0.65rem 0.85rem;
+      border: 1px solid var(--rule-strong);
+      border-radius: var(--radius);
+      background: var(--bg);
+      color: var(--ink-strong);
+      font: inherit;
+    }
+    .input:focus { outline: none; border-color: var(--ink-strong); background: var(--bg-card); }
+    .err-msg {
+      margin-top: 0.75rem;
+      padding: 0.55rem 0.75rem;
+      background: var(--accent-soft);
+      border-left: 3px solid var(--accent);
+      color: var(--accent);
+      font-size: 12.5px;
+    }
+
+    /* Main Dashboard */
+    .dash { padding: 1.5rem 0 3.5rem; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1.25rem;
+    }
+    .kpi {
+      background: var(--bg-card);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+      padding: 1rem 1.15rem;
+    }
+    .kpi-label {
+      font-size: 12px;
+      color: var(--ink-subtle);
+      margin-bottom: 0.35rem;
+    }
+    .kpi-val {
+      font-family: var(--font-serif);
+      font-size: 1.75rem;
+      font-weight: 900;
+      color: var(--ink-strong);
+      line-height: 1.15;
+    }
+    .kpi-val.is-accent { color: var(--accent); }
+    .kpi-val.is-ok { color: var(--ok); }
+    .kpi-sub {
+      margin-top: 0.25rem;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+    .tab {
+      padding: 0.42rem 0.8rem;
+      border: 1px solid var(--rule-strong);
+      border-radius: 999px;
+      background: var(--bg-card);
+      color: var(--ink-muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab.is-active {
+      background: var(--ink-strong);
+      border-color: var(--ink-strong);
+      color: #FCFBF8;
+    }
+    .search-box {
+      width: min(100%, 280px);
+      padding: 0.45rem 0.8rem;
+      border: 1px solid var(--rule-strong);
+      border-radius: var(--radius);
+      background: var(--bg-card);
+      font: inherit;
+      font-size: 13px;
+    }
+
+    .order-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+    .order-card {
+      background: var(--bg-card);
+      border: 1px solid var(--rule-strong);
+      border-radius: var(--radius);
+      padding: 1.05rem 1.2rem;
+    }
+    .order-card.is-paid { border-left: 3.5px solid var(--ok); }
+    .order-card.is-pending { border-left: 3.5px solid var(--warn); }
+    .order-card.is-expired { opacity: 0.72; }
+
+    .order-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--rule);
+      margin-bottom: 0.8rem;
+    }
+    .order-id-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.16rem 0.52rem;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .badge-paid { background: var(--ok-soft); color: var(--ok); }
+    .badge-pending { background: var(--warn-soft); color: var(--warn); }
+    .badge-expired { background: var(--bg-recess); color: var(--ink-subtle); }
+    .ticket-tag {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 0.16rem 0.52rem;
+      border-radius: 4px;
+      font-size: 12.5px;
+    }
+    .order-amount {
+      font-family: var(--font-serif);
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: var(--ink-strong);
+    }
+
+    .people-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 0.75rem;
+      font-size: 13px;
+    }
+    .people-table th, .people-table td {
+      text-align: left;
+      padding: 0.45rem 0.55rem;
+      border-bottom: 1px solid var(--rule);
+    }
+    .people-table th {
+      font-size: 11.5px;
+      color: var(--ink-subtle);
+      font-weight: 600;
+      background: var(--bg-recess);
+    }
+    .copy-wx {
+      margin-left: 0.35rem;
+      padding: 0.12rem 0.42rem;
+      font-size: 11.5px;
+      border: 1px solid var(--rule-strong);
+      border-radius: 3px;
+      background: var(--bg);
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .copy-wx:hover { border-color: var(--ink-strong); }
+
+    .order-meta {
+      display: grid;
+      gap: 0.35rem;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      margin-bottom: 0.85rem;
+    }
+    .order-meta strong { color: var(--ink-strong); }
+
+    .ops-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      padding-top: 0.75rem;
+      border-top: 1px dashed var(--rule-strong);
+    }
+    .ops-checks {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.55rem;
+    }
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.36rem 0.72rem;
+      border: 1px solid var(--rule-strong);
+      border-radius: 999px;
+      background: var(--bg);
+      color: var(--ink-muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 150ms ease;
+    }
+    .toggle-pill.is-on {
+      background: var(--ok-soft);
+      border-color: var(--ok);
+      color: var(--ok);
+    }
+    .note-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex: 1;
+      min-width: 210px;
+      max-width: 360px;
+    }
+    .note-input {
+      flex: 1;
+      padding: 0.35rem 0.6rem;
+      border: 1px solid var(--rule-strong);
+      border-radius: 4px;
+      background: var(--bg);
+      font: inherit;
+      font-size: 12.5px;
+    }
+    .empty-box {
+      text-align: center;
+      padding: 3rem 1rem;
+      background: var(--bg-card);
+      border: 1px dashed var(--rule-strong);
+      border-radius: var(--radius);
+      color: var(--ink-subtle);
+    }
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 1.5rem;
+      transform: translateX(-50%);
+      background: var(--ink-strong);
+      color: #FCFBF8;
+      padding: 0.55rem 1.1rem;
+      border-radius: 999px;
+      font-size: 13px;
+      z-index: 90;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+    }
+
+    @media (max-width: 820px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .people-table, .people-table thead, .people-table tbody, .people-table tr, .people-table td {
+        display: block;
+        width: 100%;
+      }
+      .people-table thead { display: none; }
+      .people-table tr {
+        padding: 0.5rem 0;
+        border-bottom: 1px solid var(--rule);
+      }
+      .people-table td {
+        border: 0;
+        padding: 0.16rem 0;
+      }
+      .people-table td::before {
+        content: attr(data-label) "：";
+        color: var(--ink-subtle);
+        font-size: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <div class="brand">
+        <img src="./assets/logo-zhunyou.png" alt="准有科言" />
+        <div>
+          <div class="brand-title">自由与美·科研朋友圈 · 报名实时看板</div>
+          <div class="brand-sub" id="syncStatus">免升级免费自建看板 · 实时同步微信支付数据库</div>
+        </div>
+      </div>
+      <div class="top-actions" id="topActions" hidden>
+        <button class="btn" type="button" id="refreshBtn">刷新数据</button>
+        <button class="btn btn-accent" type="button" id="exportBtn">一键导出 Excel (.csv)</button>
+        <button class="btn" type="button" id="logoutBtn">退出</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Login Screen -->
+  <section class="login-shell" id="loginView">
+    <div class="login-card">
+      <h1>筹备组管理登录</h1>
+      <p>输入管理员口令（<code>ADMIN_TOKEN</code>）即可实时查看所有报名名单、标记拉群/开票进度与一键导出表格。登录一次后本机自动记住。</p>
+      <form id="loginForm">
+        <input class="input" id="tokenInput" type="password" placeholder="请输入管理员口令" required autocomplete="current-password" />
+        <button class="btn btn-primary" type="submit" style="width:100%; justify-content:center; margin-top:0.9rem; padding:0.65rem;">进入实时报名看板</button>
+      </form>
+      <div class="err-msg" id="loginErr" hidden></div>
+    </div>
+  </section>
+
+  <!-- Main Dashboard -->
+  <main class="wrap dash" id="dashView" hidden>
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">已确认参会席位</div>
+        <div class="kpi-val is-ok mono" id="kpiPaidSeats">0 / 80</div>
+        <div class="kpi-sub" id="kpiRemaining">剩余 80 席 · 锁单中 0 席</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">实收报名总额</div>
+        <div class="kpi-val is-accent mono" id="kpiRevenue">¥0</div>
+        <div class="kpi-sub" id="kpiPaidOrders">已支付 0 笔订单</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">待拉群订单</div>
+        <div class="kpi-val mono" id="kpiNeedGroup">0</div>
+        <div class="kpi-sub">仅统计已付款未勾选「已拉群」</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">待开票订单</div>
+        <div class="kpi-val mono" id="kpiNeedInvoice">0</div>
+        <div class="kpi-sub">已付款且申请了正规发票</div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="tabs" id="filterTabs">
+        <button class="tab is-active" type="button" data-filter="PAID">已支付</button>
+        <button class="tab" type="button" data-filter="NEED_GROUP">待拉群</button>
+        <button class="tab" type="button" data-filter="NEED_INVOICE">待开票</button>
+        <button class="tab" type="button" data-filter="ALL">全部订单</button>
+      </div>
+      <input class="search-box" id="searchInput" type="search" placeholder="搜索姓名 / 手机 / 微信 / 学校 / 凭证号..." />
+    </div>
+
+    <div class="order-list" id="orderList"></div>
+  </main>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'zhunyou_forum_admin_token';
+      const loginView = document.getElementById('loginView');
+      const dashView = document.getElementById('dashView');
+      const topActions = document.getElementById('topActions');
+      const loginForm = document.getElementById('loginForm');
+      const tokenInput = document.getElementById('tokenInput');
+      const loginErr = document.getElementById('loginErr');
+      const syncStatus = document.getElementById('syncStatus');
+      const orderList = document.getElementById('orderList');
+      const searchInput = document.getElementById('searchInput');
+      const toastEl = document.getElementById('toast');
+
+      let adminToken = localStorage.getItem(STORAGE_KEY) || '';
+      let allOrders = [];
+      let currentFilter = 'PAID';
+      let toastTimer = null;
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.hidden = false;
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { toastEl.hidden = true; }, 2200);
+      }
+
+      function esc(str) {
+        return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      async function loadOrders(silent) {
+        if (!adminToken) return false;
+        try {
+          const res = await fetch('/api/admin/orders', {
+            headers: { 'X-Admin-Token': adminToken },
+          });
+          if (res.status === 401) {
+            localStorage.removeItem(STORAGE_KEY);
+            adminToken = '';
+            loginView.hidden = false;
+            dashView.hidden = true;
+            topActions.hidden = true;
+            if (!silent) {
+              loginErr.textContent = '管理员口令不正确，请向管理员确认 /etc/zhunyou-forum/.env 中的 ADMIN_TOKEN。';
+              loginErr.hidden = false;
+            }
+            return false;
+          }
+          if (!res.ok) throw new Error('加载失败');
+          const data = await res.json();
+          allOrders = data.orders || [];
+          const q = data.quota || {};
+          const paidOrders = allOrders.filter((o) => o.status === 'PAID');
+          const needGroup = paidOrders.filter((o) => !o.group_added).length;
+          const needInv = paidOrders.filter((o) => o.need_invoice && !o.invoiced).length;
+
+          document.getElementById('kpiPaidSeats').textContent = `${q.paid_seats || 0} / ${q.max_seats || 80}`;
+          document.getElementById('kpiRemaining').textContent = `剩余 ${q.remaining_seats ?? 80} 席 · 锁单中 ${q.pending_seats || 0} 席`;
+          document.getElementById('kpiRevenue').textContent = `¥${Number(q.paid_revenue || 0).toLocaleString('en-US')}`;
+          document.getElementById('kpiPaidOrders').textContent = `已支付 ${paidOrders.length} 笔订单`;
+          document.getElementById('kpiNeedGroup').textContent = String(needGroup);
+          document.getElementById('kpiNeedInvoice').textContent = String(needInv);
+
+          const now = new Date();
+          syncStatus.textContent = `最近同步：${now.toTimeString().slice(0, 8)} · 每 30 秒自动刷新`;
+          loginView.hidden = true;
+          dashView.hidden = false;
+          topActions.hidden = false;
+          renderOrders();
+          return true;
+        } catch (err) {
+          if (!silent) {
+            loginErr.textContent = '无法连接后台接口，请确认网络或服务状态。';
+            loginErr.hidden = false;
+          }
+          return false;
+        }
+      }
+
+      function renderOrders() {
+        const kw = searchInput.value.trim().toLowerCase();
+        const filtered = allOrders.filter((o) => {
+          if (currentFilter === 'PAID' && o.status !== 'PAID') return false;
+          if (currentFilter === 'NEED_GROUP' && !(o.status === 'PAID' && !o.group_added)) return false;
+          if (currentFilter === 'NEED_INVOICE' && !(o.status === 'PAID' && o.need_invoice && !o.invoiced)) return false;
+          if (!kw) return true;
+          const blob = [
+            o.order_no, o.ticket_code, o.name, o.phone, o.wechat, o.affiliation,
+            o.invoice_title, o.question_note, o.admin_note,
+            ...(o.companions || []).map((c) => `${c.name} ${c.phone} ${c.wechat} ${c.affiliation}`)
+          ].join(' ').toLowerCase();
+          return blob.includes(kw);
+        });
+
+        if (!filtered.length) {
+          orderList.innerHTML = `<div class="empty-box">当前筛选条件下暂无订单记录。</div>`;
+          return;
+        }
+
+        orderList.innerHTML = filtered.map((o) => {
+          const stClass = o.status === 'PAID' ? 'is-paid' : (o.status === 'PENDING' ? 'is-pending' : 'is-expired');
+          const stBadge = o.status === 'PAID'
+            ? '<span class="badge badge-paid">已支付</span>'
+            : (o.status === 'PENDING' ? '<span class="badge badge-pending">待支付</span>' : '<span class="badge badge-expired">已超时</span>');
+          const peopleRows = [
+            { role: '主报名人', name: o.name, phone: o.phone, wechat: o.wechat, affiliation: o.affiliation },
+            ...(o.companions || []).map((c, idx) => ({ role: `同行伙伴${idx + 1}`, ...c })),
+          ].map((p) => `
+            <tr>
+              <td data-label="身份"><strong>${esc(p.role)}</strong></td>
+              <td data-label="姓名">${esc(p.name)}</td>
+              <td data-label="手机号" class="mono">${esc(p.phone)}</td>
+              <td data-label="微信号">
+                <span class="mono">${esc(p.wechat)}</span>
+                <button class="copy-wx" type="button" data-copy="${esc(p.wechat)}">复制</button>
+              </td>
+              <td data-label="院校与专业">${esc(p.affiliation)}</td>
+            </tr>
+          `).join('');
+
+          const invHtml = o.need_invoice
+            ? `<div><strong>发票信息：</strong>抬头 ${esc(o.invoice_title || '未填')} ｜ 税号 <span class="mono">${esc(o.invoice_tax_id || '未填')}</span> ｜ 邮箱 ${esc(o.invoice_email || '未填')}</div>`
+            : `<div><strong>发票：</strong>暂不需要</div>`;
+
+          return `
+            <article class="order-card ${stClass}" data-order-no="${esc(o.order_no)}">
+              <div class="order-head">
+                <div class="order-id-line">
+                  ${stBadge}
+                  ${o.ticket_code ? `<span class="ticket-tag">${esc(o.ticket_code)}</span>` : ''}
+                  <span class="mono" style="font-size:12.5px; color:var(--ink-muted);">${esc(o.order_no)}</span>
+                  <span style="font-size:12px; color:var(--ink-subtle);">${esc(o.paid_at || o.created_at)}</span>
+                </div>
+                <div class="order-amount mono">${o.people_count} 人 · ¥${Number(o.total_amount).toLocaleString('en-US')}</div>
+              </div>
+
+              <table class="people-table">
+                <thead>
+                  <tr><th>身份</th><th>姓名</th><th>手机号</th><th>微信号</th><th>院校与专业</th></tr>
+                </thead>
+                <tbody>${peopleRows}</tbody>
+              </table>
+
+              <div class="order-meta">
+                ${invHtml}
+                <div><strong>最想聊的问题：</strong>${esc(o.question_note || '未填写')}</div>
+              </div>
+
+              <div class="ops-bar">
+                <div class="ops-checks">
+                  <button class="toggle-pill ${o.group_added ? 'is-on' : ''}" type="button" data-toggle-flag="group_added" data-val="${o.group_added ? '1' : '0'}">
+                    ${o.group_added ? '✓ 已拉群' : '○ 标记已拉群'}
+                  </button>
+                  <button class="toggle-pill ${o.invoiced ? 'is-on' : ''}" type="button" data-toggle-flag="invoiced" data-val="${o.invoiced ? '1' : '0'}">
+                    ${o.invoiced ? '✓ 已开票' : '○ 标记已开票'}
+                  </button>
+                </div>
+                <div class="note-wrap">
+                  <input class="note-input" type="text" placeholder="备注（如：圆桌2号 / 夜谈候选）" value="${esc(o.admin_note)}" data-note-input />
+                  <button class="btn" type="button" data-save-note style="padding:0.32rem 0.65rem; font-size:12px;">保存</button>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      async function updateFlags(orderNo, payload) {
+        const res = await fetch(`/api/admin/orders/${encodeURIComponent(orderNo)}/flags`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-Admin-Token': adminToken },
+          body: JSON.stringify(payload),
+        });
+        if (!res.ok) {
+          showToast('保存失败，请刷新重试');
+          return;
+        }
+        showToast('已保存');
+        await loadOrders(true);
+      }
+
+      orderList.addEventListener('click', async (e) => {
+        const copyBtn = e.target.closest('[data-copy]');
+        if (copyBtn) {
+          try {
+            await navigator.clipboard.writeText(copyBtn.getAttribute('data-copy'));
+            showToast(`已复制微信号：${copyBtn.getAttribute('data-copy')}`);
+          } catch {
+            showToast('请手动长按复制');
+          }
+          return;
+        }
+        const card = e.target.closest('[data-order-no]');
+        if (!card) return;
+        const orderNo = card.getAttribute('data-order-no');
+        const toggleBtn = e.target.closest('[data-toggle-flag]');
+        if (toggleBtn) {
+          const field = toggleBtn.getAttribute('data-toggle-flag');
+          const nextVal = toggleBtn.getAttribute('data-val') !== '1';
+          await updateFlags(orderNo, { [field]: nextVal });
+          return;
+        }
+        if (e.target.closest('[data-save-note]')) {
+          const val = card.querySelector('[data-note-input]')?.value || '';
+          await updateFlags(orderNo, { admin_note: val });
+        }
+      });
+
+      document.getElementById('filterTabs').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-filter]');
+        if (!btn) return;
+        currentFilter = btn.getAttribute('data-filter');
+        document.querySelectorAll('#filterTabs .tab').forEach((t) => t.classList.toggle('is-active', t === btn));
+        renderOrders();
+      });
+
+      searchInput.addEventListener('input', renderOrders);
+
+      loginForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        loginErr.hidden = true;
+        adminToken = tokenInput.value.trim();
+        if (!adminToken) return;
+        const ok = await loadOrders(false);
+        if (ok) {
+          localStorage.setItem(STORAGE_KEY, adminToken);
+          tokenInput.value = '';
+        }
+      });
+
+      document.getElementById('refreshBtn').addEventListener('click', () => {
+        loadOrders(true).then(() => showToast('数据已刷新'));
+      });
+
+      document.getElementById('exportBtn').addEventListener('click', () => {
+        if (!adminToken) return;
+        window.location.href = `/api/admin/export.csv?token=${encodeURIComponent(adminToken)}`;
+      });
+
+      document.getElementById('logoutBtn').addEventListener('click', () => {
+        localStorage.removeItem(STORAGE_KEY);
+        adminToken = '';
+        loginView.hidden = false;
+        dashView.hidden = true;
+        topActions.hidden = true;
+      });
+
+      // Auto-login if token already saved + 30s live polling
+      if (adminToken) {
+        loadOrders(true);
+      }
+      setInterval(() => {
+        if (adminToken && !dashView.hidden) loadOrders(true);
+      }, 30000);
+    })();
+  </script>
+</body>
+</html>

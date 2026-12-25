@@ -116,6 +116,54 @@ class WeChatNativeV3:
             raise RuntimeError(f"WeChat Pay missing code_url: {data}")
         return code_url
 
+    def is_h5_ready(self) -> bool:
+        return self.is_ready() and os.getenv("WECHAT_H5_ENABLED", "false").lower() == "true"
+
+    async def create_h5_order(
+        self,
+        order_no: str,
+        total_fen: int,
+        description: str,
+        notify_url: str,
+        payer_client_ip: str,
+        wap_url: str,
+        wap_name: str = "自由与美·科研朋友圈",
+    ) -> str:
+        """Official WeChat Pay v3 H5 payment (launches WeChat app from mobile browser)."""
+        path = "/v3/pay/transactions/h5"
+        payload = {
+            "appid": self.appid,
+            "mchid": self.mchid,
+            "description": description,
+            "out_trade_no": order_no,
+            "notify_url": notify_url,
+            "amount": {"total": total_fen, "currency": "CNY"},
+            "scene_info": {
+                "payer_client_ip": payer_client_ip or "127.0.0.1",
+                "h5_info": {
+                    "type": "Wap",
+                    "app_name": wap_name,
+                    "app_url": wap_url,
+                },
+            },
+        }
+        body = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+        headers = {
+            "Authorization": self._auth_header("POST", path, body),
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+            "User-Agent": "ZhunyouForumPay/1.0",
+        }
+        async with httpx.AsyncClient(timeout=12.0) as client:
+            resp = await client.post(self.API_BASE + path, content=body.encode("utf-8"), headers=headers)
+        if resp.status_code != 200:
+            raise RuntimeError(f"WeChat H5 Pay failed ({resp.status_code}): {resp.text[:300]}")
+        data = resp.json()
+        h5_url = data.get("h5_url")
+        if not h5_url:
+            raise RuntimeError(f"WeChat H5 Pay missing h5_url: {data}")
+        return h5_url
+
     async def query_order(self, order_no: str) -> Dict[str, Any]:
         """Active order status fallback query so user always gets instant confirmation."""
         path = f"/v3/pay/transactions/out-trade-no/{order_no}?mchid={self.mchid}"

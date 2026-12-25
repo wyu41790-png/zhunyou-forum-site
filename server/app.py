@@ -25,7 +25,7 @@ from fastapi.responses import FileResponse, PlainTextResponse, Response, Streami
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
 
-from pay_providers import AlipayF2F, WeChatNativeV3, create_dynamic_payment_qr
+from pay_providers import AlipayF2F, WeChatNativeV3, create_dynamic_payment_qr, make_qr_data_uri
 
 SERVER_DIR = Path(__file__).resolve().parent
 SITE_DIR = SERVER_DIR.parent
@@ -37,6 +37,7 @@ PUBLIC_BASE_URL = os.getenv("PUBLIC_BASE_URL", "https://forum.werdenai.com").rst
 MAX_SEATS = int(os.getenv("MAX_SEATS", "80"))
 ADMIN_TOKEN = os.getenv("ADMIN_TOKEN", "zhunyou-admin-2027")
 FEISHU_WEBHOOK_URL = os.getenv("FEISHU_WEBHOOK_URL", "").strip()
+FEISHU_BITABLE_WEBHOOK_URL = os.getenv("FEISHU_BITABLE_WEBHOOK_URL", "").strip()
 
 DB_PATH_RAW = Path(os.getenv("DB_PATH", "./data/orders.db"))
 DB_PATH = DB_PATH_RAW if DB_PATH_RAW.is_absolute() else (SERVER_DIR / DB_PATH_RAW)
@@ -98,10 +99,20 @@ def init_db() -> None:
                 provider_trade_no TEXT DEFAULT '',
                 created_at TEXT NOT NULL,
                 expires_at TEXT NOT NULL,
-                paid_at TEXT DEFAULT ''
+                paid_at TEXT DEFAULT '',
+                group_added INTEGER NOT NULL DEFAULT 0,
+                invoiced INTEGER NOT NULL DEFAULT 0,
+                admin_note TEXT DEFAULT ''
             )
             """
         )
+        cols = {r["name"] for r in conn.execute("PRAGMA table_info(orders)").fetchall()}
+        if "group_added" not in cols:
+            conn.execute("ALTER TABLE orders ADD COLUMN group_added INTEGER NOT NULL DEFAULT 0")
+        if "invoiced" not in cols:
+            conn.execute("ALTER TABLE orders ADD COLUMN invoiced INTEGER NOT NULL DEFAULT 0")
+        if "admin_note" not in cols:
+            conn.execute("ALTER TABLE orders ADD COLUMN admin_note TEXT DEFAULT ''")
 
 
 init_db()
@@ -148,23 +159,85 @@ def make_ticket_code() -> str:
 
 
 async def notify_feishu(order: sqlite3.Row) -> None:
-    if not FEISHU_WEBHOOK_URL:
-        return
-    inv = f"需要开票（{order['invoice_title']} / {order['invoice_tax_id']}）" if order["need_invoice"] else "暂不需要"
-    text = (
-        f"【科研朋友圈·新报名到账】\n"
-        f"订单号：{order['order_no']}（凭证 {order['ticket_code']}）\n"
-        f"姓名：{order['name']}｜手机：{order['phone']}｜微信：{order['wechat']}\n"
-        f"院校专业：{order['affiliation']}\n"
-        f"人数金额：{order['people_count']} 人同行 · ¥{order['total_amount']}（{order['channel']} / {order['pay_mode']}）\n"
-        f"发票：{inv}\n"
-        f"关注问题：{order['question_note'] or '未填写'}"
-    )
     try:
-        async with httpx.AsyncClient(timeout=6.0) as client:
-            await client.post(FEISHU_WEBHOOK_URL, json={"msg_type": "text", "content": {"text": text}})
+        comp_list = json.loads(order["companions_note"]) if order["companions_note"] else []
+        if not isinstance(comp_list, list):
+            comp_list = []
     except Exception:
-        pass
+        comp_list = []
+
+    inv_str = (
+        f"抬头：{order['invoice_title']}｜税号：{order['invoice_tax_id']}｜邮箱：{order['invoice_email']}"
+        if order["need_invoice"]
+        else "暂不需要"
+    )
+
+    # 1. Optional Feishu group bot broadcast
+    if FEISHU_WEBHOOK_URL:
+        comp_lines = ""
+        if comp_list:
+            comp_lines = "\n同行伙伴：\n" + "\n".join(
+                f"  - {c.get('name','')}｜{c.get('phone','')}｜微信:{c.get('wechat','')}｜{c.get('affiliation','')}"
+                for c in comp_list
+            )
+        text = (
+            f"【科研朋友圈·新报名到账】\n"
+            f"订单号：{order['order_no']}（凭证 {order['ticket_code']}）\n"
+            f"主报名人：{order['name']}｜手机：{order['phone']}｜微信：{order['wechat']}\n"
+            f"院校专业：{order['affiliation']}\n"
+            f"人数金额：{order['people_count']} 人同行 · ¥{order['total_amount']}（{order['channel']}）{comp_lines}\n"
+            f"发票：{inv_str}\n"
+            f"关注问题：{order['question_note'] or '未填写'}"
+        )
+        try:
+            async with httpx.AsyncClient(timeout=6.0) as client:
+                await client.post(FEISHU_WEBHOOK_URL, json={"msg_type": "text", "content": {"text": text}})
+        except Exception:
+            pass
+
+    # 2. Optional Feishu Bitable Webhook automation (1 row per attendee: registrant + each companion)
+    if FEISHU_BITABLE_WEBHOOK_URL:
+        rows_to_push = [
+            {
+                "order_no": order["order_no"],
+                "ticket_code": order["ticket_code"] or "",
+                "role": "主报名人",
+                "name": order["name"],
+                "phone": order["phone"],
+                "wechat": order["wechat"],
+                "affiliation": order["affiliation"],
+                "people_count": str(order["people_count"]),
+                "total_amount": str(order["total_amount"]),
+                "need_invoice": "是" if order["need_invoice"] else "否",
+                "invoice_info": inv_str,
+                "question_note": order["question_note"] or "",
+                "paid_at": order["paid_at"] or "",
+            }
+        ]
+        for idx, c in enumerate(comp_list, start=1):
+            rows_to_push.append(
+                {
+                    "order_no": order["order_no"],
+                    "ticket_code": order["ticket_code"] or "",
+                    "role": f"同行伙伴{idx}",
+                    "name": c.get("name", ""),
+                    "phone": c.get("phone", ""),
+                    "wechat": c.get("wechat", ""),
+                    "affiliation": c.get("affiliation", ""),
+                    "people_count": str(order["people_count"]),
+                    "total_amount": "0（已含在主报名人订单）",
+                    "need_invoice": "随主单",
+                    "invoice_info": "",
+                    "question_note": "",
+                    "paid_at": order["paid_at"] or "",
+                }
+            )
+        try:
+            async with httpx.AsyncClient(timeout=8.0) as client:
+                for payload in rows_to_push:
+                    await client.post(FEISHU_BITABLE_WEBHOOK_URL, json=payload)
+        except Exception:
+            pass
 
 
 def _clean_cn_phone(v: str) -> str:
@@ -204,6 +277,7 @@ class CreateOrderReq(BaseModel):
     invoice_email: str = Field("", max_length=80)
     question_note: str = Field("", max_length=400)
     companions_note: str = Field("", max_length=500)
+    prefer_h5: bool = False
 
     @field_validator("phone")
     @classmethod
@@ -211,9 +285,16 @@ class CreateOrderReq(BaseModel):
         return _clean_cn_phone(v)
 
 
+class AdminOrderFlagsReq(BaseModel):
+    group_added: Optional[bool] = None
+    invoiced: Optional[bool] = None
+    admin_note: Optional[str] = Field(default=None, max_length=200)
+
+
 @app.get("/api/health")
 def api_health():
-    wx_ready = WeChatNativeV3().is_ready()
+    wx = WeChatNativeV3()
+    wx_ready = wx.is_ready()
     ali_ready = AlipayF2F().is_ready()
     channels: List[str] = []
     if MOCK_PAY:
@@ -229,6 +310,7 @@ def api_health():
         "ok": True,
         "mock_pay": MOCK_PAY,
         "channels": channels,
+        "wechat_h5_enabled": (not MOCK_PAY) and wx.is_h5_ready(),
         "quota": stats,
     }
 
@@ -240,7 +322,7 @@ def api_quota():
 
 
 @app.post("/api/orders")
-async def api_create_order(req: CreateOrderReq):
+async def api_create_order(req: CreateOrderReq, request: Request):
     expected_companions = req.people_count - 1
     if len(req.companions) != expected_companions:
         raise HTTPException(
@@ -276,16 +358,37 @@ async def api_create_order(req: CreateOrderReq):
 
     desc = f"自由与美科研朋友圈论坛({req.people_count}人同行)"
     charge_fen = 1 if (TEST_1_FEN and not MOCK_PAY) else total_amount * 100
+    h5_url = ""
+    code_url = ""
+    qr_data_uri = ""
+    pay_mode = "mock"
+
     try:
-        code_url, qr_data_uri, pay_mode = await create_dynamic_payment_qr(
-            channel=req.channel,
-            order_no=order_no,
-            total_yuan=total_amount,
-            description=desc,
-            public_base_url=PUBLIC_BASE_URL,
-            mock_pay=MOCK_PAY,
-            override_fen=charge_fen if (TEST_1_FEN and not MOCK_PAY) else None,
-        )
+        wx = WeChatNativeV3()
+        if req.prefer_h5 and req.channel == "wechat" and (not MOCK_PAY) and wx.is_h5_ready():
+            fwd = request.headers.get("x-forwarded-for", "").split(",")[0].strip()
+            client_ip = fwd or (request.client.host if request.client else "127.0.0.1")
+            notify_url = f"{PUBLIC_BASE_URL}/api/pay/wechat/notify"
+            h5_url = await wx.create_h5_order(
+                order_no=order_no,
+                total_fen=charge_fen,
+                description=desc,
+                notify_url=notify_url,
+                payer_client_ip=client_ip,
+                wap_url=PUBLIC_BASE_URL,
+            )
+            code_url = h5_url
+            pay_mode = "wechat"
+        else:
+            code_url, qr_data_uri, pay_mode = await create_dynamic_payment_qr(
+                channel=req.channel,
+                order_no=order_no,
+                total_yuan=total_amount,
+                description=desc,
+                public_base_url=PUBLIC_BASE_URL,
+                mock_pay=MOCK_PAY,
+                override_fen=charge_fen if (TEST_1_FEN and not MOCK_PAY) else None,
+            )
     except Exception as exc:
         raise HTTPException(status_code=503, detail=str(exc))
 
@@ -331,8 +434,59 @@ async def api_create_order(req: CreateOrderReq):
         "pay_mode": pay_mode,
         "mock_pay": MOCK_PAY,
         "qr_data_uri": qr_data_uri,
+        "h5_url": h5_url,
         "expires_at": expires_at,
         "expires_in_sec": 900,
+    }
+
+
+@app.get("/api/orders/{order_no}/pay-info")
+async def api_order_pay_info(order_no: str):
+    """Resume an existing order across devices (e.g. phone -> PC scan) without re-filling the form."""
+    with db_conn() as conn:
+        expire_stale_orders(conn)
+        row = conn.execute("SELECT * FROM orders WHERE order_no=?", (order_no,)).fetchone()
+    if not row:
+        raise HTTPException(status_code=404, detail="订单不存在")
+
+    if row["status"] == "PENDING" and row["pay_mode"] == "wechat" and not MOCK_PAY:
+        try:
+            wx = WeChatNativeV3()
+            if wx.is_ready():
+                wx_info = await wx.query_order(order_no)
+                if wx_info.get("trade_state") == "SUCCESS":
+                    updated = await _mark_order_paid(order_no, wx_info.get("transaction_id", ""))
+                    if updated:
+                        row = updated
+        except Exception:
+            pass
+
+    rem_sec = 0
+    if row["status"] == "PENDING":
+        try:
+            exp_dt = datetime.strptime(row["expires_at"], "%Y-%m-%d %H:%M:%S")
+            rem_sec = max(0, int((exp_dt - datetime.now()).total_seconds()))
+        except Exception:
+            rem_sec = 0
+
+    code_url = row["code_url"] or ""
+    is_h5 = code_url.startswith("https://wx.tenpay.com/")
+    qr_data_uri = make_qr_data_uri(code_url) if (row["status"] == "PENDING" and code_url and not is_h5) else ""
+    return {
+        "order_no": row["order_no"],
+        "status": row["status"],
+        "ticket_code": row["ticket_code"] or "",
+        "name": row["name"],
+        "people_count": row["people_count"],
+        "total_amount": row["total_amount"],
+        "channel": row["channel"],
+        "pay_mode": row["pay_mode"],
+        "mock_pay": MOCK_PAY,
+        "qr_data_uri": qr_data_uri,
+        "h5_url": code_url if (row["status"] == "PENDING" and is_h5) else "",
+        "paid_at": row["paid_at"] or "",
+        "expires_at": row["expires_at"],
+        "expires_in_sec": rem_sec,
     }
 
 
@@ -448,7 +602,51 @@ def api_admin_orders(
     with db_conn() as conn:
         stats = get_seat_stats(conn)
         rows = conn.execute("SELECT * FROM orders ORDER BY id DESC").fetchall()
-        return {"quota": stats, "orders": [dict(r) for r in rows]}
+        orders_out = []
+        paid_revenue = 0
+        for r in rows:
+            d = dict(r)
+            try:
+                d["companions"] = json.loads(d.get("companions_note") or "[]")
+                if not isinstance(d["companions"], list):
+                    d["companions"] = []
+            except Exception:
+                d["companions"] = []
+            if d["status"] == "PAID":
+                paid_revenue += int(d["total_amount"] or 0)
+            orders_out.append(d)
+        stats["paid_revenue"] = paid_revenue
+        return {"quota": stats, "orders": orders_out}
+
+
+@app.post("/api/admin/orders/{order_no}/flags")
+def api_admin_update_flags(
+    order_no: str,
+    req: AdminOrderFlagsReq,
+    token: Optional[str] = Query(default=None),
+    x_admin_token: Optional[str] = Header(default=None),
+):
+    _check_admin(token, x_admin_token)
+    updates = []
+    params = []
+    if req.group_added is not None:
+        updates.append("group_added=?")
+        params.append(1 if req.group_added else 0)
+    if req.invoiced is not None:
+        updates.append("invoiced=?")
+        params.append(1 if req.invoiced else 0)
+    if req.admin_note is not None:
+        updates.append("admin_note=?")
+        params.append(req.admin_note.strip())
+    if not updates:
+        return {"ok": True}
+    params.append(order_no)
+    with db_conn() as conn:
+        cur = conn.execute(f"UPDATE orders SET {', '.join(updates)} WHERE order_no=?", params)
+        if cur.rowcount == 0:
+            raise HTTPException(status_code=404, detail="订单不存在")
+        row = conn.execute("SELECT * FROM orders WHERE order_no=?", (order_no,)).fetchone()
+    return {"ok": True, "order": dict(row)}
 
 
 @app.get("/api/admin/export.csv")
@@ -467,6 +665,7 @@ def api_admin_export_csv(
     writer.writerow([
         "订单号", "电子凭证号", "支付状态", "参会身份", "姓名", "手机号", "微信号", "院校/单位与专业",
         "订单人数", "单价(元)", "订单实付总额(元)", "支付渠道", "支付模式",
+        "是否已拉群", "是否已开票", "内部备注",
         "是否开票", "发票抬头", "税号", "开票邮箱", "最想聊的问题",
         "下单时间", "支付时间", "商户流水号"
     ])
@@ -475,6 +674,9 @@ def api_admin_export_csv(
             r["order_no"], r["ticket_code"] or "", r["status"], "主报名人",
             r["name"], r["phone"], r["wechat"], r["affiliation"],
             r["people_count"], r["unit_price"], r["total_amount"], r["channel"], r["pay_mode"],
+            "已拉群" if r["group_added"] else "待拉群",
+            "已开票" if r["invoiced"] else ("待开票" if r["need_invoice"] else "无需"),
+            r["admin_note"] or "",
             "是" if r["need_invoice"] else "否", r["invoice_title"], r["invoice_tax_id"], r["invoice_email"],
             r["question_note"], r["created_at"], r["paid_at"], r["provider_trade_no"],
         ])
@@ -489,6 +691,7 @@ def api_admin_export_csv(
                     r["order_no"], r["ticket_code"] or "", r["status"], f"同行伙伴{idx}",
                     c.get("name", ""), c.get("phone", ""), c.get("wechat", ""), c.get("affiliation", ""),
                     r["people_count"], r["unit_price"], "", r["channel"], r["pay_mode"],
+                    "随主单" if r["group_added"] else "待拉群", "", "",
                     "", "", "", "",
                     "", r["created_at"], r["paid_at"], r["provider_trade_no"],
                 ])
@@ -513,3 +716,9 @@ def serve_home():
 @app.get("/interviews.html")
 def serve_interviews():
     return FileResponse(str(SITE_DIR / "interviews.html"))
+
+
+@app.get("/admin.html")
+@app.get("/admin")
+def serve_admin():
+    return FileResponse(str(SITE_DIR / "admin.html"))

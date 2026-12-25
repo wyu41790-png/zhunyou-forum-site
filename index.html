@@ -1545,23 +1545,38 @@
       text-align: left;
       animation: modalRise 300ms var(--ease-expo) both;
     }
+    .enroll-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.85rem;
+      border-bottom: 1px solid var(--rule);
+    }
     .enroll-steps {
       display: flex;
       align-items: center;
-      gap: 0.6rem;
-      margin-bottom: 1.35rem;
-      padding-bottom: 0.9rem;
-      border-bottom: 1px solid var(--rule);
+      flex-wrap: nowrap;
+      gap: 0.35rem;
+      min-width: 0;
       font-size: var(--text-xs);
       color: var(--ink-subtle);
+      white-space: nowrap;
+    }
+    .enroll-step-sep {
+      color: var(--ink-subtle);
+      flex: none;
     }
     .enroll-step-pill {
       display: inline-flex;
       align-items: center;
-      gap: 0.35rem;
-      padding: 0.22rem 0.55rem;
+      gap: 0.28rem;
+      padding: 0.22rem 0.52rem;
       border-radius: var(--radius-sm);
       font-weight: 500;
+      white-space: nowrap;
+      flex: none;
     }
     .enroll-step-pill.is-active {
       background: var(--ink-strong);
@@ -1570,6 +1585,24 @@
     .enroll-step-pill.is-done {
       color: var(--accent);
       font-weight: 600;
+    }
+    .enroll-close {
+      position: static;
+      flex: none;
+      width: 32px;
+      height: 32px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius-sm);
+      font-size: 1.45rem;
+      line-height: 1;
+      color: var(--ink-muted);
+      transition: background-color 180ms ease, color 180ms ease;
+    }
+    .enroll-close:hover {
+      background: var(--bg-recessed);
+      color: var(--ink-strong);
     }
     .enroll-head {
       display: flex;
@@ -1835,9 +1868,72 @@
       color: var(--accent);
       letter-spacing: 0.08em;
     }
+    .mobile-pay-guide {
+      margin: 0.85rem 0 1rem;
+      padding: 0.9rem 1rem;
+      background: var(--bg-recessed);
+      border: 1px solid var(--rule-strong);
+      border-left: 3px solid var(--accent);
+      border-radius: var(--radius-sm);
+      text-align: left;
+      font-size: var(--text-xs);
+      color: var(--ink);
+      line-height: 1.68;
+    }
+    .mobile-pay-guide-title {
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 0.35rem;
+      display: block;
+    }
+    .mobile-pay-guide ol {
+      margin: 0.35rem 0 0.7rem 1.15rem;
+      padding: 0;
+    }
+    .mobile-pay-guide li + li {
+      margin-top: 0.25rem;
+    }
+    .mobile-pay-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
+    .btn-mini {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      padding: 0.5rem 0.85rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--ink-strong);
+      background: var(--ink-strong);
+      color: var(--s-1);
+      font-size: var(--text-xs);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-mini.is-ghost {
+      background: var(--bg-elevated);
+      color: var(--ink-strong);
+      border-color: var(--rule-strong);
+    }
+    .h5-pay-box {
+      margin: 1rem 0;
+      padding: 1rem;
+      background: var(--bg-recessed);
+      border: 1px solid var(--rule-strong);
+      border-radius: var(--radius-sm);
+    }
     @media (max-width: 600px) {
+      .modal-backdrop { padding: 0.75rem; }
+      .enroll-panel { padding: 1.15rem 1rem 1.35rem; }
+      .enroll-top-bar { gap: 0.35rem; margin-bottom: 1rem; padding-bottom: 0.75rem; }
+      .enroll-steps { gap: 0.22rem; font-size: 0.72rem; }
+      .enroll-step-pill { padding: 0.2rem 0.42rem; }
       .form-grid, .invoice-box, .companion-grid { grid-template-columns: minmax(0, 1fr); }
       .enroll-tiers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .pay-qr-box { width: 196px; height: 196px; }
     }
 
     /* =========================================================================
@@ -2619,14 +2715,15 @@
   <!-- Three-Step Online Registration & Dynamic QR Payment Modal -->
   <div class="modal-backdrop" id="enrollModal" hidden role="dialog" aria-modal="true" aria-labelledby="enrollHeading">
     <div class="enroll-panel">
-      <button class="modal-close" type="button" id="closeEnrollBtn" aria-label="关闭报名窗口">×</button>
-
-      <div class="enroll-steps" aria-label="报名进度">
-        <span class="enroll-step-pill is-active" data-step-pill="1">01 填写信息</span>
-        <span>→</span>
-        <span class="enroll-step-pill" data-step-pill="2">02 扫码支付</span>
-        <span>→</span>
-        <span class="enroll-step-pill" data-step-pill="3">03 完成登记</span>
+      <div class="enroll-top-bar">
+        <div class="enroll-steps" aria-label="报名进度">
+          <span class="enroll-step-pill is-active" data-step-pill="1">01 填写信息</span>
+          <span class="enroll-step-sep" aria-hidden="true">→</span>
+          <span class="enroll-step-pill" data-step-pill="2">02 扫码支付</span>
+          <span class="enroll-step-sep" aria-hidden="true">→</span>
+          <span class="enroll-step-pill" data-step-pill="3">03 完成登记</span>
+        </div>
+        <button class="enroll-close" type="button" id="closeEnrollBtn" aria-label="关闭报名窗口">×</button>
       </div>
 
       <!-- STEP 1: Registration Form -->
@@ -2727,11 +2824,32 @@
         <div class="pay-amount-hero mono" id="payAmountText">¥600</div>
         <p class="qr-sub" id="payChannelHint">请使用微信扫一扫完成支付，付款成功后本页将自动确认登记</p>
 
-        <div class="pay-qr-box">
+        <div class="h5-pay-box" id="h5PayBox" hidden>
+          <a class="btn-primary" id="h5PayLink" href="#" style="width:100%; justify-content:center;">
+            <span>立即唤起微信一键支付</span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </a>
+          <p class="qr-sub" style="margin-top:0.65rem;">支付完成后请切回本页面，电子凭证将自动弹出</p>
+        </div>
+
+        <div class="pay-qr-box" id="payQrBox">
           <img id="payQrImg" src="" alt="专属动态付款二维码" />
         </div>
 
         <p class="qr-sub">收款主体：北京准有科技有限公司 · 订单专属动态码（15 分钟有效）</p>
+
+        <div class="mobile-pay-guide" id="mobilePayGuide" hidden>
+          <span class="mobile-pay-guide-title" id="mobilePayGuideTitle">手机微信内暂不支持「长按识别」付款码</span>
+          <ol id="mobilePayGuideList">
+            <li><strong>发到电脑扫码（无需重填表）：</strong>点下方复制订单链接发给「文件传输助手」，电脑打开直接扫码即可；</li>
+            <li><strong>用身边另一台手机扫码：</strong>直接用同行伙伴或另一台手机微信「扫一扫」上方二维码，付完本页自动出凭证。</li>
+          </ol>
+          <div class="mobile-pay-actions">
+            <button class="btn-mini" type="button" id="copyOrderLinkBtn">复制本单链接（发到电脑扫）</button>
+            <button class="btn-mini is-ghost" type="button" id="helpWechatFromPayBtn">加工作人员协助</button>
+          </div>
+          <p class="share-feedback" id="orderLinkCopyMsg" role="status" style="margin-top:0.45rem;"></p>
+        </div>
 
         <div class="mock-banner" id="mockPayBox" hidden>
           <p><strong>当前为本地演练模式（MOCK_PAY=true）</strong>：无需真实扣款，点击下方按钮即可模拟手机扫码付款成功并测试入库全流程。</p>
@@ -3145,6 +3263,7 @@
       const ENABLE_ONLINE_PAY = true;
       const ENROLL_PRICES = { 1: 600, 2: 550, 3: 500, 4: 450 };
       const enrollModal = document.getElementById('enrollModal');
+      const enrollPanel = enrollModal.querySelector('.enroll-panel');
       const closeEnrollBtn = document.getElementById('closeEnrollBtn');
       const enrollStep1 = document.getElementById('enrollStep1');
       const enrollStep2 = document.getElementById('enrollStep2');
@@ -3163,7 +3282,16 @@
       const payCountdown = document.getElementById('payCountdown');
       const payAmountText = document.getElementById('payAmountText');
       const payChannelHint = document.getElementById('payChannelHint');
+      const payQrBox = document.getElementById('payQrBox');
       const payQrImg = document.getElementById('payQrImg');
+      const h5PayBox = document.getElementById('h5PayBox');
+      const h5PayLink = document.getElementById('h5PayLink');
+      const mobilePayGuide = document.getElementById('mobilePayGuide');
+      const mobilePayGuideTitle = document.getElementById('mobilePayGuideTitle');
+      const mobilePayGuideList = document.getElementById('mobilePayGuideList');
+      const copyOrderLinkBtn = document.getElementById('copyOrderLinkBtn');
+      const helpWechatFromPayBtn = document.getElementById('helpWechatFromPayBtn');
+      const orderLinkCopyMsg = document.getElementById('orderLinkCopyMsg');
       const mockPayBox = document.getElementById('mockPayBox');
       const mockPayBtn = document.getElementById('mockPayBtn');
       const backToStep1Btn = document.getElementById('backToStep1Btn');
@@ -3174,6 +3302,9 @@
       const copyTicketBtn = document.getElementById('copyTicketBtn');
       const ticketCopyMsg = document.getElementById('ticketCopyMsg');
 
+      const isWeChatUA = /MicroMessenger/i.test(navigator.userAgent);
+      const isMobileUA = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || window.innerWidth <= 720;
+      let wechatH5Enabled = false;
       let enrollPeople = 1;
       let enrollChannel = 'wechat';
       let activeOrderNo = '';
@@ -3184,6 +3315,7 @@
         enrollStep1.hidden = step !== 1;
         enrollStep2.hidden = step !== 2;
         enrollStep3.hidden = step !== 3;
+        if (enrollPanel) enrollPanel.scrollTop = 0;
         stepPills.forEach((pill) => {
           const n = Number(pill.getAttribute('data-step-pill'));
           pill.classList.toggle('is-active', n === step);
@@ -3284,6 +3416,7 @@
           const res = await fetch('/api/health');
           if (!res.ok) return;
           const h = await res.json();
+          wechatH5Enabled = Boolean(h.wechat_h5_enabled);
           const q = h.quota || {};
           if (typeof q.remaining_seats === 'number') {
             quotaBadge.textContent = `剩余 ${q.remaining_seats} / ${q.max_seats} 席 · 1.10 截止`;
@@ -3405,6 +3538,78 @@
         }, 2000);
       }
 
+      function buildOrderShareUrl(orderNo) {
+        const u = new URL(window.location.href);
+        u.searchParams.set('order', orderNo);
+        u.hash = '';
+        return u.toString();
+      }
+
+      function renderStep2Order(data) {
+        activeOrderNo = data.order_no;
+        payOrderNo.textContent = data.order_no;
+        payAmountText.textContent = `¥${Number(data.total_amount).toLocaleString('en-US')}`;
+        orderLinkCopyMsg.textContent = '';
+
+        // Persist ?order= in URL so refreshing or opening in system browser keeps the exact order
+        if (window.location.protocol !== 'file:' && window.history && window.history.replaceState) {
+          try {
+            window.history.replaceState(null, '', buildOrderShareUrl(data.order_no));
+          } catch {}
+        }
+
+        const hasH5 = Boolean(data.h5_url);
+        if (hasH5) {
+          const retUrl = encodeURIComponent(buildOrderShareUrl(data.order_no));
+          h5PayLink.href = `${data.h5_url}&redirect_url=${retUrl}`;
+          h5PayBox.hidden = false;
+          payQrBox.hidden = true;
+          mobilePayGuide.hidden = true;
+          payChannelHint.textContent = '点击下方按钮直接拉起微信完成支付，付款成功后返回本页自动出凭证';
+        } else {
+          h5PayBox.hidden = true;
+          payQrBox.hidden = false;
+          payQrImg.src = data.qr_data_uri || '';
+          payChannelHint.textContent = data.channel === 'alipay'
+            ? '请使用支付宝扫一扫完成支付，付款成功后本页将自动确认登记'
+            : (isMobileUA
+                ? '请用另一台手机扫码，或复制本单链接发到电脑打开扫码（切勿在微信内长按）'
+                : '请使用微信扫一扫完成支付，付款成功后本页将自动确认登记');
+          if (isMobileUA && data.channel === 'wechat') {
+            mobilePayGuide.hidden = false;
+            if (isWeChatUA && wechatH5Enabled) {
+              mobilePayGuideTitle.textContent = '单部手机一键付款：点右上角「···」→「在默认浏览器中打开」';
+              mobilePayGuideList.innerHTML = '<li><strong>推荐（单部手机）：</strong>点微信右上角「···」选择在默认浏览器打开本页，即可一键拉起微信支付；</li><li><strong>或跨设备扫码：</strong>复制下方订单链接发给电脑打开扫码，或用另一台手机扫上方码。</li>';
+            } else {
+              mobilePayGuideTitle.textContent = '微信官方限制：手机微信内不支持「长按识别」付款码';
+              mobilePayGuideList.innerHTML = '<li><strong>发到电脑扫码（不用重填表）：</strong>点下方复制订单链接发给「文件传输助手」，电脑点开直接扫；</li><li><strong>用另一台手机扫码：</strong>用同行伙伴或身边另一台手机微信「扫一扫」上方二维码，付完本页自动出凭证。</li>';
+            }
+          } else {
+            mobilePayGuide.hidden = true;
+          }
+        }
+
+        mockPayBox.hidden = !data.mock_pay;
+        setEnrollStep(2);
+        startPollingAndCountdown(data.order_no, data.expires_in_sec || 900);
+      }
+
+      copyOrderLinkBtn.addEventListener('click', async () => {
+        if (!activeOrderNo) return;
+        const shareUrl = buildOrderShareUrl(activeOrderNo);
+        try {
+          await navigator.clipboard.writeText(shareUrl);
+          orderLinkCopyMsg.textContent = '已复制本笔订单专属链接！发到微信「文件传输助手」在电脑点开即可直接扫码，不用重填表。';
+        } catch {
+          orderLinkCopyMsg.textContent = `请复制链接：${shareUrl}`;
+        }
+      });
+
+      helpWechatFromPayBtn.addEventListener('click', () => {
+        closeEnrollModal();
+        openQrModal('./assets/qr-wechat.png', '扫码加工作人员微信协助', '微信内可直接长按识别添加工作人员微信，协助完成报名与拼团');
+      });
+
       enrollForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         enrollError.hidden = true;
@@ -3448,6 +3653,7 @@
           invoice_email: String(fd.get('invoice_email') || '').trim(),
           question_note: String(fd.get('question_note') || '').trim(),
           companions_note: '',
+          prefer_h5: Boolean(wechatH5Enabled && isMobileUA && !isWeChatUA && enrollChannel === 'wechat'),
         };
 
         enrollSubmitBtn.disabled = true;
@@ -3463,22 +3669,35 @@
             showEnrollError(typeof msg === 'string' ? msg : '信息校验未通过，请检查手机号等必填项。');
             return;
           }
-          activeOrderNo = data.order_no;
-          payOrderNo.textContent = data.order_no;
-          payAmountText.textContent = `¥${Number(data.total_amount).toLocaleString('en-US')}`;
-          payChannelHint.textContent = data.channel === 'alipay'
-            ? '请使用支付宝扫一扫完成支付，付款成功后本页将自动确认登记'
-            : '请使用微信扫一扫完成支付，付款成功后本页将自动确认登记';
-          payQrImg.src = data.qr_data_uri;
-          mockPayBox.hidden = !data.mock_pay;
-          setEnrollStep(2);
-          startPollingAndCountdown(data.order_no, data.expires_in_sec || 900);
+          renderStep2Order(data);
         } catch {
           showEnrollError('当前在线支付接口尚未连接（若为纯静态部署请先启动后端服务），你也可以直接前往 <a href="https://wj.qq.com/s2/29053356/uo12/" target="_blank" rel="noopener">腾讯报名问卷 ↗</a> 锁定审核席位。');
         } finally {
           enrollSubmitBtn.disabled = false;
         }
       });
+
+      // Auto-resume order if opened via ?order=ZY... (e.g. copied from phone to PC, or returning from H5 pay)
+      async function tryResumeOrderFromUrl() {
+        if (window.location.protocol === 'file:') return;
+        const orderParam = new URLSearchParams(window.location.search).get('order');
+        if (!orderParam || !/^ZY\d+$/i.test(orderParam.trim())) return;
+        try {
+          const res = await fetch(`/api/orders/${encodeURIComponent(orderParam.trim())}/pay-info`);
+          if (!res.ok) return;
+          const info = await res.json();
+          enrollModal.hidden = false;
+          document.body.style.overflow = 'hidden';
+          if (info.status === 'PAID') {
+            showOrderPaid(info);
+          } else if (info.status === 'PENDING' && info.expires_in_sec > 0) {
+            renderStep2Order(info);
+          } else {
+            setEnrollStep(1);
+            showEnrollError(`订单 ${info.order_no} 已超时关闭，请重新提交生成新的付款码。`);
+          }
+        } catch {}
+      }
 
       mockPayBtn.addEventListener('click', async () => {
         if (!activeOrderNo) return;
@@ -3503,9 +3722,9 @@
         }
       });
 
-      // Initialize default modal people count & live seat quota
+      // Initialize default modal people count, live seat quota & URL order resume
       setEnrollPeople(1);
-      refreshQuota();
+      refreshQuota().then(() => tryResumeOrderFromUrl());
     })();
   </script>
 </body>
