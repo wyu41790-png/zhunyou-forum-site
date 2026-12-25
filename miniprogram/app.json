@@ -1,0 +1,15 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/pay/pay"
+  ],
+  "window": {
+    "backgroundTextStyle": "dark",
+    "navigationBarBackgroundColor": "#F6F3EC",
+    "navigationBarTitleText": "自由与美·科研朋友圈",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#F6F3EC"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

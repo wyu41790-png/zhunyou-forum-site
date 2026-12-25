@@ -1,0 +1,169 @@
+<view class="page-wrap">
+  <!-- Editorial Hero Card -->
+  <view class="card hero-card">
+    <view class="kicker">首届 AI 时代下硕博生成长论坛 · 北京</view>
+    <view class="h1">自由与美·科研朋友圈</view>
+    <view class="hero-sub">两天圆桌对谈，把科研还给人本身</view>
+    <view class="hero-desc">
+      由清华、北大、北航、北理工十余位在读硕博生自发发起，北京准有科技有限公司承办。不念 PPT、不按头衔排座次，邀约 80 位同路人围坐圆桌，聊真实的问题。
+    </view>
+
+    <view class="fact-grid">
+      <view class="fact-item">
+        <text class="fact-k">论坛时间</text>
+        <text class="fact-v is-accent">2027.01.16—17</text>
+        <text class="fact-s">周六、周日两日</text>
+      </view>
+      <view class="fact-item">
+        <text class="fact-k">实时席位</text>
+        <text class="fact-v">剩余 {{remainingSeats}} / {{maxSeats}}</text>
+        <text class="fact-s">1 月 10 日截止</text>
+      </view>
+      <view class="fact-item">
+        <text class="fact-k">举办城市</text>
+        <text class="fact-v">北京</text>
+        <text class="fact-s">高校附近青年空间</text>
+      </view>
+      <view class="fact-item">
+        <text class="fact-k">拼团费用</text>
+        <text class="fact-v">¥450—600/人</text>
+        <text class="fact-s">含茶歇 · 可开发票</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- Concise 2-Day Agenda -->
+  <view class="card">
+    <view class="kicker">PROGRAM · 两日核心日程</view>
+    <view class="agenda-row">
+      <text class="agenda-day">DAY 01 · 1.16 周六</text>
+      <text class="agenda-text">破冰与硕博日常困境 · 科学哲学圆桌（AI 时代人凭什么不可替代）· 科研之美夜谈</text>
+    </view>
+    <view class="agenda-row">
+      <text class="agenda-day">DAY 02 · 1.17 周日</text>
+      <text class="agenda-text">AI 时代的研究与生活方式 · 升学求职路径 × AI 科研实战 · 自由交流之夜</text>
+    </view>
+  </view>
+
+  <!-- Native Registration Form -->
+  <view class="card">
+    <view class="kicker">REGISTRATION · 在线报名与微信一键支付</view>
+    <view class="h2">填写报名信息</view>
+
+    <view class="field">
+      <text class="label">主报名人姓名 *</text>
+      <input class="input" placeholder="请输入真实姓名" value="{{form.name}}" data-field="name" bindinput="onFieldInput" />
+    </view>
+
+    <view class="field">
+      <text class="label">手机号 *</text>
+      <input class="input" type="number" maxlength="11" placeholder="11 位中国大陆手机号" value="{{form.phone}}" data-field="phone" bindinput="onFieldInput" />
+    </view>
+
+    <view class="field">
+      <text class="label">微信号 *</text>
+      <input class="input" placeholder="用于拉入 80 人论坛交流群" value="{{form.wechat}}" data-field="wechat" bindinput="onFieldInput" />
+    </view>
+
+    <view class="field">
+      <text class="label">院校 / 单位与专业年级 *</text>
+      <input class="input" placeholder="如：清华大学 博二 / 人工智能" value="{{form.affiliation}}" data-field="affiliation" bindinput="onFieldInput" />
+    </view>
+
+    <view class="field">
+      <text class="label">同行人数与拼团阶梯 *</text>
+      <view class="tier-grid">
+        <view class="tier-btn {{peopleCount === 1 ? 'is-active' : ''}}" data-n="1" bindtap="onSelectPeople">
+          <text class="tier-t">1 人报名</text>
+          <text class="tier-p">¥600</text>
+        </view>
+        <view class="tier-btn {{peopleCount === 2 ? 'is-active' : ''}}" data-n="2" bindtap="onSelectPeople">
+          <text class="tier-t">2 人同行</text>
+          <text class="tier-p">¥550×2</text>
+        </view>
+        <view class="tier-btn {{peopleCount === 3 ? 'is-active' : ''}}" data-n="3" bindtap="onSelectPeople">
+          <text class="tier-t">3 人同行</text>
+          <text class="tier-p">¥500×3</text>
+        </view>
+        <view class="tier-btn {{peopleCount === 4 ? 'is-active' : ''}}" data-n="4" bindtap="onSelectPeople">
+          <text class="tier-t">4 人同行</text>
+          <text class="tier-p">¥450×4</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- Dynamic Companion Cards -->
+    <block wx:for="{{companions}}" wx:key="idx">
+      <view class="comp-box">
+        <view class="comp-head">同行伙伴 {{index + 1}} 信息（必填）</view>
+        <view class="field">
+          <text class="label">姓名 *</text>
+          <input class="input" placeholder="伙伴真实姓名" value="{{item.name}}" data-idx="{{index}}" data-field="name" bindinput="onCompInput" />
+        </view>
+        <view class="field">
+          <text class="label">手机号 *</text>
+          <input class="input" type="number" maxlength="11" placeholder="11 位手机号" value="{{item.phone}}" data-idx="{{index}}" data-field="phone" bindinput="onCompInput" />
+        </view>
+        <view class="field">
+          <text class="label">微信号 *</text>
+          <input class="input" placeholder="用于拉群通知" value="{{item.wechat}}" data-idx="{{index}}" data-field="wechat" bindinput="onCompInput" />
+        </view>
+        <view class="field">
+          <text class="label">院校与专业年级 *</text>
+          <input class="input" placeholder="如：北京大学 研二 / 物理" value="{{item.affiliation}}" data-idx="{{index}}" data-field="affiliation" bindinput="onCompInput" />
+        </view>
+      </view>
+    </block>
+
+    <!-- Invoice Toggle -->
+    <view class="switch-row" bindtap="onToggleInvoice">
+      <view class="checkbox {{needInvoice ? 'is-checked' : ''}}">{{needInvoice ? '✓' : ''}}</view>
+      <text class="muted">需要开具正规发票（北京准有科技有限公司承办）</text>
+    </view>
+
+    <view class="invoice-box" wx:if="{{needInvoice}}">
+      <view class="field">
+        <text class="label">发票抬头</text>
+        <input class="input" placeholder="学校或单位全称" value="{{form.invoice_title}}" data-field="invoice_title" bindinput="onFieldInput" />
+      </view>
+      <view class="field">
+        <text class="label">纳税人识别号</text>
+        <input class="input" placeholder="18 位统一社会信用代码" value="{{form.invoice_tax_id}}" data-field="invoice_tax_id" bindinput="onFieldInput" />
+      </view>
+      <view class="field">
+        <text class="label">接收电子发票邮箱</text>
+        <input class="input" placeholder="name@university.edu.cn" value="{{form.invoice_email}}" data-field="invoice_email" bindinput="onFieldInput" />
+      </view>
+    </view>
+
+    <view class="field">
+      <text class="label">最想在圆桌上聊的一个问题（选填）</text>
+      <textarea class="textarea" placeholder="用于提前共定议题，我们会认真阅读每一条" value="{{form.question_note}}" data-field="question_note" bindinput="onFieldInput" />
+    </view>
+
+    <view class="summary-bar">
+      <view>
+        <view class="muted">{{peopleCount}} 人同行（¥{{unitPrice}}/人）</view>
+        <view class="total-val">¥{{totalAmount}}</view>
+      </view>
+      <view class="muted">含两日茶歇 · 可开发票</view>
+    </view>
+
+    <button class="btn-wx" disabled="{{submitting}}" bindtap="onSubmitOrder">
+      {{submitting ? '正在创建订单...' : '提交并微信一键支付 ¥' + totalAmount}}
+    </button>
+
+    <view class="policy-note">
+      退费与服务说明：费用含两日参会席位与茶歇（不含午餐）；1 月 10 日报名截止后不接受退款，若因主办方原因取消将全额原路退回。承办方：北京准有科技有限公司。
+    </view>
+  </view>
+
+  <!-- Resume Existing Web Order -->
+  <view class="card">
+    <view class="kicker">已有官网订单？</view>
+    <view class="resume-row">
+      <input class="input resume-input" placeholder="输入订单号（如 ZY261226...）" value="{{resumeOrderNo}}" bindinput="onResumeInput" />
+      <button class="resume-btn" bindtap="onGoResume">去支付</button>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,27 @@
+{
+  "description": "自由与美·科研朋友圈 — 论坛在线报名与微信一键支付小程序",
+  "packOptions": {
+    "ignore": []
+  },
+  "setting": {
+    "urlCheck": true,
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "minified": true,
+    "newFeature": true,
+    "autoAudits": false,
+    "checkInvalidKey": true,
+    "checkSiteMap": true,
+    "babelSetting": {
+      "ignore": [],
+      "disablePlugins": [],
+      "outputPath": ""
+    }
+  },
+  "compileType": "miniprogram",
+  "libVersion": "3.4.0",
+  "appid": "wx2f4c8df269fda4b1",
+  "projectname": "zhunyou-forum-mp",
+  "condition": {}
+}

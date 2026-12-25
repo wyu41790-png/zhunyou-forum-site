@@ -25,7 +25,13 @@ from fastapi.responses import FileResponse, PlainTextResponse, Response, Streami
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
 
-from pay_providers import AlipayF2F, WeChatNativeV3, create_dynamic_payment_qr, make_qr_data_uri
+from pay_providers import (
+    AlipayF2F,
+    WeChatMiniProgram,
+    WeChatNativeV3,
+    create_dynamic_payment_qr,
+    make_qr_data_uri,
+)
 
 SERVER_DIR = Path(__file__).resolve().parent
 SITE_DIR = SERVER_DIR.parent
@@ -102,7 +108,8 @@ def init_db() -> None:
                 paid_at TEXT DEFAULT '',
                 group_added INTEGER NOT NULL DEFAULT 0,
                 invoiced INTEGER NOT NULL DEFAULT 0,
-                admin_note TEXT DEFAULT ''
+                admin_note TEXT DEFAULT '',
+                jsapi_out_trade_no TEXT DEFAULT ''
             )
             """
         )
@@ -113,6 +120,8 @@ def init_db() -> None:
             conn.execute("ALTER TABLE orders ADD COLUMN invoiced INTEGER NOT NULL DEFAULT 0")
         if "admin_note" not in cols:
             conn.execute("ALTER TABLE orders ADD COLUMN admin_note TEXT DEFAULT ''")
+        if "jsapi_out_trade_no" not in cols:
+            conn.execute("ALTER TABLE orders ADD COLUMN jsapi_out_trade_no TEXT DEFAULT ''")
 
 
 init_db()
@@ -278,11 +287,16 @@ class CreateOrderReq(BaseModel):
     question_note: str = Field("", max_length=400)
     companions_note: str = Field("", max_length=500)
     prefer_h5: bool = False
+    pay_scene: Literal["native", "h5", "jsapi"] = "native"
 
     @field_validator("phone")
     @classmethod
     def check_phone(cls, v: str) -> str:
         return _clean_cn_phone(v)
+
+
+class JsapiPayReq(BaseModel):
+    code: str = Field(..., min_length=4, max_length=128)
 
 
 class AdminOrderFlagsReq(BaseModel):
@@ -294,6 +308,7 @@ class AdminOrderFlagsReq(BaseModel):
 @app.get("/api/health")
 def api_health():
     wx = WeChatNativeV3()
+    mp = WeChatMiniProgram()
     wx_ready = wx.is_ready()
     ali_ready = AlipayF2F().is_ready()
     channels: List[str] = []
@@ -311,6 +326,7 @@ def api_health():
         "mock_pay": MOCK_PAY,
         "channels": channels,
         "wechat_h5_enabled": (not MOCK_PAY) and wx.is_h5_ready(),
+        "wechat_mp_enabled": wx_ready and mp.is_jump_enabled(),
         "quota": stats,
     }
 
@@ -365,7 +381,10 @@ async def api_create_order(req: CreateOrderReq, request: Request):
 
     try:
         wx = WeChatNativeV3()
-        if req.prefer_h5 and req.channel == "wechat" and (not MOCK_PAY) and wx.is_h5_ready():
+        if req.pay_scene == "jsapi":
+            # Order created directly inside WeChat Mini Program; JSAPI prepay happens in /jsapi-pay
+            pay_mode = "mock" if MOCK_PAY else "wechat"
+        elif (req.prefer_h5 or req.pay_scene == "h5") and req.channel == "wechat" and (not MOCK_PAY) and wx.is_h5_ready():
             fwd = request.headers.get("x-forwarded-for", "").split(",")[0].strip()
             client_ip = fwd or (request.client.host if request.client else "127.0.0.1")
             notify_url = f"{PUBLIC_BASE_URL}/api/pay/wechat/notify"
@@ -440,26 +459,119 @@ async def api_create_order(req: CreateOrderReq, request: Request):
     }
 
 
+async def _active_check_wechat_paid(row: sqlite3.Row) -> sqlite3.Row:
+    """Query both Native/H5 out_trade_no and Mini Program JSAPI trade_no so confirmation is instant."""
+    if row["status"] != "PENDING" or row["pay_mode"] != "wechat" or MOCK_PAY:
+        return row
+    wx = WeChatNativeV3()
+    if not wx.is_ready():
+        return row
+    candidates = [row["order_no"]]
+    jsapi_no = (row["jsapi_out_trade_no"] or "").strip()
+    if jsapi_no and jsapi_no not in candidates:
+        candidates.append(jsapi_no)
+    for trade_no in candidates:
+        try:
+            wx_info = await wx.query_order(trade_no)
+            if wx_info.get("trade_state") == "SUCCESS":
+                updated = await _mark_order_paid(row["order_no"], wx_info.get("transaction_id", ""))
+                if updated:
+                    return updated
+        except Exception:
+            pass
+    return row
+
+
+@app.post("/api/orders/{order_no}/jsapi-pay")
+async def api_order_jsapi_pay(order_no: str, req: JsapiPayReq):
+    """Create a WeChat Pay v3 JSAPI prepay session for Mini Program 1-tap wx.requestPayment."""
+    with db_conn() as conn:
+        expire_stale_orders(conn)
+        row = conn.execute("SELECT * FROM orders WHERE order_no=?", (order_no,)).fetchone()
+    if not row:
+        raise HTTPException(status_code=404, detail="订单不存在")
+    if row["status"] == "PAID":
+        return {"already_paid": True, "ticket_code": row["ticket_code"], "order_no": row["order_no"]}
+    if row["status"] != "PENDING":
+        raise HTTPException(status_code=410, detail="订单已超时关闭，请重新提交报名。")
+
+    if MOCK_PAY:
+        updated = await _mark_order_paid(order_no, f"MOCK-MP-{secrets.token_hex(3).upper()}")
+        return {
+            "already_paid": True,
+            "mock_pay": True,
+            "ticket_code": updated["ticket_code"] if updated else "",
+            "order_no": order_no,
+        }
+
+    wx = WeChatNativeV3()
+    mp = WeChatMiniProgram()
+    if not wx.is_ready():
+        raise HTTPException(status_code=503, detail="微信支付商户参数尚未就绪")
+    try:
+        openid = await mp.code2session(req.code)
+        # Use distinct out_trade_no suffix if a Native QR was already created for this order (avoids WeChat collision)
+        existing_jsapi = (row["jsapi_out_trade_no"] or "").strip()
+        if existing_jsapi:
+            jsapi_trade_no = existing_jsapi
+        elif (row["code_url"] or "").strip():
+            jsapi_trade_no = f"{order_no}J{secrets.randbelow(90) + 10}"
+        else:
+            jsapi_trade_no = order_no
+
+        desc = f"自由与美科研朋友圈论坛({row['people_count']}人同行)"
+        charge_fen = 1 if TEST_1_FEN else int(row["total_amount"]) * 100
+        notify_url = f"{PUBLIC_BASE_URL}/api/pay/wechat/notify"
+        prepay_id = await wx.create_jsapi_order(
+            order_no=jsapi_trade_no,
+            total_fen=charge_fen,
+            description=desc,
+            notify_url=notify_url,
+            openid=openid,
+        )
+        pay_params = wx.build_jsapi_pay_params(prepay_id)
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail=str(exc))
+
+    with db_conn() as conn:
+        conn.execute("UPDATE orders SET jsapi_out_trade_no=? WHERE order_no=?", (jsapi_trade_no, order_no))
+
+    return {
+        "already_paid": False,
+        "order_no": order_no,
+        "total_amount": row["total_amount"],
+        "pay_params": pay_params,
+    }
+
+
+@app.post("/api/orders/{order_no}/mp-scheme")
+async def api_order_mp_scheme(order_no: str):
+    """Generate a weixin://dl/business/?t=... URL Scheme jumping straight to the Mini Program checkout page."""
+    with db_conn() as conn:
+        expire_stale_orders(conn)
+        row = conn.execute("SELECT * FROM orders WHERE order_no=?", (order_no,)).fetchone()
+    if not row:
+        raise HTTPException(status_code=404, detail="订单不存在")
+    mp = WeChatMiniProgram()
+    if not mp.is_jump_enabled():
+        raise HTTPException(status_code=503, detail="小程序直跳通道尚未开启")
+    try:
+        openlink = await mp.generate_url_scheme("pages/pay/pay", f"order={order_no}")
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail=str(exc))
+    return {"openlink": openlink, "order_no": order_no}
+
+
 @app.get("/api/orders/{order_no}/pay-info")
 async def api_order_pay_info(order_no: str):
-    """Resume an existing order across devices (e.g. phone -> PC scan) without re-filling the form."""
+    """Resume an existing order across devices (e.g. phone -> PC scan or Mini Program checkout)."""
     with db_conn() as conn:
         expire_stale_orders(conn)
         row = conn.execute("SELECT * FROM orders WHERE order_no=?", (order_no,)).fetchone()
     if not row:
         raise HTTPException(status_code=404, detail="订单不存在")
 
-    if row["status"] == "PENDING" and row["pay_mode"] == "wechat" and not MOCK_PAY:
-        try:
-            wx = WeChatNativeV3()
-            if wx.is_ready():
-                wx_info = await wx.query_order(order_no)
-                if wx_info.get("trade_state") == "SUCCESS":
-                    updated = await _mark_order_paid(order_no, wx_info.get("transaction_id", ""))
-                    if updated:
-                        row = updated
-        except Exception:
-            pass
+    row = await _active_check_wechat_paid(row)
 
     rem_sec = 0
     if row["status"] == "PENDING":
@@ -477,6 +589,7 @@ async def api_order_pay_info(order_no: str):
         "status": row["status"],
         "ticket_code": row["ticket_code"] or "",
         "name": row["name"],
+        "affiliation": row["affiliation"],
         "people_count": row["people_count"],
         "total_amount": row["total_amount"],
         "channel": row["channel"],
@@ -498,18 +611,7 @@ async def api_order_status(order_no: str):
     if not row:
         raise HTTPException(status_code=404, detail="订单不存在")
 
-    # Active fallback query to WeChat Pay API when order is still PENDING in live mode
-    if row["status"] == "PENDING" and row["pay_mode"] == "wechat" and not MOCK_PAY:
-        try:
-            wx = WeChatNativeV3()
-            if wx.is_ready():
-                wx_info = await wx.query_order(order_no)
-                if wx_info.get("trade_state") == "SUCCESS":
-                    updated = await _mark_order_paid(order_no, wx_info.get("transaction_id", ""))
-                    if updated:
-                        row = updated
-        except Exception:
-            pass
+    row = await _active_check_wechat_paid(row)
 
     return {
         "order_no": row["order_no"],
@@ -523,9 +625,12 @@ async def api_order_status(order_no: str):
     }
 
 
-async def _mark_order_paid(order_no: str, provider_trade_no: str) -> Optional[sqlite3.Row]:
+async def _mark_order_paid(order_no_or_jsapi: str, provider_trade_no: str) -> Optional[sqlite3.Row]:
     with db_conn() as conn:
-        row = conn.execute("SELECT * FROM orders WHERE order_no=?", (order_no,)).fetchone()
+        row = conn.execute(
+            "SELECT * FROM orders WHERE order_no=? OR jsapi_out_trade_no=?",
+            (order_no_or_jsapi, order_no_or_jsapi),
+        ).fetchone()
         if not row:
             return None
         if row["status"] == "PAID":
@@ -533,10 +638,10 @@ async def _mark_order_paid(order_no: str, provider_trade_no: str) -> Optional[sq
         ticket_code = make_ticket_code()
         paid_at = now_iso()
         conn.execute(
-            "UPDATE orders SET status='PAID', ticket_code=?, provider_trade_no=?, paid_at=? WHERE order_no=?",
-            (ticket_code, provider_trade_no, paid_at, order_no),
+            "UPDATE orders SET status='PAID', ticket_code=?, provider_trade_no=?, paid_at=? WHERE id=?",
+            (ticket_code, provider_trade_no, paid_at, row["id"]),
         )
-        updated = conn.execute("SELECT * FROM orders WHERE order_no=?", (order_no,)).fetchone()
+        updated = conn.execute("SELECT * FROM orders WHERE id=?", (row["id"],)).fetchone()
     if updated:
         await notify_feishu(updated)
     return updated

@@ -49,6 +49,82 @@ def _load_pem_text(path_str: str) -> bytes:
     return p.read_bytes()
 
 
+class WeChatMiniProgram:
+    """WeChat Mini Program API helper: code2session + URL Scheme for mobile web -> MP jump."""
+
+    API_BASE = "https://api.weixin.qq.com"
+    _token_cache: Dict[str, Any] = {"token": "", "expires_at": 0.0}
+
+    def __init__(self) -> None:
+        self.appid = os.getenv("WECHAT_APPID", "").strip()
+        self.appsecret = os.getenv("WECHAT_APPSECRET", "").strip()
+
+    def is_ready(self) -> bool:
+        return bool(self.appid and self.appsecret)
+
+    def is_jump_enabled(self) -> bool:
+        return self.is_ready() and os.getenv("WECHAT_MP_ENABLED", "false").lower() == "true"
+
+    async def code2session(self, js_code: str) -> str:
+        if not self.is_ready():
+            raise RuntimeError("后端尚未配置 WECHAT_APPSECRET，请将小程序 AppSecret 写入 .env。")
+        url = f"{self.API_BASE}/sns/jscode2session"
+        params = {
+            "appid": self.appid,
+            "secret": self.appsecret,
+            "js_code": js_code,
+            "grant_type": "authorization_code",
+        }
+        async with httpx.AsyncClient(timeout=10.0) as client:
+            resp = await client.get(url, params=params)
+        data = resp.json()
+        openid = data.get("openid")
+        if not openid:
+            raise RuntimeError(f"微信登录凭证校验失败: {data.get('errmsg', data)}")
+        return openid
+
+    async def get_access_token(self) -> str:
+        now = time.time()
+        if self._token_cache["token"] and now < self._token_cache["expires_at"] - 120:
+            return self._token_cache["token"]
+        if not self.is_ready():
+            raise RuntimeError("后端尚未配置 WECHAT_APPSECRET")
+        url = f"{self.API_BASE}/cgi-bin/token"
+        params = {"grant_type": "client_credential", "appid": self.appid, "secret": self.appsecret}
+        async with httpx.AsyncClient(timeout=10.0) as client:
+            resp = await client.get(url, params=params)
+        data = resp.json()
+        token = data.get("access_token")
+        if not token:
+            raise RuntimeError(f"获取小程序 access_token 失败: {data.get('errmsg', data)}")
+        self._token_cache["token"] = token
+        self._token_cache["expires_at"] = now + int(data.get("expires_in", 7200))
+        return token
+
+    async def generate_url_scheme(self, path: str, query: str) -> str:
+        """Generate a short-lived weixin://dl/business/?t=... URL Scheme to launch the Mini Program."""
+        token = await self.get_access_token()
+        url = f"{self.API_BASE}/wxa/generatescheme?access_token={token}"
+        env_ver = os.getenv("WECHAT_MP_ENV_VERSION", "release").strip() or "release"
+        payload = {
+            "jump_wxa": {
+                "path": path.lstrip("/"),
+                "query": query,
+                "env_version": env_ver,
+            },
+            "is_expire": True,
+            "expire_type": 1,
+            "expire_interval": 1,
+        }
+        async with httpx.AsyncClient(timeout=10.0) as client:
+            resp = await client.post(url, json=payload)
+        data = resp.json()
+        openlink = data.get("openlink")
+        if not openlink:
+            raise RuntimeError(f"生成小程序跳转链接失败: {data.get('errmsg', data)}")
+        return openlink
+
+
 class WeChatNativeV3:
     """WeChat Pay v3 Native order creation + official callback verification & decryption."""
 
@@ -163,6 +239,58 @@ class WeChatNativeV3:
         if not h5_url:
             raise RuntimeError(f"WeChat H5 Pay missing h5_url: {data}")
         return h5_url
+
+    async def create_jsapi_order(
+        self,
+        order_no: str,
+        total_fen: int,
+        description: str,
+        notify_url: str,
+        openid: str,
+    ) -> str:
+        """Official WeChat Pay v3 JSAPI order creation for Mini Program 1-tap payment."""
+        path = "/v3/pay/transactions/jsapi"
+        payload = {
+            "appid": self.appid,
+            "mchid": self.mchid,
+            "description": description,
+            "out_trade_no": order_no,
+            "notify_url": notify_url,
+            "amount": {"total": total_fen, "currency": "CNY"},
+            "payer": {"openid": openid},
+        }
+        body = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+        headers = {
+            "Authorization": self._auth_header("POST", path, body),
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+            "User-Agent": "ZhunyouForumPay/1.0",
+        }
+        async with httpx.AsyncClient(timeout=12.0) as client:
+            resp = await client.post(self.API_BASE + path, content=body.encode("utf-8"), headers=headers)
+        if resp.status_code != 200:
+            raise RuntimeError(f"WeChat JSAPI Pay failed ({resp.status_code}): {resp.text[:300]}")
+        data = resp.json()
+        prepay_id = data.get("prepay_id")
+        if not prepay_id:
+            raise RuntimeError(f"WeChat JSAPI Pay missing prepay_id: {data}")
+        return prepay_id
+
+    def build_jsapi_pay_params(self, prepay_id: str) -> Dict[str, str]:
+        """Sign wx.requestPayment parameters using merchant RSA-SHA256 private key."""
+        ts = str(int(time.time()))
+        nonce = secrets.token_hex(16)
+        pkg = f"prepay_id={prepay_id}"
+        message = f"{self.appid}\n{ts}\n{nonce}\n{pkg}\n".encode("utf-8")
+        private_key = serialization.load_pem_private_key(_load_pem_text(self.priv_path), password=None)
+        sig = private_key.sign(message, padding.PKCS1v15(), hashes.SHA256())
+        return {
+            "timeStamp": ts,
+            "nonceStr": nonce,
+            "package": pkg,
+            "signType": "RSA",
+            "paySign": base64.b64encode(sig).decode("ascii"),
+        }
 
     async def query_order(self, order_no: str) -> Dict[str, Any]:
         """Active order status fallback query so user always gets instant confirmation."""

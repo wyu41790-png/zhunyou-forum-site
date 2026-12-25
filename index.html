@@ -2825,6 +2825,14 @@
         <div class="pay-amount-hero mono" id="payAmountText">¥600</div>
         <p class="qr-sub" id="payChannelHint">请使用微信扫一扫完成支付，付款成功后本页将自动确认登记</p>
 
+        <div class="h5-pay-box" id="mpPayBox" hidden>
+          <button class="btn-primary" type="button" id="mpPayBtn" style="width:100%; justify-content:center;">
+            <span>打开微信小程序一键支付</span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </button>
+          <p class="qr-sub" style="margin-top:0.65rem;">微信内 1 秒拉起原生支付，付完后电子凭证将同步自动显示</p>
+        </div>
+
         <div class="h5-pay-box" id="h5PayBox" hidden>
           <a class="btn-primary" id="h5PayLink" href="#" style="width:100%; justify-content:center;">
             <span>立即唤起微信一键支付</span>
@@ -3285,6 +3293,8 @@
       const payChannelHint = document.getElementById('payChannelHint');
       const payQrBox = document.getElementById('payQrBox');
       const payQrImg = document.getElementById('payQrImg');
+      const mpPayBox = document.getElementById('mpPayBox');
+      const mpPayBtn = document.getElementById('mpPayBtn');
       const h5PayBox = document.getElementById('h5PayBox');
       const h5PayLink = document.getElementById('h5PayLink');
       const mobilePayGuide = document.getElementById('mobilePayGuide');
@@ -3306,6 +3316,7 @@
       const isWeChatUA = /MicroMessenger/i.test(navigator.userAgent);
       const isMobileUA = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || window.innerWidth <= 720;
       let wechatH5Enabled = false;
+      let wechatMpEnabled = false;
       let enrollPeople = 1;
       let enrollChannel = 'wechat';
       let activeOrderNo = '';
@@ -3418,6 +3429,7 @@
           if (!res.ok) return;
           const h = await res.json();
           wechatH5Enabled = Boolean(h.wechat_h5_enabled);
+          wechatMpEnabled = Boolean(h.wechat_mp_enabled);
           const q = h.quota || {};
           if (typeof q.remaining_seats === 'number') {
             quotaBadge.textContent = `剩余 ${q.remaining_seats} / ${q.max_seats} 席 · 1.10 截止`;
@@ -3560,6 +3572,8 @@
         }
 
         const hasH5 = Boolean(data.h5_url);
+        const showMpJump = Boolean(wechatMpEnabled && isMobileUA && data.channel === 'wechat' && !hasH5);
+        mpPayBox.hidden = !showMpJump;
         if (hasH5) {
           const retUrl = encodeURIComponent(buildOrderShareUrl(data.order_no));
           h5PayLink.href = `${data.h5_url}&redirect_url=${retUrl}`;
@@ -3569,14 +3583,16 @@
           payChannelHint.textContent = '点击下方按钮直接拉起微信完成支付，付款成功后返回本页自动出凭证';
         } else {
           h5PayBox.hidden = true;
-          payQrBox.hidden = false;
+          payQrBox.hidden = showMpJump;
           payQrImg.src = data.qr_data_uri || '';
           payChannelHint.textContent = data.channel === 'alipay'
             ? '请使用支付宝扫一扫完成支付，付款成功后本页将自动确认登记'
-            : (isMobileUA
-                ? '请用另一台手机扫码，或复制本单链接发到电脑打开扫码（切勿在微信内长按）'
-                : '请使用微信扫一扫完成支付，付款成功后本页将自动确认登记');
-          if (isMobileUA && data.channel === 'wechat') {
+            : (showMpJump
+                ? '点击下方按钮直达「准有」官方小程序一键完成微信支付'
+                : (isMobileUA
+                    ? '请用另一台手机扫码，或复制本单链接发到电脑打开扫码（切勿在微信内长按）'
+                    : '请使用微信扫一扫完成支付，付款成功后本页将自动确认登记'));
+          if (isMobileUA && data.channel === 'wechat' && !showMpJump) {
             mobilePayGuide.hidden = false;
             if (isWeChatUA && wechatH5Enabled) {
               mobilePayGuideTitle.textContent = '单部手机一键付款：点右上角「···」→「在默认浏览器中打开」';
@@ -3594,6 +3610,28 @@
         setEnrollStep(2);
         startPollingAndCountdown(data.order_no, data.expires_in_sec || 900);
       }
+
+      mpPayBtn.addEventListener('click', async () => {
+        if (!activeOrderNo) return;
+        mpPayBtn.disabled = true;
+        try {
+          const res = await fetch(`/api/orders/${encodeURIComponent(activeOrderNo)}/mp-scheme`, { method: 'POST' });
+          const d = await res.json().catch(() => ({}));
+          if (!res.ok || !d.openlink) {
+            payChannelHint.textContent = d.detail || '暂无法拉起小程序，请使用下方备用方式完成支付。';
+            payQrBox.hidden = false;
+            mobilePayGuide.hidden = false;
+            return;
+          }
+          window.location.href = d.openlink;
+        } catch {
+          payChannelHint.textContent = '网络繁忙，请稍后重试或用电脑打开本单链接扫码。';
+          payQrBox.hidden = false;
+          mobilePayGuide.hidden = false;
+        } finally {
+          mpPayBtn.disabled = false;
+        }
+      });
 
       copyOrderLinkBtn.addEventListener('click', async () => {
         if (!activeOrderNo) return;
