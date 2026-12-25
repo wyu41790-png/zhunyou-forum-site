@@ -2016,7 +2016,7 @@
           <a href="#pricing">费用拼团</a>
           <a href="./interviews.html">导师访谈 ↗</a>
         </nav>
-        <a class="masthead-action" href="#register">申请席位 ↗</a>
+        <button class="masthead-action" type="button" data-open-enroll>在线报名 ↗</button>
       </div>
     </div>
   </header>
@@ -2039,10 +2039,10 @@
               由清华、北大、北航、北理工十余位在读硕博生自发发起，北京准有科技有限公司承办。不念 PPT、不按头衔排座次，我们邀约 80 位同路人坐成 8—10 桌圆桌，在寒假北京花两天时间，聊点真实的问题。
             </p>
             <div class="hero-cta-row hero-stagger-3">
-              <a class="btn-primary" href="https://wj.qq.com/s2/29053356/uo12/" target="_blank" rel="noopener">
-                <span>填写报名问卷</span>
+              <button class="btn-primary" type="button" data-open-enroll>
+                <span>在线报名并锁定席位</span>
                 <span class="arrow" aria-hidden="true">→</span>
-              </a>
+              </button>
               <button class="link-quiet" type="button" id="openWechatBtn">
                 或扫码加工作人员微信拉群
               </button>
@@ -2520,10 +2520,10 @@
               2 分钟填写报名问卷锁定审核席位；如果还在观望、想先看看大家聊什么或找小伙伴拼团，也非常欢迎扫码加工作人员微信进交流群。
             </p>
             <div class="register-actions">
-              <a class="btn-primary" href="https://wj.qq.com/s2/29053356/uo12/" target="_blank" rel="noopener">
-                <span>前往报名问卷</span>
+              <button class="btn-primary" type="button" data-open-enroll>
+                <span>在线填表并扫码付费</span>
                 <span class="arrow" aria-hidden="true">→</span>
-              </a>
+              </button>
               <button class="btn-ghost" type="button" id="copyLinkBtn">
                 复制官网链接转发给同门
               </button>
@@ -2576,7 +2576,7 @@
       <a class="dock-link" href="#pricing">费用</a>
       <a class="dock-link" href="#faq" data-hide-sm>问答</a>
     </div>
-    <a class="dock-cta" href="#register">立即报名</a>
+    <button class="dock-cta" type="button" data-open-enroll>立即报名</button>
   </nav>
 
   <!-- QR Zoom Modal -->
@@ -3142,10 +3142,9 @@
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !videoModal.hidden) closeVideoModal(); });
 
       // =======================================================================
-      // 7. THREE-STEP REGISTRATION & DYNAMIC QR PAYMENT CONTROLLER
-      //    (Standby mode: set ENABLE_ONLINE_PAY = true once merchant API is ready)
+      // 7. THREE-STEP REGISTRATION & DYNAMIC QR PAYMENT CONTROLLER (LIVE)
       // =======================================================================
-      const ENABLE_ONLINE_PAY = false;
+      const ENABLE_ONLINE_PAY = true;
       const ENROLL_PRICES = { 1: 600, 2: 550, 3: 500, 4: 450 };
       const enrollModal = document.getElementById('enrollModal');
       const closeEnrollBtn = document.getElementById('closeEnrollBtn');
@@ -3284,11 +3283,27 @@
       async function refreshQuota() {
         if (window.location.protocol === 'file:') return;
         try {
-          const res = await fetch('/api/quota');
+          const res = await fetch('/api/health');
           if (!res.ok) return;
-          const q = await res.json();
+          const h = await res.json();
+          const q = h.quota || {};
           if (typeof q.remaining_seats === 'number') {
             quotaBadge.textContent = `剩余 ${q.remaining_seats} / ${q.max_seats} 席 · 1.10 截止`;
+          }
+          // Auto-hide unconfigured payment channels (e.g. show only WeChat Pay when Alipay is not enabled)
+          if (Array.isArray(h.channels) && h.channels.length > 0) {
+            const chBtns = document.querySelectorAll('[data-pay-channel]');
+            chBtns.forEach((b) => {
+              const ch = b.getAttribute('data-pay-channel');
+              b.hidden = !h.channels.includes(ch);
+            });
+            const parent = document.querySelector('.pay-channels');
+            if (parent) {
+              parent.style.gridTemplateColumns = h.channels.length === 1 ? 'minmax(0, 1fr)' : 'repeat(2, minmax(0, 1fr))';
+            }
+            if (!h.channels.includes(enrollChannel)) {
+              setEnrollChannel(h.channels[0]);
+            }
           }
         } catch {
           /* Static hosting without backend gracefully keeps default badge */

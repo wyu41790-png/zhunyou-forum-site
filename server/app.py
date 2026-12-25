@@ -32,6 +32,7 @@ SITE_DIR = SERVER_DIR.parent
 load_dotenv(SERVER_DIR / ".env")
 
 MOCK_PAY = os.getenv("MOCK_PAY", "true").lower() == "true"
+TEST_1_FEN = os.getenv("TEST_1_FEN", "false").lower() == "true"
 PUBLIC_BASE_URL = os.getenv("PUBLIC_BASE_URL", "https://forum.werdenai.com").rstrip("/")
 MAX_SEATS = int(os.getenv("MAX_SEATS", "80"))
 ADMIN_TOKEN = os.getenv("ADMIN_TOKEN", "zhunyou-admin-2027")
@@ -274,6 +275,7 @@ async def api_create_order(req: CreateOrderReq):
             )
 
     desc = f"自由与美科研朋友圈论坛({req.people_count}人同行)"
+    charge_fen = 1 if (TEST_1_FEN and not MOCK_PAY) else total_amount * 100
     try:
         code_url, qr_data_uri, pay_mode = await create_dynamic_payment_qr(
             channel=req.channel,
@@ -282,6 +284,7 @@ async def api_create_order(req: CreateOrderReq):
             description=desc,
             public_base_url=PUBLIC_BASE_URL,
             mock_pay=MOCK_PAY,
+            override_fen=charge_fen if (TEST_1_FEN and not MOCK_PAY) else None,
         )
     except Exception as exc:
         raise HTTPException(status_code=503, detail=str(exc))
@@ -334,22 +337,36 @@ async def api_create_order(req: CreateOrderReq):
 
 
 @app.get("/api/orders/{order_no}/status")
-def api_order_status(order_no: str):
+async def api_order_status(order_no: str):
     with db_conn() as conn:
         expire_stale_orders(conn)
         row = conn.execute("SELECT * FROM orders WHERE order_no=?", (order_no,)).fetchone()
-        if not row:
-            raise HTTPException(status_code=404, detail="订单不存在")
-        return {
-            "order_no": row["order_no"],
-            "status": row["status"],
-            "ticket_code": row["ticket_code"] or "",
-            "name": row["name"],
-            "people_count": row["people_count"],
-            "total_amount": row["total_amount"],
-            "paid_at": row["paid_at"] or "",
-            "expires_at": row["expires_at"],
-        }
+    if not row:
+        raise HTTPException(status_code=404, detail="订单不存在")
+
+    # Active fallback query to WeChat Pay API when order is still PENDING in live mode
+    if row["status"] == "PENDING" and row["pay_mode"] == "wechat" and not MOCK_PAY:
+        try:
+            wx = WeChatNativeV3()
+            if wx.is_ready():
+                wx_info = await wx.query_order(order_no)
+                if wx_info.get("trade_state") == "SUCCESS":
+                    updated = await _mark_order_paid(order_no, wx_info.get("transaction_id", ""))
+                    if updated:
+                        row = updated
+        except Exception:
+            pass
+
+    return {
+        "order_no": row["order_no"],
+        "status": row["status"],
+        "ticket_code": row["ticket_code"] or "",
+        "name": row["name"],
+        "people_count": row["people_count"],
+        "total_amount": row["total_amount"],
+        "paid_at": row["paid_at"] or "",
+        "expires_at": row["expires_at"],
+    }
 
 
 async def _mark_order_paid(order_no: str, provider_trade_no: str) -> Optional[sqlite3.Row]:

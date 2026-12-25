@@ -20,6 +20,7 @@ from typing import Any, Dict, Tuple
 
 import httpx
 import qrcode
+from cryptography import x509
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import padding
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
@@ -73,6 +74,15 @@ class WeChatNativeV3:
         sig = private_key.sign(message, padding.PKCS1v15(), hashes.SHA256())
         return base64.b64encode(sig).decode("ascii")
 
+    def _auth_header(self, method: str, canonical_url: str, body: str = "") -> str:
+        ts = str(int(time.time()))
+        nonce = secrets.token_hex(16)
+        sig = self._sign(method, canonical_url, ts, nonce, body)
+        return (
+            f'WECHATPAY2-SHA256-RSA2048 mchid="{self.mchid}",nonce_str="{nonce}",'
+            f'signature="{sig}",timestamp="{ts}",serial_no="{self.serial_no}"'
+        )
+
     async def create_native_order(
         self,
         order_no: str,
@@ -90,15 +100,8 @@ class WeChatNativeV3:
             "amount": {"total": total_fen, "currency": "CNY"},
         }
         body = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
-        ts = str(int(time.time()))
-        nonce = secrets.token_hex(16)
-        sig = self._sign("POST", path, ts, nonce, body)
-        auth = (
-            f'WECHATPAY2-SHA256-RSA2048 mchid="{self.mchid}",nonce_str="{nonce}",'
-            f'signature="{sig}",timestamp="{ts}",serial_no="{self.serial_no}"'
-        )
         headers = {
-            "Authorization": auth,
+            "Authorization": self._auth_header("POST", path, body),
             "Accept": "application/json",
             "Content-Type": "application/json",
             "User-Agent": "ZhunyouForumPay/1.0",
@@ -113,13 +116,34 @@ class WeChatNativeV3:
             raise RuntimeError(f"WeChat Pay missing code_url: {data}")
         return code_url
 
+    async def query_order(self, order_no: str) -> Dict[str, Any]:
+        """Active order status fallback query so user always gets instant confirmation."""
+        path = f"/v3/pay/transactions/out-trade-no/{order_no}?mchid={self.mchid}"
+        headers = {
+            "Authorization": self._auth_header("GET", path, ""),
+            "Accept": "application/json",
+            "User-Agent": "ZhunyouForumPay/1.0",
+        }
+        async with httpx.AsyncClient(timeout=8.0) as client:
+            resp = await client.get(self.API_BASE + path, headers=headers)
+        if resp.status_code != 200:
+            return {}
+        return resp.json()
+
     def verify_and_decrypt_notify(self, headers: Dict[str, str], raw_body: bytes) -> Dict[str, Any]:
-        # 1. Verify RSA-SHA256 signature if platform public key is configured
+        # 1. Verify RSA-SHA256 signature (auto-supports both PEM public key & X.509 certificate)
         ts = headers.get("wechatpay-timestamp", "")
         nonce = headers.get("wechatpay-nonce", "")
         sig_b64 = headers.get("wechatpay-signature", "")
-        if self.pub_path and Path(self.pub_path).exists():
-            pub_key = serialization.load_pem_public_key(_load_pem_text(self.pub_path))
+        pub_file = Path(self.pub_path)
+        if not pub_file.is_absolute():
+            pub_file = Path(__file__).resolve().parent / pub_file
+        if self.pub_path and pub_file.exists():
+            pem_bytes = pub_file.read_bytes()
+            if b"BEGIN CERTIFICATE" in pem_bytes:
+                pub_key = x509.load_pem_x509_certificate(pem_bytes).public_key()
+            else:
+                pub_key = serialization.load_pem_public_key(pem_bytes)
             msg = f"{ts}\n{nonce}\n".encode("utf-8") + raw_body + b"\n"
             pub_key.verify(base64.b64decode(sig_b64), msg, padding.PKCS1v15(), hashes.SHA256())
 
@@ -213,6 +237,7 @@ async def create_dynamic_payment_qr(
     description: str,
     public_base_url: str,
     mock_pay: bool,
+    override_fen: int | None = None,
 ) -> Tuple[str, str, str]:
     """
     Returns (code_url, qr_data_uri, mode_label).
@@ -226,7 +251,8 @@ async def create_dynamic_payment_qr(
         if not wx.is_ready():
             raise RuntimeError("微信支付商户号尚未完成配置，请联系管理员在 .env 中填入商户参数。")
         notify_url = f"{public_base_url.rstrip('/')}/api/pay/wechat/notify"
-        code_url = await wx.create_native_order(order_no, total_yuan * 100, description, notify_url)
+        fen = override_fen if override_fen is not None else total_yuan * 100
+        code_url = await wx.create_native_order(order_no, fen, description, notify_url)
         return code_url, make_qr_data_uri(code_url), "wechat"
 
     if channel == "alipay":
@@ -234,7 +260,8 @@ async def create_dynamic_payment_qr(
         if not ali.is_ready():
             raise RuntimeError("支付宝当面付尚未完成配置，请联系管理员在 .env 中填入商户参数。")
         notify_url = f"{public_base_url.rstrip('/')}/api/pay/alipay/notify"
-        code_url = await ali.create_f2f_order(order_no, float(total_yuan), description, notify_url)
+        yuan = (override_fen / 100.0) if override_fen is not None else float(total_yuan)
+        code_url = await ali.create_f2f_order(order_no, yuan, description, notify_url)
         return code_url, make_qr_data_uri(code_url), "alipay"
 
     raise ValueError(f"Unsupported payment channel: {channel}")
