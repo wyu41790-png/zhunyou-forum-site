@@ -102,6 +102,132 @@
     .nowrap { white-space: nowrap; }
     .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 
+    button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+    [hidden] { display: none !important; }
+    .play-trigger {
+      position: relative;
+      display: block;
+      width: 100%;
+      padding: 0;
+      text-align: left;
+    }
+    .play-orb {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: color-mix(in srgb, var(--s-12) 76%, transparent);
+      border: 1.5px solid color-mix(in srgb, var(--s-1) 82%, transparent);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 260ms var(--ease-expo), background-color 220ms ease;
+    }
+    .play-orb.is-sm { width: 44px; height: 44px; }
+    .play-orb::after {
+      content: "";
+      margin-left: 3px;
+      border-style: solid;
+      border-width: 9px 0 9px 15px;
+      border-color: transparent transparent transparent var(--s-1);
+    }
+    .play-orb.is-sm::after {
+      border-width: 7px 0 7px 12px;
+    }
+    .play-trigger:hover .play-orb {
+      transform: translate(-50%, -50%) scale(1.08);
+      background: var(--accent);
+    }
+    .play-trigger img {
+      transition: transform 480ms var(--ease-expo);
+    }
+    .play-trigger:hover img {
+      transform: scale(1.03);
+    }
+    .still-img-wrap, .clip-img-wrap {
+      position: relative;
+      overflow: hidden;
+      background: var(--s-11);
+    }
+    .video-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: color-mix(in srgb, var(--s-12) 72%, transparent);
+      backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+    }
+    .video-panel {
+      width: min(100%, 900px);
+      background: var(--s-11);
+      color: var(--s-1);
+      border: 1px solid color-mix(in srgb, var(--s-1) 18%, transparent);
+      padding: clamp(1rem, 2.5vw, 1.5rem);
+      position: relative;
+    }
+    .video-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 0.85rem;
+    }
+    .video-title {
+      font-family: var(--font-serif);
+      font-size: var(--text-lg);
+      font-weight: 700;
+      color: var(--s-1);
+    }
+    .video-close {
+      width: 34px;
+      height: 34px;
+      font-size: 1.5rem;
+      line-height: 1;
+      color: color-mix(in srgb, var(--s-1) 75%, transparent);
+    }
+    .video-close:hover { color: var(--s-1); }
+    .video-box {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: var(--s-12);
+    }
+    .video-box video {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .video-tabs {
+      margin-top: 0.9rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+    .video-tab {
+      padding: 0.42rem 0.85rem;
+      font-size: var(--text-xs);
+      border-radius: var(--radius-sm);
+      border: 1px solid color-mix(in srgb, var(--s-1) 20%, transparent);
+      color: color-mix(in srgb, var(--s-1) 78%, transparent);
+      transition: all 180ms ease;
+    }
+    .video-tab[aria-pressed="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--s-1);
+    }
+    .video-note {
+      margin-top: 0.8rem;
+      font-size: var(--text-xs);
+      color: color-mix(in srgb, var(--s-1) 58%, transparent);
+    }
+
     .wrap { width: 100%; max-width: var(--container); margin-inline: auto; padding-inline: var(--gutter); }
 
     /* Masthead */
@@ -321,29 +447,42 @@
             </div>
 
             <div class="hero-frame">
-              <div class="hero-frame-img">
-                <img src="./assets/interviews/jiang-cover.jpg" alt="蒋玉祥教授深度访谈主片封面" />
-              </div>
+              <button class="play-trigger" type="button" data-play-video="c01" aria-label="点击播放蒋玉祥教授深度访谈精选">
+                <div class="hero-frame-img">
+                  <img src="./assets/interviews/jiang-cover.jpg" alt="蒋玉祥教授深度访谈主片封面" />
+                  <span class="play-orb" aria-hidden="true"></span>
+                </div>
+              </button>
               <div class="hero-frame-cap">
-                <span>深度访谈主片 · 时长 19′16″</span>
-                <span class="mono">DOUYIN · WECHAT CHANNELS</span>
+                <span>点击播放精选 · 完整主片 19′16″</span>
+                <span class="mono">PLAY VIDEO · 720P</span>
               </div>
             </div>
           </div>
 
-          <h3 class="sub-heading">实拍对谈与 3D 机制科普</h3>
+          <h3 class="sub-heading">实拍对谈与 3D 机制科普（点击画幅直接播放）</h3>
           <div class="stills-grid">
             <figure class="still-fig">
-              <img src="./assets/interviews/jiang-talk.jpg" alt="蒋玉祥教授实拍对谈现场画面" />
-              <figcaption>实拍对谈 · 一对一深度聊透研究问题、弯路与研究生培养</figcaption>
+              <button class="play-trigger" type="button" data-play-video="c03" aria-label="点击播放好科研像数学公式对谈片段">
+                <div class="still-img-wrap">
+                  <img src="./assets/interviews/jiang-talk.jpg" alt="蒋玉祥教授实拍对谈现场画面" />
+                  <span class="play-orb" aria-hidden="true"></span>
+                </div>
+              </button>
+              <figcaption>实拍对谈 · 点击观看《好科研像数学公式》片段</figcaption>
             </figure>
             <figure class="still-fig">
-              <img src="./assets/interviews/jiang-3d.jpg" alt="花柱发育机制 3D 科普动画画面" />
-              <figcaption>3D 科普动画 · 教授科学把关，将论文里的分子机制直观呈现</figcaption>
+              <button class="play-trigger" type="button" data-play-video="3d" aria-label="点击播放花柱发育机制 3D 科普视频">
+                <div class="still-img-wrap">
+                  <img src="./assets/interviews/jiang-3d.jpg" alt="花柱发育机制 3D 科普动画画面" />
+                  <span class="play-orb" aria-hidden="true"></span>
+                </div>
+              </button>
+              <figcaption>3D 科普动画 · 点击观看花粉管发育分子机制完整动画</figcaption>
             </figure>
           </div>
 
-          <h3 class="sub-heading">单期完整产出与精选切片</h3>
+          <h3 class="sub-heading">单期完整产出与精选切片（点封面即可观看）</h3>
           <div class="clips-layout">
             <div class="deliver-list">
               <div class="deliver-item">
@@ -362,16 +501,31 @@
 
             <div class="clips-grid" data-enumerable="featured-clips">
               <div class="clip-card">
-                <img src="./assets/interviews/jiang-clip1.jpg" alt="玉米须里的 20 厘米单细胞" />
-                <div class="clip-cap">20 厘米单细胞</div>
+                <button class="play-trigger" type="button" data-play-video="c01" aria-label="播放 20 厘米单细胞切片">
+                  <div class="clip-img-wrap">
+                    <img src="./assets/interviews/jiang-clip1.jpg" alt="玉米须里的 20 厘米单细胞" />
+                    <span class="play-orb is-sm" aria-hidden="true"></span>
+                  </div>
+                </button>
+                <div class="clip-cap">20 厘米单细胞 ▶</div>
               </div>
               <div class="clip-card">
-                <img src="./assets/interviews/jiang-clip2.jpg" alt="研究生 3 步找创新点" />
-                <div class="clip-cap">3 步找创新点</div>
+                <button class="play-trigger" type="button" data-play-video="c05" aria-label="播放研究生 3 步找创新点切片">
+                  <div class="clip-img-wrap">
+                    <img src="./assets/interviews/jiang-clip2.jpg" alt="研究生 3 步找创新点" />
+                    <span class="play-orb is-sm" aria-hidden="true"></span>
+                  </div>
+                </button>
+                <div class="clip-cap">3 步找创新点 ▶</div>
               </div>
               <div class="clip-card">
-                <img src="./assets/interviews/jiang-clip3.jpg" alt="准懂科学 3D 科普动画" />
-                <div class="clip-cap">3D 科普动画</div>
+                <button class="play-trigger" type="button" data-play-video="3d" aria-label="播放 3D 科普动画">
+                  <div class="clip-img-wrap">
+                    <img src="./assets/interviews/jiang-clip3.jpg" alt="准懂科学 3D 科普动画" />
+                    <span class="play-orb is-sm" aria-hidden="true"></span>
+                  </div>
+                </button>
+                <div class="clip-cap">3D 科普动画 ▶</div>
               </div>
             </div>
           </div>
@@ -414,5 +568,74 @@
       <div>在 0 与 1 之间，向真知生长</div>
     </div>
   </footer>
+
+  <!-- Video Player Lightbox -->
+  <div class="video-backdrop" id="videoModal" hidden role="dialog" aria-modal="true" aria-labelledby="videoTitle">
+    <div class="video-panel">
+      <div class="video-top">
+        <div class="video-title" id="videoTitle">蒋玉祥教授 · 玉米须里的 20 厘米单细胞</div>
+        <button class="video-close" type="button" id="closeVideoBtn" aria-label="关闭播放器">×</button>
+      </div>
+      <div class="video-box">
+        <video id="videoPlayer" controls playsinline preload="none" poster="./assets/interviews/jiang-cover.jpg"></video>
+      </div>
+      <div class="video-tabs" role="group" aria-label="切换精选视频">
+        <button class="video-tab" type="button" data-video-key="c01" aria-pressed="true">01 · 玉米须 20 厘米单细胞</button>
+        <button class="video-tab" type="button" data-video-key="c05" aria-pressed="false">02 · 研究生 3 步找创新点</button>
+        <button class="video-tab" type="button" data-video-key="c03" aria-pressed="false">03 · 好科研像数学公式</button>
+        <button class="video-tab" type="button" data-video-key="3d" aria-pressed="false">04 · 「准懂科学」3D 科普</button>
+      </div>
+      <p class="video-note">完整 19′16″ 深度访谈主片，可在抖音 / 微信视频号搜索「准有科言」观看</p>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const VIDEOS = {
+        c01: { title: '蒋玉祥教授 · 玉米须里的 20 厘米单细胞', src: './assets/videos/jiang-c01.mp4', poster: './assets/interviews/jiang-cover.jpg' },
+        c05: { title: '蒋玉祥教授 · 研究生 3 步找到创新点', src: './assets/videos/jiang-c05.mp4', poster: './assets/interviews/jiang-talk.jpg' },
+        c03: { title: '蒋玉祥教授 · 好科研像数学公式一样美', src: './assets/videos/jiang-c03.mp4', poster: './assets/interviews/jiang-talk.jpg' },
+        '3d': { title: '「准懂科学」3D 科普 · 花粉管发育的分子机制', src: './assets/videos/jiang-3d.mp4', poster: './assets/interviews/jiang-3d.jpg' }
+      };
+      const modal = document.getElementById('videoModal');
+      const player = document.getElementById('videoPlayer');
+      const titleEl = document.getElementById('videoTitle');
+      const closeBtn = document.getElementById('closeVideoBtn');
+
+      function loadVideo(key, autoPlay) {
+        const item = VIDEOS[key] || VIDEOS.c01;
+        titleEl.textContent = item.title;
+        player.poster = item.poster;
+        if (player.getAttribute('data-cur') !== key) {
+          player.src = item.src;
+          player.setAttribute('data-cur', key);
+        }
+        document.querySelectorAll('[data-video-key]').forEach((b) => {
+          b.setAttribute('aria-pressed', String(b.getAttribute('data-video-key') === key));
+        });
+        if (autoPlay) player.play().catch(() => {});
+      }
+      function openModal(key) {
+        modal.hidden = false;
+        document.body.style.overflow = 'hidden';
+        loadVideo(key || 'c01', true);
+      }
+      function closeModal() {
+        player.pause();
+        modal.hidden = true;
+        document.body.style.overflow = '';
+      }
+
+      document.querySelectorAll('[data-play-video]').forEach((el) => {
+        el.addEventListener('click', () => openModal(el.getAttribute('data-play-video')));
+      });
+      document.querySelectorAll('[data-video-key]').forEach((b) => {
+        b.addEventListener('click', () => loadVideo(b.getAttribute('data-video-key'), true));
+      });
+      closeBtn.addEventListener('click', closeModal);
+      modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modal.hidden) closeModal(); });
+    })();
+  </script>
 </body>
 </html>

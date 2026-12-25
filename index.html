@@ -929,6 +929,115 @@
       transition: transform 520ms var(--ease-expo);
     }
     .proof-card:hover .proof-thumb img { transform: scale(1.03); }
+    .play-orb {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      background: color-mix(in srgb, var(--s-12) 76%, transparent);
+      border: 1.5px solid color-mix(in srgb, var(--s-1) 82%, transparent);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 280ms var(--ease-expo), background-color 240ms ease, border-color 240ms ease;
+    }
+    .play-orb::after {
+      content: "";
+      margin-left: 4px;
+      border-style: solid;
+      border-width: 10px 0 10px 17px;
+      border-color: transparent transparent transparent var(--s-1);
+    }
+    .proof-card:hover .play-orb {
+      transform: translate(-50%, -50%) scale(1.08);
+      background: var(--accent);
+      border-color: var(--s-1);
+    }
+    .video-modal-panel {
+      width: min(100%, 880px);
+      background: var(--s-11);
+      color: var(--s-1);
+      border: 1px solid color-mix(in srgb, var(--s-1) 18%, transparent);
+      padding: clamp(1rem, 2.5vw, 1.5rem);
+      box-shadow: var(--shadow-modal);
+      position: relative;
+      text-align: left;
+      animation: modalRise 280ms var(--ease-expo) both;
+    }
+    .video-modal-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 0.9rem;
+    }
+    .video-modal-title {
+      font-family: var(--font-serif);
+      font-size: var(--text-lg);
+      font-weight: 700;
+      color: var(--s-1);
+    }
+    .video-modal-close {
+      width: 34px;
+      height: 34px;
+      font-size: 1.5rem;
+      line-height: 1;
+      color: color-mix(in srgb, var(--s-1) 75%, transparent);
+    }
+    .video-modal-close:hover { color: var(--s-1); }
+    .video-stage {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: var(--s-12);
+      overflow: hidden;
+    }
+    .video-stage video {
+      width: 100%;
+      height: 100%;
+      display: block;
+      background: var(--s-12);
+    }
+    .video-tabs {
+      margin-top: 0.9rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+    .video-tab {
+      padding: 0.42rem 0.85rem;
+      font-size: var(--text-xs);
+      border-radius: var(--radius-sm);
+      border: 1px solid color-mix(in srgb, var(--s-1) 20%, transparent);
+      color: color-mix(in srgb, var(--s-1) 78%, transparent);
+      transition: all 180ms ease;
+    }
+    .video-tab:hover {
+      border-color: var(--s-1);
+      color: var(--s-1);
+    }
+    .video-tab[aria-pressed="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--s-1);
+    }
+    .video-modal-foot {
+      margin-top: 0.85rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem 1rem;
+      font-size: var(--text-xs);
+      color: color-mix(in srgb, var(--s-1) 60%, transparent);
+    }
+    .video-modal-foot a {
+      color: var(--s-1);
+      border-bottom: 1px solid color-mix(in srgb, var(--s-1) 45%, transparent);
+    }
     .proof-badge {
       position: absolute;
       left: 0.8rem;
@@ -1907,7 +2016,7 @@
           <a href="#pricing">费用拼团</a>
           <a href="./interviews.html">导师访谈 ↗</a>
         </nav>
-        <button class="masthead-action" type="button" data-open-enroll>在线报名 ↗</button>
+        <a class="masthead-action" href="#register">申请席位 ↗</a>
       </div>
     </div>
   </header>
@@ -1930,10 +2039,10 @@
               由清华、北大、北航、北理工十余位在读硕博生自发发起，北京准有科技有限公司承办。不念 PPT、不按头衔排座次，我们邀约 80 位同路人坐成 8—10 桌圆桌，在寒假北京花两天时间，聊点真实的问题。
             </p>
             <div class="hero-cta-row hero-stagger-3">
-              <button class="btn-primary" type="button" data-open-enroll>
-                <span>在线报名并锁定席位</span>
+              <a class="btn-primary" href="https://wj.qq.com/s2/29053356/uo12/" target="_blank" rel="noopener">
+                <span>填写报名问卷</span>
                 <span class="arrow" aria-hidden="true">→</span>
-              </button>
+              </a>
               <button class="link-quiet" type="button" id="openWechatBtn">
                 或扫码加工作人员微信拉群
               </button>
@@ -2225,20 +2334,21 @@
             </a>
           </div>
 
-          <a class="proof-card reveal" data-delay="1" href="./interviews.html" aria-label="查看蒋玉祥教授深度访谈详情">
+          <button class="proof-card reveal" data-delay="1" type="button" data-play-video="c01" style="text-align:left;width:100%;" aria-label="点击播放蒋玉祥教授访谈精选视频">
             <div class="proof-thumb">
               <img src="./assets/interviews/jiang-cover.jpg" alt="蒋玉祥教授深度访谈主片封面" />
-              <span class="proof-badge">深度访谈主片 · 19′16″</span>
+              <span class="play-orb" aria-hidden="true"></span>
+              <span class="proof-badge">点击播放精选 · 完整主片 19′16″</span>
             </div>
             <div class="proof-card-body">
               <div class="proof-guest">受访学者 · 蒋玉祥 教授（北京林业大学）</div>
               <div class="proof-film-title">一个植物细胞可以长到二十厘米吗？——从开花到结果的奥秘</div>
               <div class="proof-card-meta">
                 <span>Nature Plants · J. Cell Biol. · PNAS 学术把关</span>
-                <span>抖音 / 视频号搜「准有科言」</span>
+                <span>点此在线试看 4 条精选片段</span>
               </div>
             </div>
-          </a>
+          </button>
         </div>
       </div>
     </section>
@@ -2410,10 +2520,10 @@
               2 分钟填写报名问卷锁定审核席位；如果还在观望、想先看看大家聊什么或找小伙伴拼团，也非常欢迎扫码加工作人员微信进交流群。
             </p>
             <div class="register-actions">
-              <button class="btn-primary" type="button" data-open-enroll>
-                <span>在线填表并扫码付费</span>
+              <a class="btn-primary" href="https://wj.qq.com/s2/29053356/uo12/" target="_blank" rel="noopener">
+                <span>前往报名问卷</span>
                 <span class="arrow" aria-hidden="true">→</span>
-              </button>
+              </a>
               <button class="btn-ghost" type="button" id="copyLinkBtn">
                 复制官网链接转发给同门
               </button>
@@ -2466,7 +2576,7 @@
       <a class="dock-link" href="#pricing">费用</a>
       <a class="dock-link" href="#faq" data-hide-sm>问答</a>
     </div>
-    <button class="dock-cta" type="button" data-open-enroll>立即报名</button>
+    <a class="dock-cta" href="#register">立即报名</a>
   </nav>
 
   <!-- QR Zoom Modal -->
@@ -2478,6 +2588,29 @@
         <img id="modalImg" src="./assets/qr-wechat.png" alt="二维码放大图" />
       </div>
       <p class="qr-sub" id="modalSub">微信扫一扫或手机长按识别，备注「科研朋友圈」优先通过</p>
+    </div>
+  </div>
+
+  <!-- Cinema Video Lightbox for Scholar Interviews -->
+  <div class="modal-backdrop" id="videoModal" hidden role="dialog" aria-modal="true" aria-labelledby="videoModalTitle">
+    <div class="video-modal-panel">
+      <div class="video-modal-top">
+        <div class="video-modal-title" id="videoModalTitle">玉米须里的 20 厘米单细胞</div>
+        <button class="video-modal-close" type="button" id="closeVideoBtn" aria-label="关闭视频播放器">×</button>
+      </div>
+      <div class="video-stage">
+        <video id="interviewVideo" controls playsinline preload="none" poster="./assets/interviews/jiang-cover.jpg"></video>
+      </div>
+      <div class="video-tabs" role="group" aria-label="切换精选视频">
+        <button class="video-tab" type="button" data-video-key="c01" aria-pressed="true">01 · 玉米须 20 厘米单细胞</button>
+        <button class="video-tab" type="button" data-video-key="c05" aria-pressed="false">02 · 研究生 3 步找创新点</button>
+        <button class="video-tab" type="button" data-video-key="c03" aria-pressed="false">03 · 好科研像数学公式</button>
+        <button class="video-tab" type="button" data-video-key="3d" aria-pressed="false">04 · 「准懂科学」3D 科普</button>
+      </div>
+      <div class="video-modal-foot">
+        <span>完整 19′16″ 深度访谈主片，可在抖音 / 微信视频号搜索「准有科言」观看</span>
+        <a href="./interviews.html">查看完整导师访谈页 ↗</a>
+      </div>
     </div>
   </div>
 
@@ -2958,8 +3091,61 @@
       });
 
       // =======================================================================
-      // 7. THREE-STEP REGISTRATION & DYNAMIC QR PAYMENT CONTROLLER
+      // 6B. SCHOLAR INTERVIEW CINEMA VIDEO PLAYER
       // =======================================================================
+      const INTERVIEW_VIDEOS = {
+        c01: { title: '蒋玉祥教授 · 玉米须里的 20 厘米单细胞', src: './assets/videos/jiang-c01.mp4', poster: './assets/interviews/jiang-cover.jpg' },
+        c05: { title: '蒋玉祥教授 · 研究生 3 步找到创新点', src: './assets/videos/jiang-c05.mp4', poster: './assets/interviews/jiang-talk.jpg' },
+        c03: { title: '蒋玉祥教授 · 好科研像数学公式一样美', src: './assets/videos/jiang-c03.mp4', poster: './assets/interviews/jiang-talk.jpg' },
+        '3d': { title: '「准懂科学」3D 科普 · 花粉管发育的分子机制', src: './assets/videos/jiang-3d.mp4', poster: './assets/interviews/jiang-3d.jpg' }
+      };
+      const videoModal = document.getElementById('videoModal');
+      const videoEl = document.getElementById('interviewVideo');
+      const videoTitleEl = document.getElementById('videoModalTitle');
+      const closeVideoBtn = document.getElementById('closeVideoBtn');
+
+      function loadInterviewVideo(key, autoPlay) {
+        const item = INTERVIEW_VIDEOS[key] || INTERVIEW_VIDEOS.c01;
+        videoTitleEl.textContent = item.title;
+        videoEl.poster = item.poster;
+        if (videoEl.getAttribute('data-current-key') !== key) {
+          videoEl.src = item.src;
+          videoEl.setAttribute('data-current-key', key);
+        }
+        document.querySelectorAll('[data-video-key]').forEach((b) => {
+          b.setAttribute('aria-pressed', String(b.getAttribute('data-video-key') === key));
+        });
+        if (autoPlay) {
+          videoEl.play().catch(() => {});
+        }
+      }
+
+      function openVideoModal(key) {
+        videoModal.hidden = false;
+        document.body.style.overflow = 'hidden';
+        loadInterviewVideo(key || 'c01', true);
+      }
+      function closeVideoModal() {
+        videoEl.pause();
+        videoModal.hidden = true;
+        document.body.style.overflow = '';
+      }
+
+      document.querySelectorAll('[data-play-video]').forEach((el) => {
+        el.addEventListener('click', () => openVideoModal(el.getAttribute('data-play-video')));
+      });
+      document.querySelectorAll('[data-video-key]').forEach((btn) => {
+        btn.addEventListener('click', () => loadInterviewVideo(btn.getAttribute('data-video-key'), true));
+      });
+      closeVideoBtn.addEventListener('click', closeVideoModal);
+      videoModal.addEventListener('click', (e) => { if (e.target === videoModal) closeVideoModal(); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !videoModal.hidden) closeVideoModal(); });
+
+      // =======================================================================
+      // 7. THREE-STEP REGISTRATION & DYNAMIC QR PAYMENT CONTROLLER
+      //    (Standby mode: set ENABLE_ONLINE_PAY = true once merchant API is ready)
+      // =======================================================================
+      const ENABLE_ONLINE_PAY = false;
       const ENROLL_PRICES = { 1: 600, 2: 550, 3: 500, 4: 450 };
       const enrollModal = document.getElementById('enrollModal');
       const closeEnrollBtn = document.getElementById('closeEnrollBtn');
