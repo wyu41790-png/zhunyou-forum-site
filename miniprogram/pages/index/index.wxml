@@ -15,8 +15,8 @@
         <text class="fact-s">周六、周日两日</text>
       </view>
       <view class="fact-item">
-        <text class="fact-k">实时席位</text>
-        <text class="fact-v">剩余 {{remainingSeats}} / {{maxSeats}}</text>
+        <text class="fact-k">参会规模</text>
+        <text class="fact-v">限 80 人</text>
         <text class="fact-s">1 月 10 日截止</text>
       </view>
       <view class="fact-item">

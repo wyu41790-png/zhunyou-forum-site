@@ -3431,8 +3431,10 @@
           wechatH5Enabled = Boolean(h.wechat_h5_enabled);
           wechatMpEnabled = Boolean(h.wechat_mp_enabled);
           const q = h.quota || {};
-          if (typeof q.remaining_seats === 'number') {
-            quotaBadge.textContent = `剩余 ${q.remaining_seats} / ${q.max_seats} 席 · 1.10 截止`;
+          if (typeof q.remaining_seats === 'number' && q.remaining_seats <= 0) {
+            quotaBadge.textContent = '本期席位已满 · 可加群候补';
+          } else {
+            quotaBadge.textContent = '限 80 席 · 1.10 截止';
           }
           // Auto-hide unconfigured payment channels (e.g. show only WeChat Pay when Alipay is not enabled)
           if (Array.isArray(h.channels) && h.channels.length > 0) {
