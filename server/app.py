@@ -32,6 +32,7 @@ from pay_providers import (
     create_dynamic_payment_qr,
     make_qr_data_uri,
 )
+from sms_huawei import HuaweiCloudSMS
 
 SERVER_DIR = Path(__file__).resolve().parent
 SITE_DIR = SERVER_DIR.parent
@@ -109,7 +110,8 @@ def init_db() -> None:
                 group_added INTEGER NOT NULL DEFAULT 0,
                 invoiced INTEGER NOT NULL DEFAULT 0,
                 admin_note TEXT DEFAULT '',
-                jsapi_out_trade_no TEXT DEFAULT ''
+                jsapi_out_trade_no TEXT DEFAULT '',
+                sms_sent TEXT DEFAULT ''
             )
             """
         )
@@ -122,6 +124,8 @@ def init_db() -> None:
             conn.execute("ALTER TABLE orders ADD COLUMN admin_note TEXT DEFAULT ''")
         if "jsapi_out_trade_no" not in cols:
             conn.execute("ALTER TABLE orders ADD COLUMN jsapi_out_trade_no TEXT DEFAULT ''")
+        if "sms_sent" not in cols:
+            conn.execute("ALTER TABLE orders ADD COLUMN sms_sent TEXT DEFAULT ''")
 
 
 init_db()
@@ -165,6 +169,39 @@ def make_order_no() -> str:
 
 def make_ticket_code() -> str:
     return f"KF-{secrets.token_hex(3).upper()}"
+
+
+async def send_order_confirmation_sms(order: sqlite3.Row) -> str:
+    """Send Huawei Cloud confirmation SMS to main registrant + every companion."""
+    sms = HuaweiCloudSMS()
+    if not sms.is_ready():
+        return ""
+    recipients = [(order["phone"], order["name"])]
+    try:
+        comp_list = json.loads(order["companions_note"]) if order["companions_note"] else []
+        if isinstance(comp_list, list):
+            for c in comp_list:
+                if c.get("phone"):
+                    recipients.append((c["phone"], c.get("name", "同学")))
+    except Exception:
+        pass
+
+    ok_count = 0
+    errors: List[str] = []
+    ticket_code = order["ticket_code"] or ""
+    for phone, name in recipients:
+        ok, detail = await sms.send_confirmation(phone, name, ticket_code)
+        if ok:
+            ok_count += 1
+        else:
+            errors.append(f"{name}:{detail}")
+
+    summary = f"已发 {ok_count}/{len(recipients)} 条"
+    if errors:
+        summary += " (" + "; ".join(errors)[:120] + ")"
+    with db_conn() as conn:
+        conn.execute("UPDATE orders SET sms_sent=? WHERE id=?", (summary, order["id"]))
+    return summary
 
 
 async def notify_feishu(order: sqlite3.Row) -> None:
@@ -327,6 +364,7 @@ def api_health():
         "channels": channels,
         "wechat_h5_enabled": (not MOCK_PAY) and wx.is_h5_ready(),
         "wechat_mp_enabled": wx_ready and mp.is_jump_enabled(),
+        "huawei_sms_enabled": HuaweiCloudSMS().is_ready(),
         "quota": stats,
     }
 
@@ -644,6 +682,7 @@ async def _mark_order_paid(order_no_or_jsapi: str, provider_trade_no: str) -> Op
         updated = conn.execute("SELECT * FROM orders WHERE id=?", (row["id"],)).fetchone()
     if updated:
         await notify_feishu(updated)
+        await send_order_confirmation_sms(updated)
     return updated
 
 
@@ -752,6 +791,23 @@ def api_admin_update_flags(
             raise HTTPException(status_code=404, detail="订单不存在")
         row = conn.execute("SELECT * FROM orders WHERE order_no=?", (order_no,)).fetchone()
     return {"ok": True, "order": dict(row)}
+
+
+@app.post("/api/admin/orders/{order_no}/resend-sms")
+async def api_admin_resend_sms(
+    order_no: str,
+    token: Optional[str] = Query(default=None),
+    x_admin_token: Optional[str] = Header(default=None),
+):
+    _check_admin(token, x_admin_token)
+    with db_conn() as conn:
+        row = conn.execute("SELECT * FROM orders WHERE order_no=?", (order_no,)).fetchone()
+    if not row:
+        raise HTTPException(status_code=404, detail="订单不存在")
+    if not HuaweiCloudSMS().is_ready():
+        raise HTTPException(status_code=503, detail="华为云短信尚未启用或 .env 参数未填全")
+    summary = await send_order_confirmation_sms(row)
+    return {"ok": True, "order_no": order_no, "sms_sent": summary}
 
 
 @app.get("/api/admin/export.csv")

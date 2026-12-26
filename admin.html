@@ -640,6 +640,7 @@
               <div class="order-meta">
                 ${invHtml}
                 <div><strong>最想聊的问题：</strong>${esc(o.question_note || '未填写')}</div>
+                ${o.sms_sent ? `<div><strong>短信通知：</strong>${esc(o.sms_sent)}</div>` : ''}
               </div>
 
               <div class="ops-bar">
@@ -650,6 +651,7 @@
                   <button class="toggle-pill ${o.invoiced ? 'is-on' : ''}" type="button" data-toggle-flag="invoiced" data-val="${o.invoiced ? '1' : '0'}">
                     ${o.invoiced ? '✓ 已开票' : '○ 标记已开票'}
                   </button>
+                  ${o.status === 'PAID' ? `<button class="toggle-pill" type="button" data-resend-sms>补发确认短信</button>` : ''}
                 </div>
                 <div class="note-wrap">
                   <input class="note-input" type="text" placeholder="备注（如：圆桌2号 / 夜谈候选）" value="${esc(o.admin_note)}" data-note-input />
@@ -694,6 +696,20 @@
           const field = toggleBtn.getAttribute('data-toggle-flag');
           const nextVal = toggleBtn.getAttribute('data-val') !== '1';
           await updateFlags(orderNo, { [field]: nextVal });
+          return;
+        }
+        if (e.target.closest('[data-resend-sms]')) {
+          const res = await fetch(`/api/admin/orders/${encodeURIComponent(orderNo)}/resend-sms`, {
+            method: 'POST',
+            headers: { 'X-Admin-Token': adminToken },
+          });
+          const d = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            showToast(d.detail || '短信发送失败');
+            return;
+          }
+          showToast(`短信已触发：${d.sms_sent || '成功'}`);
+          await loadOrders(true);
           return;
         }
         if (e.target.closest('[data-save-note]')) {
