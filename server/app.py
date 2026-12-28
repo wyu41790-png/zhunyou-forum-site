@@ -50,13 +50,19 @@ DB_PATH_RAW = Path(os.getenv("DB_PATH", "./data/orders.db"))
 DB_PATH = DB_PATH_RAW if DB_PATH_RAW.is_absolute() else (SERVER_DIR / DB_PATH_RAW)
 DB_PATH.parent.mkdir(parents=True, exist_ok=True)
 
-# Official tier unit prices (CNY per person)
+# Official tier unit prices (CNY per person); 5+ people enjoy ¥430/person
 TIER_UNIT_PRICE: Dict[int, int] = {
     1: 600,
     2: 550,
     3: 500,
     4: 450,
 }
+
+
+def get_tier_unit_price(people_count: int) -> int:
+    if people_count >= 5:
+        return 430
+    return TIER_UNIT_PRICE[people_count]
 
 app = FastAPI(title="自由与美·科研朋友圈 报名与支付接口", version="1.0.0")
 app.add_middleware(
@@ -314,7 +320,7 @@ class CreateOrderReq(BaseModel):
     phone: str = Field(..., min_length=6, max_length=20)
     wechat: str = Field(..., min_length=2, max_length=50)
     affiliation: str = Field(..., min_length=2, max_length=100)
-    people_count: int = Field(..., ge=1, le=4)
+    people_count: int = Field(..., ge=1, le=10)
     companions: List[CompanionInfo] = Field(default_factory=list)
     channel: Literal["wechat", "alipay"] = "wechat"
     need_invoice: bool = False
@@ -384,7 +390,7 @@ async def api_create_order(req: CreateOrderReq, request: Request):
             detail=f"您选择了 {req.people_count} 人同行，请完整填写其余 {expected_companions} 位同行伙伴的姓名、手机号、微信号与院校专业。",
         )
 
-    unit_price = TIER_UNIT_PRICE[req.people_count]
+    unit_price = get_tier_unit_price(req.people_count)
     total_amount = unit_price * req.people_count
     order_no = make_order_no()
     created_at = now_iso()

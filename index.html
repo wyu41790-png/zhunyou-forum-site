@@ -1172,7 +1172,7 @@
 
     .tier-ledger {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(5, minmax(0, 1fr));
       border-bottom: 1px solid var(--rule);
     }
     .tier-row {
@@ -1664,9 +1664,40 @@
     }
     .enroll-tiers {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 0.5rem;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0.45rem;
     }
+    .group-stepper {
+      margin-top: 0.6rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.55rem 0.85rem;
+      background: var(--bg-recessed);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-sm);
+      font-size: var(--text-xs);
+      color: var(--ink);
+    }
+    .stepper-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+    .stepper-btn {
+      width: 28px;
+      height: 28px;
+      border: 1px solid var(--rule-strong);
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      color: var(--ink-strong);
+      font-size: 1rem;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .stepper-btn:hover { border-color: var(--ink-strong); }
     .enroll-tier-btn {
       padding: 0.55rem 0.4rem;
       border: 1px solid var(--rule-strong);
@@ -1933,6 +1964,7 @@
       .enroll-step-pill { padding: 0.2rem 0.42rem; }
       .form-grid, .invoice-box, .companion-grid { grid-template-columns: minmax(0, 1fr); }
       .enroll-tiers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .enroll-tier-btn:nth-child(5) { grid-column: 1 / -1; }
       .pay-qr-box { width: 196px; height: 196px; }
     }
 
@@ -2053,8 +2085,9 @@
         padding-top: 1.25rem;
       }
       .tier-ledger { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .tier-row:nth-child(2) { border-right: none; }
-      .tier-row:nth-child(-n+2) { border-bottom: 1px solid var(--rule); }
+      .tier-row:nth-child(2n) { border-right: none; }
+      .tier-row:nth-child(-n+4) { border-bottom: 1px solid var(--rule); }
+      .tier-row:nth-child(5) { grid-column: 1 / -1; border-right: none; border-bottom: none; }
       .policy-bar { grid-template-columns: minmax(0, 1fr); }
     }
 
@@ -2177,7 +2210,7 @@
           </div>
           <div class="ledger-cell">
             <span class="ledger-k">费用与拼团</span>
-            <span class="ledger-v">低至 <span class="mono">¥450</span> / 人</span>
+            <span class="ledger-v">低至 <span class="mono">¥430</span> / 人</span>
             <span class="ledger-sub">原价 ¥600 · 可开正规发票</span>
           </div>
         </div>
@@ -2457,7 +2490,7 @@
         <div class="reveal">
           <div class="sec-kicker"><span>05</span><span>/</span><span>REGISTRATION &amp; FEE</span></div>
           <h2 class="sec-title">报名与拼团费用</h2>
-          <p class="sec-desc">喊上同门、室友或进交流群组队同行，最高每人直省 150 元。两日全程含茶歇，可开具正规发票。</p>
+          <p class="sec-desc">喊上同门、室友或进交流群组队同行，最高每人直省 170 元。两日全程含茶歇，可开具正规发票。</p>
         </div>
 
         <div class="pricing-shell reveal">
@@ -2501,15 +2534,20 @@
               <div class="tier-row-price">¥500</div>
               <div class="tier-row-note">每人省 ¥100</div>
             </div>
-            <div class="tier-row is-best is-active" data-tier-row="4">
+            <div class="tier-row is-active" data-tier-row="4">
               <div class="tier-row-name">4 人同行</div>
               <div class="tier-row-price">¥450</div>
               <div class="tier-row-note">每人省 ¥150</div>
             </div>
+            <div class="tier-row is-best" data-tier-row="5">
+              <div class="tier-row-name">5 人及以上</div>
+              <div class="tier-row-price">¥430</div>
+              <div class="tier-row-note">每人省 ¥170</div>
+            </div>
           </div>
 
           <div class="policy-bar">
-            <div><strong>费用包含：</strong>两日全程参会席位与茶歇（不含午餐）；5 人及以上团购价可单独联系工作人员。</div>
+            <div><strong>费用包含：</strong>两日全程参会席位与茶歇（不含午餐）；5 人及以上享 ¥430/人 团购价，可在线报名或联系工作人员统一开票。</div>
             <div><strong>截止时间：</strong>2027 年 1 月 10 日截止报名（限 80 人，额满提前截止，以先到为准）。</div>
             <div><strong>开票说明：</strong>北京准有科技有限公司承办，可为学校或单位开具正规发票。</div>
             <div><strong>退费说明：</strong>报名截止（1 月 10 日）后不接受退款；因主办方原因取消，全额退款。</div>
@@ -2759,6 +2797,15 @@
                 <button class="enroll-tier-btn" type="button" data-enroll-people="2" aria-pressed="false"><strong>2 人同行</strong><span>¥550×2</span></button>
                 <button class="enroll-tier-btn" type="button" data-enroll-people="3" aria-pressed="false"><strong>3 人同行</strong><span>¥500×3</span></button>
                 <button class="enroll-tier-btn" type="button" data-enroll-people="4" aria-pressed="false"><strong>4 人同行</strong><span>¥450×4</span></button>
+                <button class="enroll-tier-btn" type="button" data-enroll-people="5" aria-pressed="false"><strong>5 人及以上</strong><span>¥430/人</span></button>
+              </div>
+              <div class="group-stepper" id="groupStepper" hidden>
+                <span>5 人及以上团购人数（¥430 / 人）</span>
+                <div class="stepper-controls">
+                  <button class="stepper-btn" type="button" id="stepperMinus" aria-label="减少人数">−</button>
+                  <strong class="mono" id="stepperVal">5 人</strong>
+                  <button class="stepper-btn" type="button" id="stepperPlus" aria-label="增加人数">+</button>
+                </div>
               </div>
             </div>
 
@@ -3095,11 +3142,11 @@
       // 4. INTERACTIVE PRICING CALCULATOR WITH SMOOTH ROLLING NUMBER
       // =======================================================================
       const TIERS = {
-        1: { val: 600, unit: '600', cur: '¥', suffix: '/ 人（两日全程）', save: '两日全程原价 · 含茶歇可开发票', total: '单人总计 ¥600（进群找同门拼团可低至 ¥450/人）', hint: '暂时单人也别担心，可以先加工作人员微信进交流群找同校或同方向小伙伴拼团。' },
+        1: { val: 600, unit: '600', cur: '¥', suffix: '/ 人（两日全程）', save: '两日全程原价 · 含茶歇可开发票', total: '单人总计 ¥600（进群找同门拼团可低至 ¥430/人）', hint: '暂时单人也别担心，可以先加工作人员微信进交流群找同校或同方向小伙伴拼团。' },
         2: { val: 550, unit: '550', cur: '¥', suffix: '/ 人（两日全程）', save: '每人立省 ¥50 · 2 人同行拼团价', total: '2 人同行合计 ¥1,100（原价 ¥1,200，共省 ¥100）', hint: '和一位同门或课题组朋友结伴同行，两日全程立享 550 元/人。' },
         3: { val: 500, unit: '500', cur: '¥', suffix: '/ 人（两日全程）', save: '每人立省 ¥100 · 3 人同行拼团价', total: '3 人同行合计 ¥1,500（原价 ¥1,800，共省 ¥300）', hint: '三人小队同行，每人立省 100 元，会后可按各自需求分别开票。' },
-        4: { val: 450, unit: '450', cur: '¥', suffix: '/ 人（两日全程）', save: '每人立省 ¥150 · 4 人拼团最优价', total: '4 人同行合计 ¥1,800（原价 ¥2,400，共省 ¥600）', hint: '最受欢迎档位：自己约好或在群里拼满 4 人，立享 450 元/人最低价。' },
-        5: { val: null, unit: '团购洽谈', cur: '', suffix: '（5 人及以上）', save: '课题组 / 学院 / 社团批量报名专属方案', total: '请扫码加工作人员微信单独沟通团购价与统一开票事宜', hint: '支持实验室、课题组或同学群 5 人以上集体报名，可统一开具单位发票。' }
+        4: { val: 450, unit: '450', cur: '¥', suffix: '/ 人（两日全程）', save: '每人立省 ¥150 · 4 人同行拼团价', total: '4 人同行合计 ¥1,800（原价 ¥2,400，共省 ¥600）', hint: '热门档位：自己约好或在群里拼满 4 人即享 450 元/人（5 人及以上可享 ¥430/人最优价）。' },
+        5: { val: 430, unit: '430', cur: '¥', suffix: '/ 人（5 人及以上）', save: '每人立省 ¥170 · 5 人及以上最优团购价', total: '以 5 人同行合计 ¥2,150（原价 ¥3,000，共省 ¥850）', hint: '支持实验室、课题组或同学群 5 人及以上集体报名，享 430 元/人最优价，可统一或分别开具正规发票。' }
       };
       const tierChips = document.querySelectorAll('[data-tier]');
       const tierRows = document.querySelectorAll('[data-tier-row]');
@@ -3269,7 +3316,14 @@
       // 7. THREE-STEP REGISTRATION & DYNAMIC QR PAYMENT CONTROLLER (LIVE)
       // =======================================================================
       const ENABLE_ONLINE_PAY = true;
-      const ENROLL_PRICES = { 1: 600, 2: 550, 3: 500, 4: 450 };
+      function getUnitPrice(n) {
+        if (n >= 5) return 430;
+        return ({ 1: 600, 2: 550, 3: 500, 4: 450 })[n] || 600;
+      }
+      const groupStepper = document.getElementById('groupStepper');
+      const stepperVal = document.getElementById('stepperVal');
+      const stepperMinus = document.getElementById('stepperMinus');
+      const stepperPlus = document.getElementById('stepperPlus');
       const enrollModal = document.getElementById('enrollModal');
       const enrollPanel = enrollModal.querySelector('.enroll-panel');
       const closeEnrollBtn = document.getElementById('closeEnrollBtn');
@@ -3403,12 +3457,18 @@
       }
 
       function setEnrollPeople(n) {
-        enrollPeople = Math.min(4, Math.max(1, Number(n) || 1));
+        enrollPeople = Math.min(10, Math.max(1, Number(n) || 1));
         document.querySelectorAll('[data-enroll-people]').forEach((b) => {
-          b.setAttribute('aria-pressed', String(Number(b.getAttribute('data-enroll-people')) === enrollPeople));
+          const v = Number(b.getAttribute('data-enroll-people'));
+          const active = v === 5 ? enrollPeople >= 5 : v === enrollPeople;
+          b.setAttribute('aria-pressed', String(active));
         });
+        if (groupStepper) {
+          groupStepper.hidden = enrollPeople < 5;
+          if (stepperVal) stepperVal.textContent = `${enrollPeople} 人`;
+        }
         renderCompanionCards(enrollPeople);
-        const unit = ENROLL_PRICES[enrollPeople];
+        const unit = getUnitPrice(enrollPeople);
         const total = unit * enrollPeople;
         enrollSumLabel.textContent = `${enrollPeople} 人同行（¥${unit}/人）· 含茶歇可开发票`;
         enrollSumVal.textContent = `¥${total.toLocaleString('en-US')}`;
@@ -3459,7 +3519,7 @@
         stopOrderTimers();
         enrollError.hidden = true;
         setEnrollStep(1);
-        if (presetPeople && presetPeople >= 1 && presetPeople <= 4) {
+        if (presetPeople && presetPeople >= 1 && presetPeople <= 10) {
           setEnrollPeople(presetPeople);
         }
         enrollModal.hidden = false;
@@ -3477,13 +3537,19 @@
         btn.addEventListener('click', () => {
           const activeChip = document.querySelector('.tier-chip[aria-pressed="true"]');
           const preset = activeChip ? Number(activeChip.getAttribute('data-tier')) : 1;
-          openEnrollModal(preset <= 4 ? preset : 1);
+          openEnrollModal(preset <= 10 ? preset : 1);
         });
       });
 
       document.querySelectorAll('[data-enroll-people]').forEach((btn) => {
         btn.addEventListener('click', () => setEnrollPeople(Number(btn.getAttribute('data-enroll-people'))));
       });
+      if (stepperMinus) {
+        stepperMinus.addEventListener('click', () => setEnrollPeople(Math.max(5, enrollPeople - 1)));
+      }
+      if (stepperPlus) {
+        stepperPlus.addEventListener('click', () => setEnrollPeople(Math.min(10, enrollPeople + 1)));
+      }
       document.querySelectorAll('[data-pay-channel]').forEach((btn) => {
         btn.addEventListener('click', () => setEnrollChannel(btn.getAttribute('data-pay-channel')));
       });
