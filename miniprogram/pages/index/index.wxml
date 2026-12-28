@@ -89,6 +89,10 @@
           <text class="tier-t">4 人同行</text>
           <text class="tier-p">¥450×4</text>
         </view>
+        <view class="tier-btn {{peopleCount === 5 ? 'is-active' : ''}}" style="width:100%;" data-n="5" bindtap="onSelectPeople">
+          <text class="tier-t">5 人同行（最优价）</text>
+          <text class="tier-p">¥430×5 = ¥2,150</text>
+        </view>
       </view>
     </view>
 

@@ -1,6 +1,6 @@
 const app = getApp();
 
-const PRICES = { 1: 600, 2: 550, 3: 500, 4: 450 };
+const PRICES = { 1: 600, 2: 550, 3: 500, 4: 450, 5: 430 };
 
 function cleanPhone(raw) {
   let s = String(raw || '').trim().replace(/[\s\-]/g, '');
