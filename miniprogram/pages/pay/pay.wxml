@@ -42,7 +42,7 @@
     <button class="btn-ghost" bindtap="onBackHome" style="margin-top: 16rpx;">返回论坛首页</button>
 
     <view class="tip-box">
-      工作人员会在 24 小时内通过你填写的微信号拉你进入 80 人论坛交流群（也可返回官网扫工作人员二维码，备注「姓名 + 凭证号」优先通过）。
+      📧 正式报名成功确认函已自动发送至你的邮箱{{order.email ? '（' + order.email + '）' : ''}}，请及时查收确认（如未见请检查垃圾箱）。工作人员也会在 24 小时内通过你填写的微信号拉你进入 80 人论坛交流群。
     </view>
   </view>
 

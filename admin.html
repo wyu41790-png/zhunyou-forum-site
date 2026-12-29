@@ -603,8 +603,8 @@
             ? '<span class="badge badge-paid">已支付</span>'
             : (o.status === 'PENDING' ? '<span class="badge badge-pending">待支付</span>' : '<span class="badge badge-expired">已超时</span>');
           const peopleRows = [
-            { role: '主报名人', name: o.name, phone: o.phone, wechat: o.wechat, affiliation: o.affiliation },
-            ...(o.companions || []).map((c, idx) => ({ role: `同行伙伴${idx + 1}`, ...c })),
+            { role: '主报名人', name: o.name, phone: o.phone, wechat: o.wechat, email: o.email || '', affiliation: o.affiliation },
+            ...(o.companions || []).map((c, idx) => ({ role: `同行伙伴${idx + 1}`, email: '', ...c })),
           ].map((p) => `
             <tr>
               <td data-label="身份"><strong>${esc(p.role)}</strong></td>
@@ -614,6 +614,7 @@
                 <span class="mono">${esc(p.wechat)}</span>
                 <button class="copy-wx" type="button" data-copy="${esc(p.wechat)}">复制</button>
               </td>
+              <td data-label="邮箱" class="mono">${esc(p.email || '-')}</td>
               <td data-label="院校与专业">${esc(p.affiliation)}</td>
             </tr>
           `).join('');
@@ -636,7 +637,7 @@
 
               <table class="people-table">
                 <thead>
-                  <tr><th>身份</th><th>姓名</th><th>手机号</th><th>微信号</th><th>院校与专业</th></tr>
+                  <tr><th>身份</th><th>姓名</th><th>手机号</th><th>微信号</th><th>邮箱</th><th>院校与专业</th></tr>
                 </thead>
                 <tbody>${peopleRows}</tbody>
               </table>
@@ -644,6 +645,7 @@
               <div class="order-meta">
                 ${invHtml}
                 <div><strong>最想聊的问题：</strong>${esc(o.question_note || '未填写')}</div>
+                ${o.email_sent ? `<div><strong>邮件通知：</strong>${esc(o.email_sent)}</div>` : ''}
                 ${o.sms_sent ? `<div><strong>短信通知：</strong>${esc(o.sms_sent)}</div>` : ''}
               </div>
 
@@ -655,6 +657,7 @@
                   <button class="toggle-pill ${o.invoiced ? 'is-on' : ''}" type="button" data-toggle-flag="invoiced" data-val="${o.invoiced ? '1' : '0'}">
                     ${o.invoiced ? '✓ 已开票' : '○ 标记已开票'}
                   </button>
+                  ${o.status === 'PAID' ? `<button class="toggle-pill" type="button" data-resend-email data-has-email="${o.email ? '1' : '0'}">补发确认邮件</button>` : ''}
                   ${o.status === 'PAID' ? `<button class="toggle-pill" type="button" data-resend-sms>补发确认短信</button>` : ''}
                 </div>
                 <div class="note-wrap">
@@ -700,6 +703,28 @@
           const field = toggleBtn.getAttribute('data-toggle-flag');
           const nextVal = toggleBtn.getAttribute('data-val') !== '1';
           await updateFlags(orderNo, { [field]: nextVal });
+          return;
+        }
+        const emailBtn = e.target.closest('[data-resend-email]');
+        if (emailBtn) {
+          let customEmail = '';
+          if (emailBtn.getAttribute('data-has-email') !== '1') {
+            const entered = window.prompt('该历史订单未留邮箱，请输入接收确认函的邮箱地址：', '');
+            if (!entered || !entered.trim()) return;
+            customEmail = entered.trim();
+          }
+          const res = await fetch(`/api/admin/orders/${encodeURIComponent(orderNo)}/resend-email`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-Admin-Token': adminToken },
+            body: JSON.stringify({ email: customEmail }),
+          });
+          const d = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            showToast(d.detail || '确认邮件发送失败');
+            return;
+          }
+          showToast(`确认邮件已触发：${d.email_sent || '成功'}`);
+          await loadOrders(true);
           return;
         }
         if (e.target.closest('[data-resend-sms]')) {

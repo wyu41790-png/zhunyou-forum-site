@@ -71,6 +71,11 @@
     </view>
 
     <view class="field">
+      <text class="label">电子邮箱 *</text>
+      <input class="input" placeholder="付款成功后自动发送正式报名确认函" value="{{form.email}}" data-field="email" bindinput="onFieldInput" />
+    </view>
+
+    <view class="field">
       <text class="label">同行人数与拼团阶梯 *</text>
       <view class="tier-grid">
         <view class="tier-btn {{peopleCount === 1 ? 'is-active' : ''}}" data-n="1" bindtap="onSelectPeople">

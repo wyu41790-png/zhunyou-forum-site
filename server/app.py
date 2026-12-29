@@ -25,6 +25,7 @@ from fastapi.responses import FileResponse, PlainTextResponse, Response, Streami
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
 
+from email_notify import ForumEmailSender
 from pay_providers import (
     AlipayF2F,
     WeChatMiniProgram,
@@ -112,7 +113,9 @@ def init_db() -> None:
                 invoiced INTEGER NOT NULL DEFAULT 0,
                 admin_note TEXT DEFAULT '',
                 jsapi_out_trade_no TEXT DEFAULT '',
-                sms_sent TEXT DEFAULT ''
+                sms_sent TEXT DEFAULT '',
+                email TEXT DEFAULT '',
+                email_sent TEXT DEFAULT ''
             )
             """
         )
@@ -127,6 +130,10 @@ def init_db() -> None:
             conn.execute("ALTER TABLE orders ADD COLUMN jsapi_out_trade_no TEXT DEFAULT ''")
         if "sms_sent" not in cols:
             conn.execute("ALTER TABLE orders ADD COLUMN sms_sent TEXT DEFAULT ''")
+        if "email" not in cols:
+            conn.execute("ALTER TABLE orders ADD COLUMN email TEXT DEFAULT ''")
+        if "email_sent" not in cols:
+            conn.execute("ALTER TABLE orders ADD COLUMN email_sent TEXT DEFAULT ''")
 
 
 init_db()
@@ -171,6 +178,72 @@ def make_order_no() -> str:
 
 def make_ticket_code() -> str:
     return f"KF-{secrets.token_hex(3).upper()}"
+
+
+async def send_order_confirmation_email(order: sqlite3.Row, override_email: str = "") -> str:
+    """Send official HTML confirmation email to main registrant (+ any companion with email)."""
+    mailer = ForumEmailSender()
+    if not mailer.is_ready():
+        return ""
+
+    comp_list = []
+    try:
+        comp_list = json.loads(order["companions_note"]) if order["companions_note"] else []
+        if not isinstance(comp_list, list):
+            comp_list = []
+    except Exception:
+        comp_list = []
+
+    attendee_names = [order["name"]] + [c.get("name", "") for c in comp_list if c.get("name")]
+    targets = []
+    seen = set()
+
+    def _add_target(addr: str, person_name: str) -> None:
+        a = (addr or "").strip()
+        if a and "@" in a and a.lower() not in seen:
+            seen.add(a.lower())
+            targets.append((a, person_name or order["name"]))
+
+    if override_email.strip():
+        _add_target(override_email.strip(), order["name"])
+    else:
+        _add_target(order["email"] or order["invoice_email"] or "", order["name"])
+        for c in comp_list:
+            _add_target(c.get("email", ""), c.get("name", "同学"))
+
+    if not targets:
+        return "未填写邮箱"
+
+    ok_count = 0
+    errors: List[str] = []
+    for addr, pname in targets:
+        ok, detail = await mailer.send_confirmation(
+            to_email=addr,
+            recipient_name=pname,
+            order_no=order["order_no"],
+            ticket_code=order["ticket_code"] or "",
+            people_count=int(order["people_count"] or 1),
+            total_amount=int(order["total_amount"] or 0),
+            paid_at=order["paid_at"] or now_iso(),
+            attendee_names=attendee_names,
+        )
+        if ok:
+            ok_count += 1
+        else:
+            errors.append(f"{addr}:{detail}")
+
+    summary = f"已发 {ok_count}/{len(targets)} 封"
+    if errors:
+        summary += " (" + "; ".join(errors)[:120] + ")"
+    with db_conn() as conn:
+        if override_email.strip() and not (order["email"] or "").strip():
+            conn.execute(
+                "UPDATE orders SET email=?, email_sent=? WHERE id=?",
+                (override_email.strip(), summary, order["id"]),
+            )
+        else:
+            conn.execute("UPDATE orders SET email_sent=? WHERE id=?", (summary, order["id"]))
+    return summary
 
 
 async def send_order_confirmation_sms(order: sqlite3.Row) -> str:
@@ -299,22 +372,38 @@ def _clean_cn_phone(v: str) -> str:
     return clean
 
 
+def _clean_email(v: str) -> str:
+    clean = str(v or "").strip()
+    if not clean:
+        return ""
+    if not re.match(r"^[^\s@]+@[^\s@]+\.[^\s@]+$", clean):
+        raise ValueError("请输入正确的邮箱地址")
+    return clean
+
+
 class CompanionInfo(BaseModel):
     name: str = Field(..., min_length=1, max_length=40)
     phone: str = Field(..., min_length=6, max_length=20)
     wechat: str = Field(..., min_length=2, max_length=50)
     affiliation: str = Field(..., min_length=2, max_length=100)
+    email: str = Field("", max_length=100)
 
     @field_validator("phone")
     @classmethod
     def check_phone(cls, v: str) -> str:
         return _clean_cn_phone(v)
 
+    @field_validator("email")
+    @classmethod
+    def check_email(cls, v: str) -> str:
+        return _clean_email(v)
+
 
 class CreateOrderReq(BaseModel):
     name: str = Field(..., min_length=1, max_length=40)
     phone: str = Field(..., min_length=6, max_length=20)
     wechat: str = Field(..., min_length=2, max_length=50)
+    email: str = Field("", max_length=100)
     affiliation: str = Field(..., min_length=2, max_length=100)
     people_count: int = Field(..., ge=1, le=5)
     companions: List[CompanionInfo] = Field(default_factory=list)
@@ -332,6 +421,20 @@ class CreateOrderReq(BaseModel):
     @classmethod
     def check_phone(cls, v: str) -> str:
         return _clean_cn_phone(v)
+
+    @field_validator("email")
+    @classmethod
+    def check_email(cls, v: str) -> str:
+        return _clean_email(v)
+
+
+class ResendEmailReq(BaseModel):
+    email: str = Field("", max_length=100)
+
+    @field_validator("email")
+    @classmethod
+    def check_email(cls, v: str) -> str:
+        return _clean_email(v)
 
 
 class JsapiPayReq(BaseModel):
@@ -367,6 +470,7 @@ def api_health():
         "wechat_h5_enabled": (not MOCK_PAY) and wx.is_h5_ready(),
         "wechat_mp_enabled": wx_ready and mp.is_jump_enabled(),
         "huawei_sms_enabled": HuaweiCloudSMS().is_ready(),
+        "email_notify_enabled": ForumEmailSender().is_ready(),
         "quota": stats,
     }
 
@@ -398,6 +502,7 @@ async def api_create_order(req: CreateOrderReq, request: Request):
                 "phone": c.phone,
                 "wechat": c.wechat.strip(),
                 "affiliation": c.affiliation.strip(),
+                "email": c.email.strip(),
             }
             for c in req.companions
         ],
@@ -450,17 +555,18 @@ async def api_create_order(req: CreateOrderReq, request: Request):
         conn.execute(
             """
             INSERT INTO orders (
-                order_no, name, phone, wechat, affiliation,
+                order_no, name, phone, wechat, email, affiliation,
                 people_count, unit_price, total_amount, channel, pay_mode,
                 status, need_invoice, invoice_title, invoice_tax_id, invoice_email,
                 question_note, companions_note, code_url, created_at, expires_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 order_no,
                 req.name.strip(),
                 req.phone,
                 req.wechat.strip(),
+                req.email.strip(),
                 req.affiliation.strip(),
                 req.people_count,
                 unit_price,
@@ -470,7 +576,7 @@ async def api_create_order(req: CreateOrderReq, request: Request):
                 1 if req.need_invoice else 0,
                 req.invoice_title.strip(),
                 req.invoice_tax_id.strip(),
-                req.invoice_email.strip(),
+                req.invoice_email.strip() or req.email.strip(),
                 req.question_note.strip(),
                 companions_serialized,
                 code_url,
@@ -624,6 +730,7 @@ async def api_order_pay_info(order_no: str):
         "status": row["status"],
         "ticket_code": row["ticket_code"] or "",
         "name": row["name"],
+        "email": row["email"] or "",
         "affiliation": row["affiliation"],
         "people_count": row["people_count"],
         "total_amount": row["total_amount"],
@@ -653,6 +760,7 @@ async def api_order_status(order_no: str):
         "status": row["status"],
         "ticket_code": row["ticket_code"] or "",
         "name": row["name"],
+        "email": row["email"] or "",
         "people_count": row["people_count"],
         "total_amount": row["total_amount"],
         "paid_at": row["paid_at"] or "",
@@ -679,6 +787,7 @@ async def _mark_order_paid(order_no_or_jsapi: str, provider_trade_no: str) -> Op
         updated = conn.execute("SELECT * FROM orders WHERE id=?", (row["id"],)).fetchone()
     if updated:
         await notify_feishu(updated)
+        await send_order_confirmation_email(updated)
         await send_order_confirmation_sms(updated)
     return updated
 
@@ -790,6 +899,25 @@ def api_admin_update_flags(
     return {"ok": True, "order": dict(row)}
 
 
+@app.post("/api/admin/orders/{order_no}/resend-email")
+async def api_admin_resend_email(
+    order_no: str,
+    req: Optional[ResendEmailReq] = None,
+    token: Optional[str] = Query(default=None),
+    x_admin_token: Optional[str] = Header(default=None),
+):
+    _check_admin(token, x_admin_token)
+    with db_conn() as conn:
+        row = conn.execute("SELECT * FROM orders WHERE order_no=?", (order_no,)).fetchone()
+    if not row:
+        raise HTTPException(status_code=404, detail="订单不存在")
+    if not ForumEmailSender().is_ready():
+        raise HTTPException(status_code=503, detail="邮件发送服务尚未启用，请先在 .env 中配置 SMTP 参数")
+    override = req.email if req else ""
+    summary = await send_order_confirmation_email(row, override_email=override)
+    return {"ok": True, "order_no": order_no, "email_sent": summary}
+
+
 @app.post("/api/admin/orders/{order_no}/resend-sms")
 async def api_admin_resend_sms(
     order_no: str,
@@ -821,19 +949,20 @@ def api_admin_export_csv(
     buf.write("\ufeff")  # UTF-8 BOM for clean Excel Chinese display
     writer = csv.writer(buf)
     writer.writerow([
-        "订单号", "电子凭证号", "支付状态", "参会身份", "姓名", "手机号", "微信号", "院校/单位与专业",
+        "订单号", "电子凭证号", "支付状态", "参会身份", "姓名", "手机号", "微信号", "邮箱", "院校/单位与专业",
         "订单人数", "单价(元)", "订单实付总额(元)", "支付渠道", "支付模式",
-        "是否已拉群", "是否已开票", "内部备注",
+        "是否已拉群", "是否已开票", "邮件通知", "内部备注",
         "是否开票", "发票抬头", "税号", "开票邮箱", "最想聊的问题",
         "下单时间", "支付时间", "商户流水号"
     ])
     for r in rows:
         writer.writerow([
             r["order_no"], r["ticket_code"] or "", r["status"], "主报名人",
-            r["name"], r["phone"], r["wechat"], r["affiliation"],
+            r["name"], r["phone"], r["wechat"], r["email"] or "", r["affiliation"],
             r["people_count"], r["unit_price"], r["total_amount"], r["channel"], r["pay_mode"],
             "已拉群" if r["group_added"] else "待拉群",
             "已开票" if r["invoiced"] else ("待开票" if r["need_invoice"] else "无需"),
+            r["email_sent"] or "",
             r["admin_note"] or "",
             "是" if r["need_invoice"] else "否", r["invoice_title"], r["invoice_tax_id"], r["invoice_email"],
             r["question_note"], r["created_at"], r["paid_at"], r["provider_trade_no"],
@@ -847,9 +976,9 @@ def api_admin_export_csv(
             for idx, c in enumerate(comp_list, start=1):
                 writer.writerow([
                     r["order_no"], r["ticket_code"] or "", r["status"], f"同行伙伴{idx}",
-                    c.get("name", ""), c.get("phone", ""), c.get("wechat", ""), c.get("affiliation", ""),
+                    c.get("name", ""), c.get("phone", ""), c.get("wechat", ""), c.get("email", ""), c.get("affiliation", ""),
                     r["people_count"], r["unit_price"], "", r["channel"], r["pay_mode"],
-                    "随主单" if r["group_added"] else "待拉群", "", "",
+                    "随主单" if r["group_added"] else "待拉群", "", "", "",
                     "", "", "", "",
                     "", r["created_at"], r["paid_at"], r["provider_trade_no"],
                 ])

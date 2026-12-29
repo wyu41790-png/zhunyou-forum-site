@@ -23,6 +23,7 @@ Page({
       name: '',
       phone: '',
       wechat: '',
+      email: '',
       affiliation: '',
       invoice_title: '',
       invoice_tax_id: '',
@@ -104,8 +105,13 @@ Page({
     if (this.data.submitting) return;
     const f = this.data.form;
     const phone = cleanPhone(f.phone);
+    const email = String(f.email || '').trim();
     if (!f.name.trim() || !/^1[3-9]\d{9}$/.test(phone) || !f.wechat.trim() || !f.affiliation.trim()) {
       wx.showToast({ title: '请完整填写主报名人信息', icon: 'none' });
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      wx.showToast({ title: '请填写正确的电子邮箱', icon: 'none' });
       return;
     }
 
@@ -134,6 +140,7 @@ Page({
         name: f.name.trim(),
         phone,
         wechat: f.wechat.trim(),
+        email,
         affiliation: f.affiliation.trim(),
         people_count: this.data.peopleCount,
         companions: comps,

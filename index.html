@@ -2758,6 +2758,10 @@
               <label for="fAffil">院校/单位与专业年级<em>*</em></label>
               <input id="fAffil" name="affiliation" type="text" required placeholder="如：北航 博二 / 人工智能" />
             </div>
+            <div class="field is-full">
+              <label for="fEmail">电子邮箱<em>*</em></label>
+              <input id="fEmail" name="email" type="email" required placeholder="用于付款成功后自动发送正式报名确认函" autocomplete="email" />
+            </div>
 
             <div class="field is-full">
               <label>同行人数与拼团阶梯<em>*</em></label>
@@ -2891,6 +2895,11 @@
           <div>订单编号：<span class="mono" id="doneOrderNo">-</span></div>
           <div>参会信息：<span id="doneSummary">-</span></div>
           <div>登记时间：<span class="mono" id="donePaidAt">-</span></div>
+        </div>
+
+        <div class="mobile-pay-guide" id="doneEmailNotice" style="margin-top:0; margin-bottom:1.1rem;">
+          <span class="mobile-pay-guide-title">请及时查收确认邮件</span>
+          <div>正式报名成功确认函已自动发送至 <strong class="mono" id="doneEmail">你的预留邮箱</strong>，请及时查看邮箱确认报名成功（如收件箱未见，请顺手检查垃圾箱/订阅邮件）。</div>
         </div>
 
         <div class="pay-qr-box" style="width:184px; height:184px; margin-bottom:0.65rem;">
@@ -3317,6 +3326,8 @@
       const doneOrderNo = document.getElementById('doneOrderNo');
       const doneSummary = document.getElementById('doneSummary');
       const donePaidAt = document.getElementById('donePaidAt');
+      const doneEmail = document.getElementById('doneEmail');
+      const doneEmailNotice = document.getElementById('doneEmailNotice');
       const copyTicketBtn = document.getElementById('copyTicketBtn');
       const ticketCopyMsg = document.getElementById('ticketCopyMsg');
 
@@ -3362,6 +3373,7 @@
             phone: card.querySelector('[data-cf="phone"]')?.value || '',
             wechat: card.querySelector('[data-cf="wechat"]')?.value || '',
             affiliation: card.querySelector('[data-cf="affiliation"]')?.value || '',
+            email: card.querySelector('[data-cf="email"]')?.value || '',
           });
         });
         return saved;
@@ -3378,14 +3390,14 @@
         companionsWrap.hidden = false;
         let html = '';
         for (let i = 0; i < needed; i++) {
-          const d = prev[i] || { name: '', phone: '', wechat: '', affiliation: '' };
+          const d = prev[i] || { name: '', phone: '', wechat: '', affiliation: '', email: '' };
           const idx = i + 1;
           const esc = (str) => String(str).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
           html += `
             <div class="companion-card" data-companion-idx="${idx}">
               <div class="companion-card-head">
                 <div>同行伙伴 ${idx} 信息</div>
-                <span>全部必填 · 用于现场签到与分桌</span>
+                <span>姓名/手机/微信/院校必填</span>
               </div>
               <div class="companion-grid">
                 <div class="field">
@@ -3403,6 +3415,10 @@
                 <div class="field">
                   <label>院校/单位与专业年级<em>*</em></label>
                   <input type="text" data-cf="affiliation" required placeholder="如：北大 研二 / 物理" value="${esc(d.affiliation)}" />
+                </div>
+                <div class="field is-full">
+                  <label>电子邮箱（选填，填写后同步发送确认函）</label>
+                  <input type="email" data-cf="email" placeholder="选填，如：mate@university.edu.cn" value="${esc(d.email)}" />
                 </div>
               </div>
             </div>`;
@@ -3492,6 +3508,11 @@
       });
       invoiceCheck.addEventListener('change', () => {
         invoiceFields.hidden = !invoiceCheck.checked;
+        const invEmailEl = document.getElementById('fInvEmail');
+        const mainEmailEl = document.getElementById('fEmail');
+        if (invoiceCheck.checked && invEmailEl && !invEmailEl.value.trim() && mainEmailEl && mainEmailEl.value.trim()) {
+          invEmailEl.value = mainEmailEl.value.trim();
+        }
       });
       closeEnrollBtn.addEventListener('click', closeEnrollModal);
       enrollModal.addEventListener('click', (e) => {
@@ -3516,6 +3537,11 @@
         doneOrderNo.textContent = statusData.order_no;
         doneSummary.textContent = `${statusData.name} · ${statusData.people_count} 人同行 · 实付 ¥${statusData.total_amount}`;
         donePaidAt.textContent = statusData.paid_at || '刚刚';
+        if (doneEmail && doneEmailNotice) {
+          const em = (statusData.email || '').trim();
+          doneEmail.textContent = em || '你的预留邮箱';
+          doneEmailNotice.hidden = false;
+        }
         setEnrollStep(3);
         refreshQuota();
       }
@@ -3660,10 +3686,16 @@
         const name = String(fd.get('name') || '').trim();
         const phone = cleanPhone(fd.get('phone'));
         const wechat = String(fd.get('wechat') || '').trim();
+        const email = String(fd.get('email') || '').trim();
         const affiliation = String(fd.get('affiliation') || '').trim();
+        const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
         if (!name || !/^1[3-9]\d{9}$/.test(phone) || !wechat || !affiliation) {
           showEnrollError('请完整填写主报名人的姓名、11 位手机号、微信号及院校专业年级。');
+          return;
+        }
+        if (!emailRe.test(email)) {
+          showEnrollError('请填写正确的电子邮箱，用于付款成功后自动接收正式报名确认函。');
           return;
         }
 
@@ -3675,17 +3707,23 @@
           const cPhone = cleanPhone(card.querySelector('[data-cf="phone"]')?.value);
           const cWechat = String(card.querySelector('[data-cf="wechat"]')?.value || '').trim();
           const cAffil = String(card.querySelector('[data-cf="affiliation"]')?.value || '').trim();
+          const cEmail = String(card.querySelector('[data-cf="email"]')?.value || '').trim();
           if (!cName || !/^1[3-9]\d{9}$/.test(cPhone) || !cWechat || !cAffil) {
             showEnrollError(`请完整填写「同行伙伴 ${i + 1}」的姓名、11 位手机号、微信号及院校专业年级。`);
             return;
           }
-          companions.push({ name: cName, phone: cPhone, wechat: cWechat, affiliation: cAffil });
+          if (cEmail && !emailRe.test(cEmail)) {
+            showEnrollError(`「同行伙伴 ${i + 1}」的邮箱格式不正确，请修改或留空。`);
+            return;
+          }
+          companions.push({ name: cName, phone: cPhone, wechat: cWechat, affiliation: cAffil, email: cEmail });
         }
 
         const payload = {
           name,
           phone,
           wechat,
+          email,
           affiliation,
           people_count: enrollPeople,
           companions,
@@ -3693,7 +3731,7 @@
           need_invoice: invoiceCheck.checked,
           invoice_title: String(fd.get('invoice_title') || '').trim(),
           invoice_tax_id: String(fd.get('invoice_tax_id') || '').trim(),
-          invoice_email: String(fd.get('invoice_email') || '').trim(),
+          invoice_email: String(fd.get('invoice_email') || '').trim() || email,
           question_note: String(fd.get('question_note') || '').trim(),
           companions_note: '',
           prefer_h5: Boolean(wechatH5Enabled && isMobileUA && !isWeChatUA && enrollChannel === 'wechat'),
