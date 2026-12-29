@@ -550,8 +550,12 @@
           const needGroup = paidOrders.filter((o) => !o.group_added).length;
           const needInv = paidOrders.filter((o) => o.need_invoice && !o.invoiced).length;
 
-          document.getElementById('kpiPaidSeats').textContent = `${q.paid_seats || 0} / ${q.max_seats || 80}`;
-          document.getElementById('kpiRemaining').textContent = `剩余 ${q.remaining_seats ?? 80} 席 · 锁单中 ${q.pending_seats || 0} 席`;
+          const paidSeats = q.paid_seats || 0;
+          const refSeats = q.max_seats || 80;
+          document.getElementById('kpiPaidSeats').textContent = `${paidSeats} / ${refSeats}`;
+          document.getElementById('kpiRemaining').textContent = paidSeats >= refSeats
+            ? `已超参考规模 ${paidSeats - refSeats} 人（系统不限额）`
+            : `参考余量 ${refSeats - paidSeats} 席 · 锁单中 ${q.pending_seats || 0} 席（不限额）`;
           document.getElementById('kpiRevenue').textContent = `¥${Number(q.paid_revenue || 0).toLocaleString('en-US')}`;
           document.getElementById('kpiPaidOrders').textContent = `已支付 ${paidOrders.length} 笔订单`;
           document.getElementById('kpiNeedGroup').textContent = String(needGroup);

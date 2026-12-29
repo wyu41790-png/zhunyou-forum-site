@@ -159,6 +159,7 @@ def get_seat_stats(conn: sqlite3.Connection) -> Dict[str, int]:
         "paid_seats": paid,
         "pending_seats": pending,
         "remaining_seats": remaining,
+        "unlimited": True,
     }
 
 
@@ -404,12 +405,7 @@ async def api_create_order(req: CreateOrderReq, request: Request):
     )
 
     with db_conn() as conn:
-        stats = get_seat_stats(conn)
-        if stats["remaining_seats"] < req.people_count:
-            raise HTTPException(
-                status_code=409,
-                detail=f"当前剩余席位仅 {stats['remaining_seats']} 个，不足 {req.people_count} 人，请加工作人员微信确认候补。",
-            )
+        expire_stale_orders(conn)
 
     desc = f"自由与美科研朋友圈论坛({req.people_count}人同行)"
     charge_fen = 1 if (TEST_1_FEN and not MOCK_PAY) else total_amount * 100
