@@ -29,6 +29,7 @@ class ForumEmailSender:
         self.password = os.getenv("SMTP_PASS", "").strip()
         self.from_email = os.getenv("SMTP_FROM_EMAIL", "").strip() or self.user
         self.from_name = os.getenv("SMTP_FROM_NAME", "自由与美·科研朋友圈｜准有科言").strip()
+        self.reply_to = os.getenv("SMTP_REPLY_TO", "").strip()
 
     def is_ready(self) -> bool:
         return self.enabled and bool(self.host and self.port and self.user and self.password and self.from_email)
@@ -49,6 +50,8 @@ class ForumEmailSender:
         msg["Subject"] = Header(subject, "utf-8")
         msg["From"] = formataddr((str(Header(self.from_name, "utf-8")), self.from_email))
         msg["To"] = to_email
+        if self.reply_to:
+            msg["Reply-To"] = self.reply_to
 
         names_str = "、".join(attendee_names) if attendee_names else recipient_name
         plain_body = (
