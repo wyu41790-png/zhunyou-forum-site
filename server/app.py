@@ -136,6 +136,27 @@ def init_db() -> None:
         if "email_sent" not in cols:
             conn.execute("ALTER TABLE orders ADD COLUMN email_sent TEXT DEFAULT ''")
 
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS speaker_submissions (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                submission_no TEXT UNIQUE NOT NULL,
+                name TEXT NOT NULL,
+                contact TEXT NOT NULL,
+                stage_field TEXT NOT NULL,
+                reg_status TEXT NOT NULL,
+                slot_type TEXT NOT NULL,
+                track TEXT DEFAULT '',
+                topic_title TEXT NOT NULL,
+                outline TEXT NOT NULL,
+                extra_note TEXT DEFAULT '',
+                status TEXT NOT NULL DEFAULT 'NEW',
+                admin_note TEXT DEFAULT '',
+                created_at TEXT NOT NULL
+            )
+            """
+        )
+
 
 init_db()
 
@@ -179,6 +200,40 @@ def make_order_no() -> str:
 
 def make_ticket_code() -> str:
     return f"KF-{secrets.token_hex(3).upper()}"
+
+
+def make_submission_no() -> str:
+    ts = datetime.now().strftime("%y%m%d")
+    rand = secrets.token_hex(2).upper()
+    return f"SPK-{ts}-{rand}"
+
+
+async def notify_feishu_speaker(sub: sqlite3.Row) -> None:
+    if not FEISHU_WEBHOOK_URL:
+        return
+    outline_preview = (sub["outline"] or "").strip()
+    if len(outline_preview) > 240:
+        outline_preview = outline_preview[:240] + "…"
+    track_line = f"意向赛道：{sub['track']}\n" if (sub["track"] or "").strip() else ""
+    extra_line = f"补充链接：{sub['extra_note']}\n" if (sub["extra_note"] or "").strip() else ""
+    text = (
+        f"【科研朋友圈·新青年讲者投稿】\n"
+        f"回执编号：{sub['submission_no']}\n"
+        f"分享人：{sub['name']}｜{sub['stage_field']}\n"
+        f"联系方式：{sub['contact']}\n"
+        f"报名状态：{sub['reg_status']}\n"
+        f"意向形式：{sub['slot_type']}\n"
+        f"{track_line}"
+        f"拟定主题：{sub['topic_title']}\n"
+        f"核心提纲：{outline_preview}\n"
+        f"{extra_line}"
+        f"后台管理：{PUBLIC_BASE_URL}/admin.html"
+    )
+    try:
+        async with httpx.AsyncClient(timeout=6.0) as client:
+            await client.post(FEISHU_WEBHOOK_URL, json={"msg_type": "text", "content": {"text": text}})
+    except Exception:
+        pass
 
 
 async def send_order_confirmation_email(order: sqlite3.Row, override_email: str = "") -> str:
@@ -448,6 +503,23 @@ class AdminOrderFlagsReq(BaseModel):
     group_added: Optional[bool] = None
     invoiced: Optional[bool] = None
     admin_note: Optional[str] = Field(default=None, max_length=200)
+
+
+class SpeakerSubmissionReq(BaseModel):
+    name: str = Field(..., min_length=1, max_length=40)
+    contact: str = Field(..., min_length=2, max_length=60)
+    stage_field: str = Field(..., min_length=2, max_length=100)
+    reg_status: str = Field(..., min_length=2, max_length=60)
+    slot_type: str = Field(..., min_length=2, max_length=80)
+    track: str = Field("", max_length=80)
+    topic_title: str = Field(..., min_length=2, max_length=140)
+    outline: str = Field(..., min_length=15, max_length=2000)
+    extra_note: str = Field("", max_length=400)
+
+
+class AdminSpeakerStatusReq(BaseModel):
+    status: Optional[Literal["NEW", "CONTACTED", "CONFIRMED", "ARCHIVED"]] = None
+    admin_note: Optional[str] = Field(default=None, max_length=300)
 
 
 @app.get("/api/health")
@@ -994,6 +1066,146 @@ def api_admin_export_csv(
     )
 
 
+@app.post("/api/speakers")
+async def api_create_speaker_submission(req: SpeakerSubmissionReq):
+    submission_no = make_submission_no()
+    created_at = now_iso()
+    with db_conn() as conn:
+        conn.execute(
+            """
+            INSERT INTO speaker_submissions (
+                submission_no, name, contact, stage_field, reg_status,
+                slot_type, track, topic_title, outline, extra_note,
+                status, admin_note, created_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'NEW', '', ?)
+            """,
+            (
+                submission_no,
+                req.name.strip(),
+                req.contact.strip(),
+                req.stage_field.strip(),
+                req.reg_status.strip(),
+                req.slot_type.strip(),
+                req.track.strip(),
+                req.topic_title.strip(),
+                req.outline.strip(),
+                req.extra_note.strip(),
+                created_at,
+            ),
+        )
+        row = conn.execute(
+            "SELECT * FROM speaker_submissions WHERE submission_no=?",
+            (submission_no,),
+        ).fetchone()
+    if row:
+        await notify_feishu_speaker(row)
+    return {
+        "ok": True,
+        "submission_no": submission_no,
+        "created_at": created_at,
+    }
+
+
+@app.get("/api/admin/speakers")
+def api_admin_speakers(
+    token: Optional[str] = Query(default=None),
+    x_admin_token: Optional[str] = Header(default=None),
+):
+    _check_admin(token, x_admin_token)
+    with db_conn() as conn:
+        rows = conn.execute("SELECT * FROM speaker_submissions ORDER BY id DESC").fetchall()
+    items = [dict(r) for r in rows]
+    summary = {
+        "total": len(items),
+        "new_count": sum(1 for x in items if x["status"] == "NEW"),
+        "contacted_count": sum(1 for x in items if x["status"] == "CONTACTED"),
+        "confirmed_count": sum(1 for x in items if x["status"] == "CONFIRMED"),
+        "main_slot_count": sum(1 for x in items if "主会场" in (x["slot_type"] or "")),
+        "night_slot_count": sum(1 for x in items if "夜谈" in (x["slot_type"] or "")),
+    }
+    return {"summary": summary, "submissions": items}
+
+
+@app.post("/api/admin/speakers/{submission_no}/status")
+def api_admin_update_speaker(
+    submission_no: str,
+    req: AdminSpeakerStatusReq,
+    token: Optional[str] = Query(default=None),
+    x_admin_token: Optional[str] = Header(default=None),
+):
+    _check_admin(token, x_admin_token)
+    updates = []
+    params = []
+    if req.status is not None:
+        updates.append("status=?")
+        params.append(req.status)
+    if req.admin_note is not None:
+        updates.append("admin_note=?")
+        params.append(req.admin_note.strip())
+    if not updates:
+        return {"ok": True}
+    params.append(submission_no)
+    with db_conn() as conn:
+        cur = conn.execute(
+            f"UPDATE speaker_submissions SET {', '.join(updates)} WHERE submission_no=?",
+            params,
+        )
+        if cur.rowcount == 0:
+            raise HTTPException(status_code=404, detail="投稿记录不存在")
+        row = conn.execute(
+            "SELECT * FROM speaker_submissions WHERE submission_no=?",
+            (submission_no,),
+        ).fetchone()
+    return {"ok": True, "submission": dict(row)}
+
+
+@app.get("/api/admin/speakers/export.csv")
+def api_admin_export_speakers_csv(
+    token: Optional[str] = Query(default=None),
+    x_admin_token: Optional[str] = Header(default=None),
+):
+    _check_admin(token, x_admin_token)
+    with db_conn() as conn:
+        rows = conn.execute("SELECT * FROM speaker_submissions ORDER BY id DESC").fetchall()
+
+    status_map = {
+        "NEW": "待联系",
+        "CONTACTED": "已沟通",
+        "CONFIRMED": "已确认入选",
+        "ARCHIVED": "暂不安排",
+    }
+    buf = io.StringIO()
+    buf.write("\ufeff")
+    writer = csv.writer(buf)
+    writer.writerow([
+        "回执编号", "跟进状态", "提交时间", "姓名/称呼", "微信号/手机号",
+        "阶段与研究方向", "论坛报名状态", "意向分享形式", "意向赛道",
+        "拟分享主题", "核心分享提纲", "补充说明/链接", "筹备组备注"
+    ])
+    for r in rows:
+        writer.writerow([
+            r["submission_no"],
+            status_map.get(r["status"], r["status"]),
+            r["created_at"],
+            r["name"],
+            r["contact"],
+            r["stage_field"],
+            r["reg_status"],
+            r["slot_type"],
+            r["track"] or "",
+            r["topic_title"],
+            r["outline"],
+            r["extra_note"] or "",
+            r["admin_note"] or "",
+        ])
+    buf.seek(0)
+    return StreamingResponse(
+        iter([buf.getvalue()]),
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": 'attachment; filename="zhunyou_forum_speakers.csv"'},
+    )
+
+
 # Serve static website directly when running locally (http://127.0.0.1:8088)
 if (SITE_DIR / "assets").exists():
     app.mount("/assets", StaticFiles(directory=str(SITE_DIR / "assets")), name="assets")
@@ -1007,6 +1219,12 @@ def serve_home():
 @app.get("/interviews.html")
 def serve_interviews():
     return FileResponse(str(SITE_DIR / "interviews.html"))
+
+
+@app.get("/speakers.html")
+@app.get("/speakers")
+def serve_speakers():
+    return FileResponse(str(SITE_DIR / "speakers.html"))
 
 
 @app.get("/admin.html")

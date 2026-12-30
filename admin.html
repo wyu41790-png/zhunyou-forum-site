@@ -161,6 +161,65 @@
 
     /* Main Dashboard */
     .dash { padding: 1.5rem 0 3.5rem; }
+    .mode-switch {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1.15rem;
+      padding-bottom: 0.85rem;
+      border-bottom: 1px solid var(--rule);
+    }
+    .mode-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.5rem 1rem;
+      border: 1px solid var(--rule-strong);
+      border-radius: var(--radius);
+      background: var(--bg-card);
+      color: var(--ink-muted);
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 150ms ease;
+    }
+    .mode-btn.is-active {
+      background: var(--ink-strong);
+      border-color: var(--ink-strong);
+      color: #FCFBF8;
+    }
+    .mode-badge {
+      padding: 0.08rem 0.45rem;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .mode-btn.is-active .mode-badge {
+      background: rgba(252, 251, 248, 0.2);
+      color: #FCFBF8;
+    }
+    .speaker-outline {
+      margin: 0.65rem 0 0.75rem;
+      padding: 0.75rem 0.9rem;
+      background: var(--bg-recess);
+      border-radius: 4px;
+      border-left: 2.5px solid var(--rule-strong);
+      white-space: pre-wrap;
+      font-size: 13px;
+      color: var(--ink);
+      line-height: 1.7;
+    }
+    .speaker-topic {
+      font-family: var(--font-serif);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--ink-strong);
+      margin-bottom: 0.4rem;
+    }
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -456,40 +515,94 @@
 
   <!-- Main Dashboard -->
   <main class="wrap dash" id="dashView" hidden>
-    <div class="kpi-grid">
-      <div class="kpi">
-        <div class="kpi-label">已确认参会席位</div>
-        <div class="kpi-val is-ok mono" id="kpiPaidSeats">0 / 80</div>
-        <div class="kpi-sub" id="kpiRemaining">剩余 80 席 · 锁单中 0 席</div>
-      </div>
-      <div class="kpi">
-        <div class="kpi-label">实收报名总额</div>
-        <div class="kpi-val is-accent mono" id="kpiRevenue">¥0</div>
-        <div class="kpi-sub" id="kpiPaidOrders">已支付 0 笔订单</div>
-      </div>
-      <div class="kpi">
-        <div class="kpi-label">待拉群订单</div>
-        <div class="kpi-val mono" id="kpiNeedGroup">0</div>
-        <div class="kpi-sub">仅统计已付款未勾选「已拉群」</div>
-      </div>
-      <div class="kpi">
-        <div class="kpi-label">待开票订单</div>
-        <div class="kpi-val mono" id="kpiNeedInvoice">0</div>
-        <div class="kpi-sub">已付款且申请了正规发票</div>
-      </div>
+    <div class="mode-switch" id="modeSwitch">
+      <button class="mode-btn is-active" type="button" data-view-mode="orders">
+        <span>报名订单看板</span>
+        <span class="mode-badge" id="modeOrdersCount">0</span>
+      </button>
+      <button class="mode-btn" type="button" data-view-mode="speakers">
+        <span>青年讲者投稿</span>
+        <span class="mode-badge" id="modeSpeakersCount">0</span>
+      </button>
     </div>
 
-    <div class="toolbar">
-      <div class="tabs" id="filterTabs">
-        <button class="tab is-active" type="button" data-filter="PAID">已支付</button>
-        <button class="tab" type="button" data-filter="NEED_GROUP">待拉群</button>
-        <button class="tab" type="button" data-filter="NEED_INVOICE">待开票</button>
-        <button class="tab" type="button" data-filter="ALL">全部订单</button>
+    <!-- Orders Panel -->
+    <section id="ordersSection">
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label">已确认参会席位</div>
+          <div class="kpi-val is-ok mono" id="kpiPaidSeats">0 / 80</div>
+          <div class="kpi-sub" id="kpiRemaining">剩余 80 席 · 锁单中 0 席</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">实收报名总额</div>
+          <div class="kpi-val is-accent mono" id="kpiRevenue">¥0</div>
+          <div class="kpi-sub" id="kpiPaidOrders">已支付 0 笔订单</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">待拉群订单</div>
+          <div class="kpi-val mono" id="kpiNeedGroup">0</div>
+          <div class="kpi-sub">仅统计已付款未勾选「已拉群」</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">待开票订单</div>
+          <div class="kpi-val mono" id="kpiNeedInvoice">0</div>
+          <div class="kpi-sub">已付款且申请了正规发票</div>
+        </div>
       </div>
-      <input class="search-box" id="searchInput" type="search" placeholder="搜索姓名 / 手机 / 微信 / 学校 / 凭证号..." />
-    </div>
 
-    <div class="order-list" id="orderList"></div>
+      <div class="toolbar">
+        <div class="tabs" id="filterTabs">
+          <button class="tab is-active" type="button" data-filter="PAID">已支付</button>
+          <button class="tab" type="button" data-filter="NEED_GROUP">待拉群</button>
+          <button class="tab" type="button" data-filter="NEED_INVOICE">待开票</button>
+          <button class="tab" type="button" data-filter="ALL">全部订单</button>
+        </div>
+        <input class="search-box" id="searchInput" type="search" placeholder="搜索姓名 / 手机 / 微信 / 学校 / 凭证号..." />
+      </div>
+
+      <div class="order-list" id="orderList"></div>
+    </section>
+
+    <!-- Speakers Panel -->
+    <section id="speakersSection" hidden>
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label">累计讲者投稿</div>
+          <div class="kpi-val is-accent mono" id="kpiSpkTotal">0</div>
+          <div class="kpi-sub">来自官网 /speakers.html 征集页</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">待联系跟进</div>
+          <div class="kpi-val mono" id="kpiSpkNew">0</div>
+          <div class="kpi-sub">尚未标记已联系的新投稿</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">主会场 15—20 分钟</div>
+          <div class="kpi-val mono" id="kpiSpkMain">0</div>
+          <div class="kpi-sub" id="kpiSpkNightSub">夜谈微分享 0 份</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">已确认入选讲者</div>
+          <div class="kpi-val is-ok mono" id="kpiSpkConfirmed">0</div>
+          <div class="kpi-sub">已敲定发言安排</div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="tabs" id="speakerFilterTabs">
+          <button class="tab is-active" type="button" data-spk-filter="ALL">全部投稿</button>
+          <button class="tab" type="button" data-spk-filter="NEW">待联系</button>
+          <button class="tab" type="button" data-spk-filter="CONTACTED">已沟通</button>
+          <button class="tab" type="button" data-spk-filter="CONFIRMED">已入选</button>
+          <button class="tab" type="button" data-spk-filter="MAIN">主会场</button>
+          <button class="tab" type="button" data-spk-filter="NIGHT">夜谈微分享</button>
+        </div>
+        <input class="search-box" id="speakerSearchInput" type="search" placeholder="搜索姓名 / 联系方式 / 方向 / 主题 / 提纲..." />
+      </div>
+
+      <div class="order-list" id="speakerList"></div>
+    </section>
   </main>
 
   <div class="toast" id="toast" hidden></div>
@@ -506,11 +619,19 @@
       const syncStatus = document.getElementById('syncStatus');
       const orderList = document.getElementById('orderList');
       const searchInput = document.getElementById('searchInput');
+      const ordersSection = document.getElementById('ordersSection');
+      const speakersSection = document.getElementById('speakersSection');
+      const speakerList = document.getElementById('speakerList');
+      const speakerSearchInput = document.getElementById('speakerSearchInput');
+      const exportBtn = document.getElementById('exportBtn');
       const toastEl = document.getElementById('toast');
 
       let adminToken = localStorage.getItem(STORAGE_KEY) || '';
       let allOrders = [];
+      let allSpeakers = [];
+      let currentViewMode = 'orders';
       let currentFilter = 'PAID';
+      let currentSpeakerFilter = 'ALL';
       let toastTimer = null;
 
       function showToast(msg) {
@@ -560,6 +681,25 @@
           document.getElementById('kpiPaidOrders').textContent = `已支付 ${paidOrders.length} 笔订单`;
           document.getElementById('kpiNeedGroup').textContent = String(needGroup);
           document.getElementById('kpiNeedInvoice').textContent = String(needInv);
+          document.getElementById('modeOrdersCount').textContent = String(paidOrders.length);
+
+          // Load youth speaker submissions in parallel
+          try {
+            const spkRes = await fetch('/api/admin/speakers', {
+              headers: { 'X-Admin-Token': adminToken },
+            });
+            if (spkRes.ok) {
+              const spkData = await spkRes.json();
+              allSpeakers = spkData.submissions || [];
+              const s = spkData.summary || {};
+              document.getElementById('modeSpeakersCount').textContent = String(s.total || 0);
+              document.getElementById('kpiSpkTotal').textContent = String(s.total || 0);
+              document.getElementById('kpiSpkNew').textContent = String(s.new_count || 0);
+              document.getElementById('kpiSpkMain').textContent = String(s.main_slot_count || 0);
+              document.getElementById('kpiSpkNightSub').textContent = `夜谈微分享 ${s.night_slot_count || 0} 份`;
+              document.getElementById('kpiSpkConfirmed').textContent = String(s.confirmed_count || 0);
+            }
+          } catch {}
 
           const now = new Date();
           syncStatus.textContent = `最近同步：${now.toTimeString().slice(0, 8)} · 每 30 秒自动刷新`;
@@ -567,6 +707,7 @@
           dashView.hidden = false;
           topActions.hidden = false;
           renderOrders();
+          renderSpeakers();
           return true;
         } catch (err) {
           if (!silent) {
@@ -747,6 +888,144 @@
         }
       });
 
+      function renderSpeakers() {
+        const kw = speakerSearchInput.value.trim().toLowerCase();
+        const filtered = allSpeakers.filter((s) => {
+          if (currentSpeakerFilter === 'NEW' && s.status !== 'NEW') return false;
+          if (currentSpeakerFilter === 'CONTACTED' && s.status !== 'CONTACTED') return false;
+          if (currentSpeakerFilter === 'CONFIRMED' && s.status !== 'CONFIRMED') return false;
+          if (currentSpeakerFilter === 'MAIN' && !(s.slot_type || '').includes('主会场')) return false;
+          if (currentSpeakerFilter === 'NIGHT' && !(s.slot_type || '').includes('夜谈')) return false;
+          if (!kw) return true;
+          const blob = [
+            s.submission_no, s.name, s.contact, s.stage_field, s.reg_status,
+            s.slot_type, s.track, s.topic_title, s.outline, s.extra_note, s.admin_note,
+          ].join(' ').toLowerCase();
+          return blob.includes(kw);
+        });
+
+        if (!filtered.length) {
+          speakerList.innerHTML = `<div class="empty-box">当前筛选条件下暂无青年讲者投稿记录。</div>`;
+          return;
+        }
+
+        const badgeMap = {
+          NEW: '<span class="badge badge-pending">待联系</span>',
+          CONTACTED: '<span class="badge" style="background:var(--accent-soft);color:var(--accent);">已沟通</span>',
+          CONFIRMED: '<span class="badge badge-paid">已入选</span>',
+          ARCHIVED: '<span class="badge badge-expired">暂不安排</span>',
+        };
+
+        speakerList.innerHTML = filtered.map((s) => {
+          const cardCls = s.status === 'CONFIRMED' ? 'is-paid' : (s.status === 'NEW' ? 'is-pending' : (s.status === 'ARCHIVED' ? 'is-expired' : ''));
+          const stBtns = [
+            ['NEW', '待联系'],
+            ['CONTACTED', '已沟通'],
+            ['CONFIRMED', '✓ 确认入选'],
+            ['ARCHIVED', '暂不安排'],
+          ].map(([code, lbl]) => `
+            <button class="toggle-pill ${s.status === code ? 'is-on' : ''}" type="button" data-spk-status="${code}">
+              ${lbl}
+            </button>
+          `).join('');
+
+          return `
+            <article class="order-card ${cardCls}" data-sub-no="${esc(s.submission_no)}">
+              <div class="order-head">
+                <div class="order-id-line">
+                  ${badgeMap[s.status] || badgeMap.NEW}
+                  <span class="ticket-tag">${esc(s.submission_no)}</span>
+                  <strong>${esc(s.name)}</strong>
+                  <span style="font-size:12.5px; color:var(--ink-muted);">${esc(s.stage_field)}</span>
+                  <span style="font-size:12px; color:var(--ink-subtle);">${esc(s.created_at)}</span>
+                </div>
+                <div style="font-size:12.5px; font-weight:600; color:var(--accent);">${esc(s.slot_type)}</div>
+              </div>
+
+              <div class="speaker-topic">${esc(s.topic_title)}</div>
+              <div class="order-meta" style="margin-bottom:0.5rem;">
+                <div>
+                  <strong>联系方式：</strong><span class="mono">${esc(s.contact)}</span>
+                  <button class="copy-wx" type="button" data-copy-spk="${esc(s.contact)}">复制</button>
+                  &nbsp;｜&nbsp;<strong>报名状态：</strong>${esc(s.reg_status)}
+                  ${s.track ? `&nbsp;｜&nbsp;<strong>意向赛道：</strong>${esc(s.track)}` : ''}
+                </div>
+                ${s.extra_note ? `<div><strong>补充说明/链接：</strong>${esc(s.extra_note)}</div>` : ''}
+              </div>
+              <div class="speaker-outline">${esc(s.outline)}</div>
+
+              <div class="ops-bar">
+                <div class="ops-checks">${stBtns}</div>
+                <div class="note-wrap">
+                  <input class="note-input" type="text" placeholder="筹备组对接备注（如：已约周四通话）" value="${esc(s.admin_note)}" data-spk-note-input />
+                  <button class="btn" type="button" data-save-spk-note style="padding:0.32rem 0.65rem; font-size:12px;">保存</button>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      async function updateSpeaker(subNo, payload) {
+        const res = await fetch(`/api/admin/speakers/${encodeURIComponent(subNo)}/status`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-Admin-Token': adminToken },
+          body: JSON.stringify(payload),
+        });
+        if (!res.ok) {
+          showToast('保存失败，请刷新重试');
+          return;
+        }
+        showToast('讲者状态已保存');
+        await loadOrders(true);
+      }
+
+      speakerList.addEventListener('click', async (e) => {
+        const copyBtn = e.target.closest('[data-copy-spk]');
+        if (copyBtn) {
+          const val = copyBtn.getAttribute('data-copy-spk');
+          try {
+            await navigator.clipboard.writeText(val);
+            showToast(`已复制联系方式：${val}`);
+          } catch {
+            showToast('请手动长按复制');
+          }
+          return;
+        }
+        const card = e.target.closest('[data-sub-no]');
+        if (!card) return;
+        const subNo = card.getAttribute('data-sub-no');
+        const stBtn = e.target.closest('[data-spk-status]');
+        if (stBtn) {
+          await updateSpeaker(subNo, { status: stBtn.getAttribute('data-spk-status') });
+          return;
+        }
+        if (e.target.closest('[data-save-spk-note]')) {
+          const val = card.querySelector('[data-spk-note-input]')?.value || '';
+          await updateSpeaker(subNo, { admin_note: val });
+        }
+      });
+
+      document.getElementById('modeSwitch').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-view-mode]');
+        if (!btn) return;
+        currentViewMode = btn.getAttribute('data-view-mode');
+        document.querySelectorAll('#modeSwitch .mode-btn').forEach((b) => b.classList.toggle('is-active', b === btn));
+        ordersSection.hidden = currentViewMode !== 'orders';
+        speakersSection.hidden = currentViewMode !== 'speakers';
+        exportBtn.textContent = currentViewMode === 'speakers' ? '导出讲者投稿 (.csv)' : '一键导出 Excel (.csv)';
+      });
+
+      document.getElementById('speakerFilterTabs').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-spk-filter]');
+        if (!btn) return;
+        currentSpeakerFilter = btn.getAttribute('data-spk-filter');
+        document.querySelectorAll('#speakerFilterTabs .tab').forEach((t) => t.classList.toggle('is-active', t === btn));
+        renderSpeakers();
+      });
+
+      speakerSearchInput.addEventListener('input', renderSpeakers);
+
       document.getElementById('filterTabs').addEventListener('click', (e) => {
         const btn = e.target.closest('[data-filter]');
         if (!btn) return;
@@ -773,9 +1052,12 @@
         loadOrders(true).then(() => showToast('数据已刷新'));
       });
 
-      document.getElementById('exportBtn').addEventListener('click', () => {
+      exportBtn.addEventListener('click', () => {
         if (!adminToken) return;
-        window.location.href = `/api/admin/export.csv?token=${encodeURIComponent(adminToken)}`;
+        const url = currentViewMode === 'speakers'
+          ? `/api/admin/speakers/export.csv?token=${encodeURIComponent(adminToken)}`
+          : `/api/admin/export.csv?token=${encodeURIComponent(adminToken)}`;
+        window.location.href = url;
       });
 
       document.getElementById('logoutBtn').addEventListener('click', () => {
