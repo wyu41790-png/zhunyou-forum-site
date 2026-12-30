@@ -381,11 +381,11 @@
       display: flex;
       align-items: baseline;
       justify-content: space-between;
-      gap: 0.75rem;
+      gap: 0.5rem;
     }
     .topic-title {
       font-family: var(--font-serif);
-      font-size: var(--text-lg);
+      font-size: clamp(1.0625rem, 1rem + 0.22vw, 1.1875rem);
       font-weight: 700;
       color: var(--ink-strong);
       line-height: 1.4;
@@ -393,11 +393,11 @@
     .topic-mark {
       font-size: var(--text-xs);
       color: var(--accent);
-      opacity: 0;
+      display: none;
       white-space: nowrap;
-      transition: opacity 160ms ease;
+      flex: none;
     }
-    .topic-card.is-selected .topic-mark { opacity: 1; }
+    .topic-card.is-selected .topic-mark { display: inline; }
     .topic-desc {
       font-size: var(--text-sm);
       color: var(--ink-muted);
@@ -857,36 +857,36 @@
         </div>
 
         <div class="topics-grid" role="group" aria-label="参考话题方向">
-          <button class="topic-card" type="button" data-pick-track="怎么拿 AI 干科研的活">
+          <button class="topic-card" type="button" data-pick-track="效率越快，人为何反而更慌">
             <div class="topic-top">
-              <h3 class="topic-title">怎么拿 AI 干科研的活</h3>
+              <h3 class="topic-title">效率越快，人为何反而更慌</h3>
               <span class="topic-mark">已选 ✓</span>
             </div>
-            <p class="topic-desc">你把大模型或 Agent 接进了读论文、写代码、跑模拟还是做实验里？哪些地方真省了事，哪些地方踩过坑、掉过链子？</p>
+            <p class="topic-desc">文献梳理、写代码与数据处理被大幅加速后，省下来的时间为何没能变成从容？面对课题卡壳、实验负反馈，或是导生与同门间的磨合，你是如何在快节奏里稳住自己内心坐标的？</p>
           </button>
 
-          <button class="topic-card" type="button" data-pick-track="AI 越来越能跑，人该把力气花在哪">
+          <button class="topic-card" type="button" data-pick-track="AI 时代，人凭什么不可替代">
             <div class="topic-top">
-              <h3 class="topic-title">AI 越来越能跑，人该把力气花在哪</h3>
+              <h3 class="topic-title">AI 时代，人凭什么不可替代</h3>
               <span class="topic-mark">已选 ✓</span>
             </div>
-            <p class="topic-desc">写代码和跑拟合越来越便宜之后，怎么找一个真值得做的问题？怎么分辨「结果好看」和「真的解释了问题」？</p>
+            <p class="topic-desc">当工具比人更擅长常规执行与数据拟合，我们该如何辨认真正值得投入的「真问题」？在算法与算力之外，属于人的判断力与创造力在哪里，研究者自身的价值与意义又该如何体现？</p>
           </button>
 
-          <button class="topic-card" type="button" data-pick-track="卡住的时候，你是怎么熬过来的">
+          <button class="topic-card" type="button" data-pick-track="以人为主，AI 如何融入科研">
             <div class="topic-top">
-              <h3 class="topic-title">卡住的时候，你是怎么熬过来的</h3>
+              <h3 class="topic-title">以人为主，AI 如何融入科研</h3>
               <span class="topic-mark">已选 ✓</span>
             </div>
-            <p class="topic-desc">课题推不动、实验一直出负结果、和导师合不来，或者看着周围人发文章心里发慌。不用讲励志鸡汤，聊聊真实经过就行。</p>
+            <p class="topic-desc">你是如何将大模型或 Agent 融入读文献、写代码、跑模拟与实验闭环的？在提效与避坑的实战中，我们又该如何发挥人的主观能动性，把握更核心的「抗淘汰素养」与「幸福素养」？</p>
           </button>
 
-          <button class="topic-card" type="button" data-pick-track="读研读博之外的另一种活法">
+          <button class="topic-card" type="button" data-pick-track="未来的路，与科研本身的自由">
             <div class="topic-top">
-              <h3 class="topic-title">读研读博之外的另一种活法</h3>
+              <h3 class="topic-title">未来的路，与科研本身的自由</h3>
               <span class="topic-mark">已选 ✓</span>
             </div>
-            <p class="topic-desc">跨专业折腾、做开源项目，或者你自己的体会：除了拿文凭、找工作，科研还能不能过得更自由、更有意思一点？</p>
+            <p class="topic-desc">当文凭不再是一劳永逸的通行证，继续深造还是走向产业，这笔长远账你准备怎么算？抛开内卷与功利指标，科研里有哪些瞬间，曾让你真切感受到探索本身的自由与美？</p>
           </button>
         </div>
       </div>
