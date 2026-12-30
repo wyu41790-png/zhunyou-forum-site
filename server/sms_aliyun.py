@@ -28,7 +28,7 @@ class AliyunSMS:
         self.enabled = os.getenv("ALIYUN_SMS_ENABLED", "false").lower() == "true"
         self.access_key_id = os.getenv("ALIYUN_SMS_ACCESS_KEY_ID", "").strip()
         self.access_key_secret = os.getenv("ALIYUN_SMS_ACCESS_KEY_SECRET", "").strip()
-        self.sign_name = os.getenv("ALIYUN_SMS_SIGN_NAME", "准有科技").strip()
+        self.sign_name = os.getenv("ALIYUN_SMS_SIGN_NAME", "北京准有科技有限公司").strip()
         self.template_code = os.getenv("ALIYUN_SMS_TEMPLATE_CODE", "").strip()
 
     def is_ready(self) -> bool:
