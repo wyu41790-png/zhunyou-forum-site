@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>青年讲者征集｜自由与美·科研朋友圈 — 2027 AI 时代下硕博生成长论坛</title>
-  <meta name="description" content="首届「自由与美·科研朋友圈」2027寒假北京论坛青年讲者征集（Call for Youth Speakers）。打破大佬讲自己听的固有模式，欢迎一线硕博生提交15—20分钟破题分享或3—5分钟夜谈微分享提纲。" />
+  <title>青年讲者征集｜自由与美·科研朋友圈 — 2027 寒假硕博论坛</title>
+  <meta name="description" content="首届「自由与美·科研朋友圈」2027寒假北京论坛青年讲者征集。不用提前交 PPT，写一两百字说说你最近想聊的科研问题或经历，主会场 15—20 分钟或夜谈 3—5 分钟都可以。" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://forum.werdenai.com/speakers.html" />
-  <meta property="og:title" content="青年讲者征集（Call for Speakers）｜自由与美·科研朋友圈 2027硕博论坛" />
-  <meta property="og:description" content="无需现交 PPT，仅需 200 字真问题与提纲要点。同龄人的困惑、探索与创见，同样是这场论坛真正的主角。" />
+  <meta property="og:title" content="青年讲者征集｜自由与美·科研朋友圈 2027硕博论坛" />
+  <meta property="og:description" content="这次论坛不想办成“台上有大佬讲、台下大家记笔记”的样子。如果你最近有个想聊的问题或经历，欢迎报名来讲。" />
   <meta property="og:image" content="https://forum.werdenai.com/assets/og-cover.jpg" />
   <link rel="canonical" href="https://forum.werdenai.com/speakers.html" />
   <link rel="icon" type="image/png" href="./assets/favicon.png" />
@@ -38,14 +38,11 @@
       --accent: #9A3A2B;
       --accent-hover: #7E2D21;
       --accent-soft: #F2E3DD;
-      --accent-line: #C98679;
       --ok: #256D4A;
-      --ok-soft: #E5F1EA;
 
       --bg: var(--s-2);
       --bg-elevated: var(--s-1);
       --bg-recessed: var(--s-3);
-      --bg-chip: var(--s-4);
       --ink-strong: var(--s-11);
       --ink: var(--s-9);
       --ink-muted: var(--s-8);
@@ -54,8 +51,8 @@
       --rule-strong: var(--s-6);
       --qr-paper: #FFFFFF;
 
-      --shadow-card: 0 18px 44px color-mix(in srgb, var(--s-11) 8%, transparent);
-      --shadow-float: 0 12px 30px color-mix(in srgb, var(--s-11) 11%, transparent);
+      --shadow-card: 0 14px 36px color-mix(in srgb, var(--s-11) 6%, transparent);
+      --shadow-float: 0 10px 26px color-mix(in srgb, var(--s-11) 10%, transparent);
       --shadow-modal: 0 28px 70px color-mix(in srgb, var(--s-12) 38%, transparent);
       --scrim: color-mix(in srgb, var(--s-12) 64%, transparent);
 
@@ -65,15 +62,15 @@
 
       --text-xs: clamp(0.8125rem, 0.78rem + 0.14vw, 0.875rem);
       --text-sm: clamp(0.9375rem, 0.90rem + 0.16vw, 1rem);
-      --text-base: clamp(1rem, 0.97rem + 0.18vw, 1.09375rem);
-      --text-lg: clamp(1.125rem, 1.06rem + 0.32vw, 1.3125rem);
-      --text-xl: clamp(1.42rem, 1.24rem + 0.75vw, 1.85rem);
-      --text-2xl: clamp(1.85rem, 1.5rem + 1.45vw, 2.65rem);
-      --text-hero: clamp(2.15rem, 1.78rem + 2.5vw, 3.85rem);
+      --text-base: clamp(1rem, 0.97rem + 0.18vw, 1.075rem);
+      --text-lg: clamp(1.125rem, 1.06rem + 0.28vw, 1.28rem);
+      --text-xl: clamp(1.38rem, 1.22rem + 0.65vw, 1.75rem);
+      --text-2xl: clamp(1.75rem, 1.48rem + 1.15vw, 2.35rem);
+      --text-hero: clamp(2.1rem, 1.75rem + 2.2vw, 3.45rem);
 
       --container: 1220px;
+      --reading: 840px;
       --gutter: clamp(1.25rem, 4vw, 3.25rem);
-      --section-py: clamp(3.75rem, 7vw, 6.25rem);
       --radius-sm: 4px;
       --ease-expo: cubic-bezier(0.19, 1, 0.22, 1);
     }
@@ -106,9 +103,9 @@
       margin: 0;
       font-family: var(--font-sans);
       font-size: var(--text-base);
-      line-height: 1.78;
+      line-height: 1.82;
       background:
-        radial-gradient(ellipse 80% 42% at 72% 6%, color-mix(in srgb, var(--s-1) 75%, transparent), transparent 70%),
+        radial-gradient(ellipse 80% 40% at 70% 4%, color-mix(in srgb, var(--s-1) 70%, transparent), transparent 68%),
         var(--bg);
       color: var(--ink);
       overflow-x: clip;
@@ -129,33 +126,21 @@
     .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
     .serif { font-family: var(--font-serif); }
 
-    /* Top 2px reading progress filament */
-    .progress-rail {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 2px;
-      z-index: 60;
-      pointer-events: none;
-    }
-    .progress-bar {
-      height: 100%;
-      width: 100%;
-      background: var(--accent);
-      transform-origin: left center;
-      transform: scaleX(0);
-    }
-
     .wrap {
       width: 100%;
       max-width: var(--container);
       margin-inline: auto;
       padding-inline: var(--gutter);
     }
+    .reading {
+      width: 100%;
+      max-width: var(--reading);
+      margin-inline: auto;
+      padding-inline: var(--gutter);
+    }
 
     /* =========================================================================
-       MASTHEAD (Identical geometry to index.html & interviews.html)
+       MASTHEAD (Matches index.html & interviews.html)
        ========================================================================= */
     .masthead { padding-block: clamp(1.25rem, 2.5vw, 2rem) 0; }
     .masthead-inner {
@@ -182,7 +167,7 @@
     }
     .brand-edition {
       font-size: var(--text-xs);
-      letter-spacing: 0.12em;
+      letter-spacing: 0.1em;
       color: var(--accent);
       font-weight: 600;
     }
@@ -193,11 +178,7 @@
       font-size: var(--text-xs);
       color: var(--ink-muted);
     }
-    .masthead-nav a {
-      position: relative;
-      padding-block: 0.2rem;
-      transition: color 180ms ease;
-    }
+    .masthead-nav a { transition: color 180ms ease; }
     .masthead-nav a:hover { color: var(--ink-strong); }
     .masthead-nav .is-forum {
       font-weight: 600;
@@ -211,83 +192,72 @@
     }
 
     /* =========================================================================
-       HERO — Editorial Manifesto + Architectural 3-Column Ledger
+       OPENING LETTER — Calm, readable single-column editorial intro
        ========================================================================= */
-    .hero {
-      padding-block: clamp(2.6rem, 5vw, 4.75rem) clamp(2.25rem, 4.5vw, 3.75rem);
-    }
-    .hero-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
-      gap: clamp(2rem, 5vw, 4.25rem);
-      align-items: end;
+    .intro {
+      padding-block: clamp(2.75rem, 5.5vw, 4.75rem) clamp(2rem, 4vw, 3.25rem);
     }
     .eyebrow {
       display: inline-flex;
       align-items: center;
-      gap: 0.65rem;
-      font-family: var(--font-mono);
+      gap: 0.6rem;
       font-size: var(--text-xs);
-      font-weight: 500;
-      letter-spacing: 0.12em;
+      font-weight: 600;
+      letter-spacing: 0.1em;
       color: var(--accent);
-      margin-bottom: 1.2rem;
+      margin-bottom: 1.15rem;
     }
     .eyebrow::before {
       content: "";
-      width: 24px;
+      width: 22px;
       height: 1.5px;
       background: var(--accent);
       flex: none;
     }
-    .hero-title {
+    .intro-title {
       font-size: var(--text-hero);
       font-weight: 900;
-      line-height: 1.16;
+      line-height: 1.2;
       letter-spacing: 0.015em;
-      margin-bottom: 1.15rem;
+      margin-bottom: 1.35rem;
     }
-    .hero-subtitle {
-      font-family: var(--font-serif);
-      font-size: var(--text-lg);
-      font-weight: 600;
-      color: var(--ink-strong);
-      letter-spacing: 0.03em;
-      margin-bottom: 1.25rem;
-    }
-    .hero-lead {
-      max-width: 39em;
-      font-size: var(--text-base);
+    .intro-prose {
+      max-width: 44em;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
       color: var(--ink);
+      font-size: var(--text-base);
       line-height: 1.88;
-      margin-bottom: 2rem;
     }
-    .hero-lead strong {
+    .intro-prose strong {
       color: var(--ink-strong);
       font-weight: 600;
     }
-    .hero-cta-row {
+    .intro-actions {
+      margin-top: 1.85rem;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 1.25rem 1.85rem;
+      gap: 1rem 1.75rem;
     }
+
     .btn-primary {
       display: inline-flex;
       align-items: center;
-      gap: 0.7rem;
-      padding: 0.92rem 1.8rem;
+      gap: 0.65rem;
+      padding: 0.86rem 1.65rem;
       background: var(--ink-strong);
       color: var(--s-1);
       font-size: var(--text-sm);
       font-weight: 600;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.03em;
       border-radius: var(--radius-sm);
-      transition: background-color 240ms var(--ease-expo), transform 240ms var(--ease-expo), box-shadow 240ms var(--ease-expo);
+      transition: background-color 220ms var(--ease-expo), transform 220ms var(--ease-expo), box-shadow 220ms var(--ease-expo);
     }
     .btn-primary:hover {
       background: var(--accent);
-      transform: translateY(-2px);
+      transform: translateY(-1px);
       box-shadow: var(--shadow-float);
     }
     .btn-primary:active { transform: translateY(0); }
@@ -297,17 +267,11 @@
       transform: none;
       box-shadow: none;
     }
-    .btn-primary .arrow {
-      display: inline-block;
-      transition: transform 240ms var(--ease-expo);
-    }
-    .btn-primary:hover .arrow { transform: translateX(4px); }
-
     .btn-ghost {
       display: inline-flex;
       align-items: center;
-      gap: 0.5rem;
-      padding: 0.75rem 1.35rem;
+      gap: 0.45rem;
+      padding: 0.72rem 1.25rem;
       border: 1px solid var(--rule-strong);
       background: var(--bg-elevated);
       color: var(--ink-strong);
@@ -320,15 +284,11 @@
       border-color: var(--ink-strong);
       background: var(--bg-recessed);
     }
-
     .link-quiet {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.35rem;
       font-size: var(--text-sm);
       color: var(--ink-muted);
       border-bottom: 1px solid var(--rule-strong);
-      padding-bottom: 3px;
+      padding-bottom: 2px;
       transition: color 180ms ease, border-color 180ms ease;
     }
     .link-quiet:hover {
@@ -336,267 +296,139 @@
       border-color: var(--ink-strong);
     }
 
-    /* Editorial side figure */
-    .hero-visual {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      gap: 0.85rem;
-      align-items: start;
-    }
-    .hero-figure {
-      margin: 0;
-      background: var(--bg-elevated);
-      border: 1px solid var(--rule);
-      padding: 0.7rem;
-      box-shadow: var(--shadow-card);
-    }
-    .hero-figure-frame {
-      overflow: hidden;
-      aspect-ratio: 4 / 3;
-      background: var(--bg-recessed);
-    }
-    .hero-figure-frame img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-    .hero-figcaption {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 0.75rem;
-      padding-top: 0.7rem;
-      font-size: var(--text-xs);
-      color: var(--ink-subtle);
-    }
-    .colophon-vert {
-      writing-mode: vertical-rl;
-      font-family: var(--font-serif);
-      font-size: var(--text-xs);
-      letter-spacing: 0.26em;
-      color: var(--ink-subtle);
-      padding-top: 0.35rem;
-      user-select: none;
-    }
-
-    /* Architectural 3-column Ledger */
-    .ledger {
-      margin-top: clamp(2.4rem, 4.5vw, 3.75rem);
+    /* Clean 3-column facts bar */
+    .facts {
+      margin-top: clamp(2.25rem, 4.5vw, 3.25rem);
       border-top: 1px solid var(--ink-strong);
       border-bottom: 1px solid var(--rule);
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
-    .ledger-cell {
-      padding: 1.4rem 1.4rem 1.4rem 0;
+    .fact-cell {
+      padding: 1.25rem 1.25rem 1.25rem 0;
       border-right: 1px solid var(--rule);
       display: flex;
       flex-direction: column;
-      gap: 0.35rem;
+      gap: 0.28rem;
     }
-    .ledger-cell:not(:first-child) { padding-left: 1.45rem; }
-    .ledger-cell:last-child { border-right: none; padding-right: 0; }
-    .ledger-k {
-      font-family: var(--font-mono);
+    .fact-cell:not(:first-child) { padding-left: 1.25rem; }
+    .fact-cell:last-child { border-right: none; padding-right: 0; }
+    .fact-k {
       font-size: var(--text-xs);
-      color: var(--accent);
-      letter-spacing: 0.08em;
+      color: var(--ink-subtle);
     }
-    .ledger-v {
+    .fact-v {
       font-family: var(--font-serif);
-      font-size: clamp(1.1rem, 1rem + 0.35vw, 1.32rem);
+      font-size: var(--text-lg);
       font-weight: 700;
       color: var(--ink-strong);
       line-height: 1.35;
     }
-    .ledger-sub {
+    .fact-sub {
       font-size: var(--text-xs);
       color: var(--ink-muted);
-      line-height: 1.68;
+      line-height: 1.65;
     }
 
     /* =========================================================================
-       SECTION HEADER SYSTEM
+       TOPICS SECTION — Quiet, scannable, clickable reference list
        ========================================================================= */
     .section {
-      padding-block: var(--section-py);
-      position: relative;
+      padding-block: clamp(2.75rem, 5.5vw, 4.25rem);
     }
     .section-rule { border-top: 1px solid var(--rule); }
-    .sec-kicker {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.55rem;
-      font-family: var(--font-mono);
-      font-size: var(--text-xs);
-      color: var(--accent);
-      letter-spacing: 0.1em;
-      margin-bottom: 0.8rem;
+    .sec-head {
+      margin-bottom: 1.75rem;
     }
     .sec-title {
       font-size: var(--text-2xl);
       font-weight: 900;
-      line-height: 1.24;
-      letter-spacing: 0.015em;
+      line-height: 1.28;
+      margin-bottom: 0.5rem;
     }
     .sec-desc {
-      margin-top: 0.85rem;
-      max-width: 42em;
+      font-size: var(--text-sm);
       color: var(--ink-muted);
-      line-height: 1.82;
+      max-width: 42em;
     }
 
-    /* =========================================================================
-       SECTION 01 — FOUR SUGGESTED TRACKS (Interactive Selection Cards)
-       ========================================================================= */
-    .tracks-grid {
-      margin-top: 2.35rem;
+    .topics-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 1.25rem;
+      gap: 1rem;
     }
-    .track-card {
+    .topic-card {
       position: relative;
       text-align: left;
       width: 100%;
-      padding: 1.65rem 1.75rem 1.65rem 1.85rem;
+      padding: 1.35rem 1.45rem;
       background: var(--bg-elevated);
       border: 1px solid var(--rule);
       border-radius: var(--radius-sm);
       display: flex;
       flex-direction: column;
-      gap: 0.55rem;
-      transition: border-color 240ms var(--ease-expo), transform 240ms var(--ease-expo), box-shadow 240ms var(--ease-expo), background-color 200ms ease;
+      gap: 0.45rem;
+      transition: border-color 180ms ease, background-color 180ms ease;
     }
-    .track-card::before {
-      content: "";
-      position: absolute;
-      left: 0;
-      top: 0;
-      bottom: 0;
-      width: 3px;
-      background: var(--accent);
-      transform: scaleY(0);
-      transform-origin: top center;
-      transition: transform 280ms var(--ease-expo);
-    }
-    .track-card:hover {
+    .topic-card:hover {
       border-color: var(--rule-strong);
-      transform: translateY(-2px);
-      box-shadow: var(--shadow-card);
     }
-    .track-card:hover::before,
-    .track-card.is-selected::before {
-      transform: scaleY(1);
-    }
-    .track-card.is-selected {
+    .topic-card.is-selected {
       border-color: var(--accent);
-      background: color-mix(in srgb, var(--accent-soft) 45%, var(--bg-elevated));
+      background: color-mix(in srgb, var(--accent-soft) 50%, var(--bg-elevated));
     }
-    .track-top {
+    .topic-top {
       display: flex;
-      align-items: center;
+      align-items: baseline;
       justify-content: space-between;
       gap: 0.75rem;
     }
-    .track-code {
-      font-family: var(--font-mono);
-      font-size: var(--text-xs);
-      font-weight: 500;
-      color: var(--accent);
-      letter-spacing: 0.1em;
-    }
-    .track-action-hint {
-      font-size: 0.78rem;
-      color: var(--ink-subtle);
-      transition: color 180ms ease;
-    }
-    .track-card:hover .track-action-hint,
-    .track-card.is-selected .track-action-hint {
-      color: var(--accent);
-    }
-    .track-title {
+    .topic-title {
       font-family: var(--font-serif);
       font-size: var(--text-lg);
       font-weight: 700;
       color: var(--ink-strong);
-      line-height: 1.38;
+      line-height: 1.4;
     }
-    .track-desc {
+    .topic-mark {
+      font-size: var(--text-xs);
+      color: var(--accent);
+      opacity: 0;
+      white-space: nowrap;
+      transition: opacity 160ms ease;
+    }
+    .topic-card.is-selected .topic-mark { opacity: 1; }
+    .topic-desc {
       font-size: var(--text-sm);
       color: var(--ink-muted);
-      line-height: 1.78;
+      line-height: 1.75;
     }
 
     /* =========================================================================
-       SECTION 02 — PROPOSAL SUBMISSION FORM (Connected to Live Backend)
+       FORM SECTION — Clean single-column paper sheet
        ========================================================================= */
-    .form-layout {
-      display: grid;
-      grid-template-columns: minmax(0, 0.42fr) minmax(0, 1fr);
-      gap: clamp(2rem, 4.5vw, 4.25rem);
-      align-items: start;
-    }
-    .form-aside {
-      position: sticky;
-      top: 2.5rem;
-    }
-    .aside-note {
-      margin-top: 1.6rem;
-      padding: 1.25rem 1.35rem;
-      background: var(--bg-recessed);
-      border: 1px solid var(--rule);
-      border-left: 2.5px solid var(--accent);
-      font-size: var(--text-xs);
-      color: var(--ink-muted);
-      line-height: 1.82;
-    }
-    .aside-note strong {
-      display: block;
-      font-family: var(--font-serif);
-      font-size: var(--text-sm);
-      color: var(--ink-strong);
-      margin-bottom: 0.4rem;
-    }
-    .deadline-card {
-      margin-top: 1.25rem;
-      padding-top: 1.15rem;
-      border-top: 1px solid var(--rule);
-      font-size: var(--text-xs);
-      color: var(--ink-muted);
-      display: grid;
-      gap: 0.35rem;
-    }
-    .deadline-date {
-      font-family: var(--font-serif);
-      font-size: var(--text-lg);
-      font-weight: 700;
-      color: var(--accent);
-    }
-
     .form-paper {
       background: var(--bg-elevated);
       border: 1px solid var(--rule-strong);
-      border-top: 2.5px solid var(--ink-strong);
-      padding: clamp(1.6rem, 3.6vw, 2.75rem);
+      border-top: 2px solid var(--ink-strong);
+      padding: clamp(1.5rem, 3.8vw, 2.6rem);
       box-shadow: var(--shadow-card);
     }
-    .form-paper-head {
+    .form-head {
       display: flex;
       flex-wrap: wrap;
       align-items: baseline;
       justify-content: space-between;
-      gap: 0.5rem 1rem;
-      padding-bottom: 1.15rem;
+      gap: 0.4rem 1rem;
+      padding-bottom: 1rem;
       border-bottom: 1px solid var(--rule);
-      margin-bottom: 1.65rem;
+      margin-bottom: 1.5rem;
     }
-    .form-paper-title {
+    .form-head h2 {
       font-size: var(--text-xl);
       font-weight: 700;
     }
-    .form-eta {
-      font-family: var(--font-mono);
+    .form-head span {
       font-size: var(--text-xs);
       color: var(--ink-subtle);
     }
@@ -604,12 +436,12 @@
     .form-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 1.25rem 1.35rem;
+      gap: 1.25rem 1.3rem;
     }
     .field {
       display: flex;
       flex-direction: column;
-      gap: 0.45rem;
+      gap: 0.42rem;
     }
     .field.is-full { grid-column: 1 / -1; }
     .field-label-row {
@@ -641,7 +473,7 @@
     .field select,
     .field textarea {
       width: 100%;
-      padding: 0.74rem 0.9rem;
+      padding: 0.72rem 0.88rem;
       border: 1px solid var(--rule-strong);
       border-radius: var(--radius-sm);
       background: var(--bg);
@@ -663,45 +495,38 @@
       border-color: var(--ink-strong);
       background: var(--bg-elevated);
     }
-    .field textarea { resize: vertical; min-height: 150px; }
+    .field textarea { resize: vertical; min-height: 148px; }
 
-    /* Track quick-selector chips inside form */
-    .track-pills {
+    /* Subtle selected topic pill inside form when user picked one above */
+    .picked-topic-bar {
       display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-    }
-    .track-pill {
-      padding: 0.42rem 0.85rem;
-      border: 1px solid var(--rule-strong);
-      border-radius: var(--radius-sm);
-      background: var(--bg);
-      color: var(--ink-muted);
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.6rem 0.9rem;
+      background: var(--accent-soft);
+      border-left: 2.5px solid var(--accent);
       font-size: var(--text-xs);
-      font-weight: 500;
-      transition: all 180ms ease;
-    }
-    .track-pill:hover {
-      border-color: var(--ink-strong);
       color: var(--ink-strong);
+      margin-bottom: 1.25rem;
     }
-    .track-pill[aria-pressed="true"] {
-      background: var(--ink-strong);
-      border-color: var(--ink-strong);
-      color: var(--s-1);
+    .picked-topic-bar button {
+      color: var(--accent);
+      font-size: var(--text-xs);
+      text-decoration: underline;
     }
 
     /* Radio choice cards */
     .slot-choices {
       display: flex;
       flex-direction: column;
-      gap: 0.65rem;
+      gap: 0.6rem;
     }
     .slot-choice {
       display: flex;
       align-items: flex-start;
-      gap: 0.8rem;
-      padding: 0.95rem 1.05rem;
+      gap: 0.75rem;
+      padding: 0.88rem 1rem;
       border: 1px solid var(--rule-strong);
       border-radius: var(--radius-sm);
       background: var(--bg);
@@ -711,7 +536,7 @@
     .slot-choice:hover { border-color: var(--ink-strong); }
     .slot-choice.is-checked {
       border-color: var(--accent);
-      background: color-mix(in srgb, var(--accent-soft) 55%, var(--bg-elevated));
+      background: color-mix(in srgb, var(--accent-soft) 50%, var(--bg-elevated));
     }
     .slot-choice input[type="radio"] {
       margin-top: 0.28rem;
@@ -723,18 +548,18 @@
     .slot-choice-body {
       font-size: var(--text-xs);
       color: var(--ink-muted);
-      line-height: 1.68;
+      line-height: 1.65;
     }
     .slot-choice-body strong {
       display: block;
       font-size: var(--text-sm);
       color: var(--ink-strong);
-      margin-bottom: 0.15rem;
+      margin-bottom: 0.12rem;
     }
 
     .form-error {
       margin-top: 1.1rem;
-      padding: 0.75rem 0.95rem;
+      padding: 0.72rem 0.92rem;
       background: var(--accent-soft);
       border-left: 3px solid var(--accent);
       font-size: var(--text-xs);
@@ -742,8 +567,8 @@
     }
 
     .form-foot {
-      margin-top: 1.65rem;
-      padding-top: 1.3rem;
+      margin-top: 1.6rem;
+      padding-top: 1.25rem;
       border-top: 1px solid var(--rule);
       display: flex;
       flex-wrap: wrap;
@@ -756,144 +581,106 @@
       color: var(--ink-muted);
     }
 
-    /* Success Receipt State */
-    .receipt-box {
-      padding: 0.4rem 0;
-    }
-    .receipt-kicker {
-      font-family: var(--font-mono);
+    /* Success Receipt */
+    .receipt-box { padding: 0.25rem 0; }
+    .receipt-tag {
       font-size: var(--text-xs);
       color: var(--ok);
-      letter-spacing: 0.12em;
       font-weight: 600;
-      margin-bottom: 0.55rem;
+      margin-bottom: 0.45rem;
     }
     .receipt-title {
       font-size: var(--text-xl);
       font-weight: 900;
-      margin-bottom: 0.65rem;
+      margin-bottom: 0.6rem;
     }
     .receipt-lead {
       font-size: var(--text-sm);
       color: var(--ink-muted);
-      line-height: 1.8;
-      margin-bottom: 1.5rem;
+      line-height: 1.82;
+      margin-bottom: 1.35rem;
     }
     .receipt-card {
-      padding: 1.25rem 1.4rem;
+      padding: 1.15rem 1.3rem;
       background: var(--bg-recessed);
       border: 1px solid var(--rule-strong);
       border-left: 3px solid var(--ok);
       display: grid;
-      gap: 0.5rem;
+      gap: 0.45rem;
       font-size: var(--text-xs);
-      margin-bottom: 1.5rem;
+      margin-bottom: 1.35rem;
     }
     .receipt-code {
       font-family: var(--font-mono);
-      font-size: 1.35rem;
+      font-size: 1.2rem;
       font-weight: 600;
       color: var(--accent);
-      letter-spacing: 0.06em;
+      letter-spacing: 0.05em;
     }
     .receipt-card strong { color: var(--ink-strong); }
     .receipt-actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.75rem;
+      gap: 0.75rem 1.1rem;
       align-items: center;
     }
     .copy-feedback {
-      margin-top: 0.65rem;
+      margin-top: 0.6rem;
       font-size: var(--text-xs);
       color: var(--ok);
       min-height: 1.3em;
     }
 
     /* =========================================================================
-       INVERTED FOOTER BAND & SITE FOOTER (Matches interviews.html)
+       BOTTOM BAND & FOOTER (Matches interviews.html)
        ========================================================================= */
-    .next-band { padding-block: clamp(3.75rem, 7vw, 5.5rem); }
-    .next-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-      gap: 2rem 3.5rem;
+    .next-band { padding-block: clamp(3.25rem, 6vw, 4.75rem); }
+    .next-inner {
+      display: flex;
+      flex-wrap: wrap;
       align-items: center;
+      justify-content: space-between;
+      gap: 1.75rem 3rem;
     }
-    .next-kicker {
-      font-family: var(--font-mono);
-      font-size: var(--text-xs);
-      color: var(--accent);
-      letter-spacing: 0.1em;
-      margin-bottom: 0.75rem;
-    }
+    .next-copy { max-width: 36em; }
     .next-title {
-      font-size: var(--text-2xl);
+      font-size: var(--text-xl);
       font-weight: 900;
-      margin-bottom: 0.9rem;
+      margin-bottom: 0.65rem;
       color: var(--ink-strong);
     }
     .next-desc {
+      font-size: var(--text-sm);
       color: var(--ink);
-      line-height: 1.85;
-      margin-bottom: 1.65rem;
-      max-width: 36em;
+      line-height: 1.82;
     }
     .next-actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.85rem 1.25rem;
+      gap: 0.75rem 1.15rem;
       align-items: center;
     }
     .btn-light {
       display: inline-flex;
       align-items: center;
-      gap: 0.65rem;
-      padding: 0.9rem 1.7rem;
+      gap: 0.55rem;
+      padding: 0.85rem 1.55rem;
       background: var(--s-1);
       color: var(--s-11);
       font-size: var(--text-sm);
       font-weight: 600;
       border-radius: var(--radius-sm);
-      transition: background-color 220ms ease, color 220ms ease, transform 220ms ease;
+      transition: background-color 200ms ease, color 200ms ease;
     }
     .btn-light:hover {
       background: var(--accent);
       color: var(--s-1);
-      transform: translateY(-2px);
-    }
-    .link-light {
-      font-size: var(--text-sm);
-      color: var(--ink);
-      border-bottom: 1px solid var(--rule-strong);
-      padding-bottom: 3px;
-      transition: color 180ms ease, border-color 180ms ease;
-    }
-    .link-light:hover {
-      color: var(--s-1);
-      border-color: var(--s-1);
-    }
-    .collab-box {
-      padding: 1.6rem 1.75rem;
-      border: 1px solid var(--rule-strong);
-      background: var(--bg-recessed);
-      font-size: var(--text-sm);
-    }
-    .collab-box h3 {
-      font-size: var(--text-lg);
-      margin-bottom: 0.65rem;
-      color: var(--ink-strong);
-    }
-    .collab-box p {
-      color: var(--ink-muted);
-      line-height: 1.82;
-      margin-bottom: 1.15rem;
     }
     .btn-outline-light {
       display: inline-flex;
       align-items: center;
-      gap: 0.5rem;
-      padding: 0.62rem 1.15rem;
+      gap: 0.45rem;
+      padding: 0.8rem 1.3rem;
       border: 1px solid var(--rule-strong);
       color: var(--s-1);
       font-size: var(--text-xs);
@@ -947,17 +734,17 @@
     }
     .modal-panel {
       position: relative;
-      width: min(100%, 360px);
+      width: min(100%, 350px);
       background: var(--bg-elevated);
       border: 1px solid var(--rule-strong);
-      padding: 1.75rem 1.5rem 1.6rem;
+      padding: 1.65rem 1.45rem 1.5rem;
       text-align: center;
       box-shadow: var(--shadow-modal);
     }
     .modal-close {
       position: absolute;
       right: 0.85rem;
-      top: 0.65rem;
+      top: 0.6rem;
       width: 32px;
       height: 32px;
       font-size: 1.5rem;
@@ -966,42 +753,29 @@
     }
     .modal-close:hover { color: var(--ink-strong); }
     .modal-qr {
-      width: 210px;
-      height: 210px;
-      margin: 1.15rem auto 0.9rem;
-      padding: 0.55rem;
+      width: 204px;
+      height: 204px;
+      margin: 1.1rem auto 0.85rem;
+      padding: 0.5rem;
       background: var(--qr-paper);
       border: 1px solid var(--rule-strong);
     }
     .modal-qr img { width: 100%; height: 100%; object-fit: contain; }
     .modal-sub { font-size: var(--text-xs); color: var(--ink-muted); line-height: 1.65; }
 
-    /* =========================================================================
-       RESPONSIVE BREAKPOINTS
-       ========================================================================= */
-    @media (max-width: 960px) {
-      .hero-grid,
-      .form-layout,
-      .next-grid {
-        grid-template-columns: minmax(0, 1fr);
-      }
-      .form-aside { position: static; }
-      .colophon-vert { display: none; }
-      .hero-visual { grid-template-columns: minmax(0, 1fr); max-width: 520px; }
-    }
     @media (max-width: 720px) {
-      .ledger,
-      .tracks-grid,
+      .facts,
+      .topics-grid,
       .form-grid {
         grid-template-columns: minmax(0, 1fr);
       }
-      .ledger-cell {
+      .fact-cell {
         border-right: none;
         border-bottom: 1px solid var(--rule);
-        padding: 1.1rem 0;
+        padding: 1rem 0;
       }
-      .ledger-cell:not(:first-child) { padding-left: 0; }
-      .ledger-cell:last-child { border-bottom: none; }
+      .fact-cell:not(:first-child) { padding-left: 0; }
+      .fact-cell:last-child { border-bottom: none; }
     }
     @media (max-width: 640px) {
       .brand-divider, .brand-edition { display: none; }
@@ -1015,17 +789,12 @@
   </style>
 </head>
 <body>
-  <div class="progress-rail" aria-hidden="true">
-    <div class="progress-bar" id="progressBar"></div>
-  </div>
-
-  <!-- Editorial Masthead -->
   <header class="masthead">
     <div class="wrap masthead-inner">
       <a class="brand-mark" href="./index.html">
         <img src="./assets/logo-zhunyou.png" alt="准有科言" />
         <span class="brand-divider" aria-hidden="true"></span>
-        <span class="brand-edition">科研朋友圈 · 青年讲者征集</span>
+        <span class="brand-edition">青年讲者征集</span>
       </a>
       <nav class="masthead-nav" aria-label="栏目切换">
         <a href="./index.html">← 返回寒假论坛</a>
@@ -1037,262 +806,206 @@
 
   <main>
     <!-- =======================================================================
-         HERO — Manifesto & Key Facts Ledger
+         OPENING — Direct, human note from fellow grad students
          ======================================================================= -->
-    <section class="hero">
-      <div class="wrap">
-        <div class="hero-grid">
-          <div>
-            <div class="eyebrow">CALL FOR YOUTH SPEAKERS · 2027 寒假北京</div>
-            <h1 class="hero-title">青年硕博发言主题<br /><span class="nowrap">与提纲征集</span></h1>
-            <p class="hero-subtitle">「自由与美 · 科研朋友圈」2027 AI 时代下硕博生成长论坛</p>
-            <p class="hero-lead">
-              在这场论坛上，虽有多位前辈学者的倾囊分享，但我们更希望打破<strong>“大佬讲、自己听”</strong>的固有模式。在 AI 时代，学历、头衔与资历带来的壁垒正被迅速抹平，身处科研一线的年轻人在认知与驾驭 AI 上正展现出鲜活的创造力——<strong>同龄人的困惑、探索与创见，同样是这场论坛真正的主角。</strong>
-            </p>
-            <div class="hero-cta-row">
-              <a class="btn-primary" href="#submit-form">
-                <span>填写我的发言提纲</span>
-                <span class="arrow" aria-hidden="true">↓</span>
-              </a>
-              <a class="link-quiet" href="#tracks">先看看可以聊哪些方向</a>
-            </div>
-          </div>
-
-          <div class="hero-visual">
-            <figure class="hero-figure">
-              <div class="hero-figure-frame">
-                <img src="./assets/scene-roundtable.jpg" alt="青年硕博围坐圆桌平等对话插画" />
-              </div>
-              <figcaption class="hero-figcaption">
-                <span>不按头衔排座次 · 欢迎一线创见</span>
-                <span class="mono">DEADLINE 01.08</span>
-              </figcaption>
-            </figure>
-            <span class="colophon-vert" aria-hidden="true">同龄人的困惑与创见 同样是主角</span>
-          </div>
+    <section class="intro">
+      <div class="reading">
+        <div class="eyebrow">2027 寒假北京 · 青年讲者征集</div>
+        <h1 class="intro-title">也留些时间，<br /><span class="nowrap">听听同龄人怎么说</span></h1>
+        <div class="intro-prose">
+          <p>
+            这次论坛请了几位前辈学者来分享，但我们不想办成「台上有大佬讲、台下大家记笔记」的样子。
+          </p>
+          <p>
+            用 AI 做科研这件事，大家都在摸着石头过河。很多时候，一线在读的同学反而试得更早，碰到的坑也更具体。如果你最近刚好有个想聊的问题、一套用顺手的办法，或者一段还没完全想透的经历，<strong>欢迎报名上来讲</strong>。
+          </p>
         </div>
 
-        <div class="ledger" aria-label="征集核心信息">
-          <div class="ledger-cell">
-            <span class="ledger-k">01 / DURATION</span>
-            <span class="ledger-v">15—20 分钟主会场破题</span>
-            <span class="ledger-sub">另设「科研之美·夜谈」3—5 分钟微分享，两种节奏自由选择</span>
+        <div class="intro-actions">
+          <a class="btn-primary" href="#submit-form">直接去写我的想法 ↓</a>
+          <a class="link-quiet" href="#topics">先看看大家常聊哪些话题</a>
+        </div>
+
+        <div class="facts" aria-label="征集基本说明">
+          <div class="fact-cell">
+            <span class="fact-k">分享时长</span>
+            <span class="fact-v">15—20 分钟</span>
+            <span class="fact-sub">主会场青年发言；也可以报晚上「科研之美·夜谈」的 3—5 分钟微分享</span>
           </div>
-          <div class="ledger-cell">
-            <span class="ledger-k">02 / THRESHOLD</span>
-            <span class="ledger-v">无需现交 PPT</span>
-            <span class="ledger-sub">不看头衔论文数，仅需 200 字左右核心真问题与提纲要点即可投稿</span>
+          <div class="fact-cell">
+            <span class="fact-k">现在要交什么</span>
+            <span class="fact-v">不用交 PPT</span>
+            <span class="fact-sub">先写一两百字大概想聊什么就行，不看学校头衔和论文数量</span>
           </div>
-          <div class="ledger-cell">
-            <span class="ledger-k">03 / CO-CREATION</span>
-            <span class="ledger-v">筹备组 1v1 共创打磨</span>
-            <span class="ledger-sub">与同频伙伴一起把想法聊透，与特邀前辈学者同场对话交流</span>
+          <div class="fact-cell">
+            <span class="fact-k">提交之后</span>
+            <span class="fact-v">一对一聊透再上台</span>
+            <span class="fact-sub">筹备组会加你微信一起把内容理顺，现场也会和受邀前辈学者同场交流</span>
           </div>
         </div>
       </div>
     </section>
 
     <!-- =======================================================================
-         SECTION 01 — FOUR SUGGESTED TRACKS
+         TOPICS — Four plain-spoken conversation starters
          ======================================================================= -->
-    <section class="section section-rule" id="tracks">
-      <div class="wrap">
-        <div class="sec-kicker"><span>01</span><span>/</span><span>SUGGESTED TRACKS</span></div>
-        <h2 class="sec-title">你可以聊哪些方向？</h2>
-        <p class="sec-desc">
-          包括但不限于以下四类。点击任意赛道卡片可直接带入下方投稿表；如果你有四类之外同样真实、尖锐或动人的科研想法，也完全欢迎直接投稿。
-        </p>
+    <section class="section section-rule" id="topics">
+      <div class="reading">
+        <div class="sec-head">
+          <h2 class="sec-title">平时大家聊得最多的几类话题</h2>
+          <p class="sec-desc">只是抛个砖，不局限于这四个方向。点下面任意一张会自动带进表单，有别的想法也可以直接往下填。</p>
+        </div>
 
-        <div class="tracks-grid" role="group" aria-label="参考征集赛道">
-          <button class="track-card" type="button" data-pick-track="赛道 A｜AI 科研实战与范式重构">
-            <div class="track-top">
-              <span class="track-code">TRACK A</span>
-              <span class="track-action-hint">选此方向并填表 ↓</span>
+        <div class="topics-grid" role="group" aria-label="参考话题方向">
+          <button class="topic-card" type="button" data-pick-track="怎么拿 AI 干科研的活">
+            <div class="topic-top">
+              <h3 class="topic-title">怎么拿 AI 干科研的活</h3>
+              <span class="topic-mark">已选 ✓</span>
             </div>
-            <h3 class="track-title">AI 科研实战与范式重构</h3>
-            <p class="track-desc">你如何将前沿大模型 / Agent 深度嵌入文献、建模、代码或实验工作流？有哪些惊艳突破或踩坑教训？</p>
+            <p class="topic-desc">你把大模型或 Agent 接进了读论文、写代码、跑模拟还是做实验里？哪些地方真省了事，哪些地方踩过坑、掉过链子？</p>
           </button>
 
-          <button class="track-card" type="button" data-pick-track="赛道 B｜科学品味、方法论与真解释">
-            <div class="track-top">
-              <span class="track-code">TRACK B</span>
-              <span class="track-action-hint">选此方向并填表 ↓</span>
+          <button class="topic-card" type="button" data-pick-track="AI 越来越能跑，人该把力气花在哪">
+            <div class="topic-top">
+              <h3 class="topic-title">AI 越来越能跑，人该把力气花在哪</h3>
+              <span class="topic-mark">已选 ✓</span>
             </div>
-            <h3 class="track-title">科学品味、方法论与真解释</h3>
-            <p class="track-desc">当 AI 比人更会跑数据拟合，我们如何寻找“真问题”、区分拟合与真正解释、把零散工作串成主线？</p>
+            <p class="topic-desc">写代码和跑拟合越来越便宜之后，怎么找一个真值得做的问题？怎么分辨「结果好看」和「真的解释了问题」？</p>
           </button>
 
-          <button class="track-card" type="button" data-pick-track="赛道 C｜困局突围与自我重建">
-            <div class="track-top">
-              <span class="track-code">TRACK C</span>
-              <span class="track-action-hint">选此方向并填表 ↓</span>
+          <button class="topic-card" type="button" data-pick-track="卡住的时候，你是怎么熬过来的">
+            <div class="topic-top">
+              <h3 class="topic-title">卡住的时候，你是怎么熬过来的</h3>
+              <span class="topic-mark">已选 ✓</span>
             </div>
-            <h3 class="track-title">困局突围与自我重建</h3>
-            <p class="track-desc">面对课题卡死、负反馈、导生磨合或同辈焦虑，你经历过怎样的至暗时刻与真实的破局过程？</p>
+            <p class="topic-desc">课题推不动、实验一直出负结果、和导师合不来，或者看着周围人发文章心里发慌。不用讲励志鸡汤，聊聊真实经过就行。</p>
           </button>
 
-          <button class="track-card" type="button" data-pick-track="赛道 D｜非标路径与科研之美">
-            <div class="track-top">
-              <span class="track-code">TRACK D</span>
-              <span class="track-action-hint">选此方向并填表 ↓</span>
+          <button class="topic-card" type="button" data-pick-track="读研读博之外的另一种活法">
+            <div class="topic-top">
+              <h3 class="topic-title">读研读博之外的另一种活法</h3>
+              <span class="topic-mark">已选 ✓</span>
             </div>
-            <h3 class="track-title">非标路径与科研之美</h3>
-            <p class="track-desc">跨学科探索、开源创造，或对“读研读博除了求职敲门砖，能否成为一种自由生活方式”的切身实践。</p>
+            <p class="topic-desc">跨专业折腾、做开源项目，或者你自己的体会：除了拿文凭、找工作，科研还能不能过得更自由、更有意思一点？</p>
           </button>
         </div>
       </div>
     </section>
 
     <!-- =======================================================================
-         SECTION 02 — PROPOSAL SUBMISSION FORM
+         SUBMISSION FORM
          ======================================================================= -->
     <section class="section section-rule" id="submit-form">
-      <div class="wrap form-layout">
-        <aside class="form-aside">
-          <div class="sec-kicker"><span>02</span><span>/</span><span>SUBMIT PROPOSAL</span></div>
-          <h2 class="sec-title">写下你的<br /><span class="nowrap">一个真问题</span></h2>
-          <p class="sec-desc">
-            不需要成熟到滴水不漏的结论。哪怕是一个尚未被完全回答的观察、一次刚踩过的坑，只要它是你在一线科研里真实经历过的，就值得带到圆桌上一起讨论。
-          </p>
-
-          <div class="aside-note">
-            <strong>提交后会发生什么？</strong>
-            筹备组会逐条认真阅读每一份提纲。我们会在 1—3 天内通过你预留的微信或手机联系你，一起聊聊议题节奏、切入视角和现场互动方式。
-          </div>
-
-          <div class="deadline-card">
-            <span>第一批主题征集截止时间</span>
-            <span class="deadline-date mono">2027 年 1 月 8 日</span>
-            <span>滚动审核与对接 · 先提交先沟通</span>
-          </div>
-        </aside>
-
+      <div class="reading">
         <div class="form-paper">
-          <!-- Form View -->
           <div id="formView">
-            <div class="form-paper-head">
-              <h3 class="form-paper-title">发言主题与分享提纲提交表</h3>
-              <span class="form-eta">预计填写耗时 3 分钟</span>
+            <div class="form-head">
+              <h2>说说你想聊的内容</h2>
+              <span>大概 3 分钟填完 · 第一批截止 2027 年 1 月 8 日</span>
+            </div>
+
+            <div class="picked-topic-bar" id="pickedTopicBar" hidden>
+              <span>已参考方向：<strong id="pickedTopicLabel"></strong></span>
+              <button type="button" id="clearTopicBtn">取消</button>
             </div>
 
             <form id="cfpForm" novalidate>
               <div class="form-grid">
-                <!-- Optional track tags synced with cards above -->
-                <div class="field is-full">
-                  <label>意向话题方向（可选，便于筹备组编排议程）</label>
-                  <div class="track-pills" id="trackPills" role="group" aria-label="选择意向话题方向">
-                    <button class="track-pill" type="button" data-track-val="赛道 A｜AI 科研实战与范式重构" aria-pressed="false">赛道 A · AI 科研实战</button>
-                    <button class="track-pill" type="button" data-track-val="赛道 B｜科学品味、方法论与真解释" aria-pressed="false">赛道 B · 科学品味与真解释</button>
-                    <button class="track-pill" type="button" data-track-val="赛道 C｜困局突围与自我重建" aria-pressed="false">赛道 C · 困局突围与重建</button>
-                    <button class="track-pill" type="button" data-track-val="赛道 D｜非标路径与科研之美" aria-pressed="false">赛道 D · 非标路径与科研之美</button>
-                    <button class="track-pill" type="button" data-track-val="其他自由命题" aria-pressed="false">其他自由命题</button>
-                  </div>
+                <div class="field">
+                  <label for="sName">1. 怎么称呼你<em>*</em></label>
+                  <input id="sName" name="name" type="text" required maxlength="40" placeholder="真名或常用的称呼，如：林哲 / 阿哲" autocomplete="name" />
+                </div>
+                <div class="field">
+                  <label for="sContact">2. 微信号或手机号<em>*</em></label>
+                  <input id="sContact" name="contact" type="text" required maxlength="60" placeholder="方便筹备组联系你" />
                 </div>
 
-                <!-- Q1 & Q2 -->
                 <div class="field">
-                  <label for="sName">1. 你的姓名或希望现场使用的称呼<em>*</em></label>
-                  <input id="sName" name="name" type="text" required maxlength="40" placeholder="如：林哲 / 阿哲" autocomplete="name" />
+                  <label for="sStage">3. 目前在读阶段和方向<em>*</em></label>
+                  <input id="sStage" name="stage_field" type="text" required maxlength="100" placeholder="如：博三 · 具身智能（不用写头衔和论文数）" />
                 </div>
                 <div class="field">
-                  <label for="sContact">2. 联络微信号 / 手机号（便于筹备组对接）<em>*</em></label>
-                  <input id="sContact" name="contact" type="text" required maxlength="60" placeholder="微信号或手机号" />
-                </div>
-
-                <!-- Q3 & Q4 -->
-                <div class="field">
-                  <label for="sStage">3. 当前阶段与研究方向关键词<em>*</em></label>
-                  <input id="sStage" name="stage_field" type="text" required maxlength="100" placeholder="如：博三 · 具身智能（无需写头衔论文数）" />
-                </div>
-                <div class="field">
-                  <label for="sRegStatus">4. 当前论坛报名状态<em>*</em></label>
+                  <label for="sRegStatus">4. 论坛报名进度<em>*</em></label>
                   <select id="sRegStatus" name="reg_status">
-                    <option value="已完成报名缴费（正式群成员）">已完成报名缴费（正式群成员）</option>
-                    <option value="正在报名 / 找同伴组队中">正在报名 / 找同伴组队中</option>
-                    <option value="计划报名，先提交分享想法">计划报名，先提交分享想法</option>
+                    <option value="已完成报名缴费（正式群成员）">已完成报名缴费（已在正式群里）</option>
+                    <option value="正在报名 / 找同伴组队中">正在报名或找人拼团</option>
+                    <option value="计划报名，先提交分享想法">还没报名，先提个分享想法</option>
                   </select>
                 </div>
 
-                <!-- Q5 -->
                 <div class="field is-full">
-                  <label>5. 你意向参与的分享形式与时长<em>*</em></label>
+                  <label>5. 想选哪种发言形式<em>*</em></label>
                   <div class="slot-choices" id="slotChoices">
                     <label class="slot-choice is-checked">
-                      <input type="radio" name="slot_type" value="主会场青年破题分享（15—20 分钟）" checked />
+                      <input type="radio" name="slot_type" value="主会场青年发言（15—20 分钟）" checked />
                       <span class="slot-choice-body">
-                        <strong>主会场青年破题分享（15—20 分钟）</strong>
-                        围绕一个核心命题展开有洞察、有一手经历的分享，并与现场互动
+                        <strong>主会场发言（15—20 分钟）</strong>
+                        围绕一个具体问题展开聊聊，留出时间和现场大家交流
                       </span>
                     </label>
                     <label class="slot-choice">
                       <input type="radio" name="slot_type" value="「科研之美·夜谈」微分享（3—5 分钟）" />
                       <span class="slot-choice-body">
                         <strong>「科研之美·夜谈」微分享（3—5 分钟）</strong>
-                        带一张实验图、一个公式或一段难忘踩坑经历，围坐轻松聊
+                        带一张实验图、一个公式或一段踩坑经历，晚上围坐着轻松聊
                       </span>
                     </label>
                     <label class="slot-choice">
-                      <input type="radio" name="slot_type" value="两种形式皆可（由筹备组沟通协调）" />
+                      <input type="radio" name="slot_type" value="两种形式都可以（到时候再商量）" />
                       <span class="slot-choice-body">
-                        <strong>两种形式皆可</strong>
-                        视论坛整体议程由筹备组与我沟通协调
+                        <strong>两种都可以</strong>
+                        看整体日程安排，到时候一起商量着定
                       </span>
                     </label>
                   </div>
                 </div>
 
-                <!-- Q6 -->
                 <div class="field is-full">
-                  <label for="sTopic">6. 拟分享的主题 / 一句话标题<em>*</em></label>
-                  <input id="sTopic" name="topic_title" type="text" required maxlength="140" placeholder="例：《当 Agent 一天跑完我半年的代码，我的博士课题还剩什么价值？》" />
+                  <label for="sTopic">6. 大概想聊的题目<em>*</em></label>
+                  <input id="sTopic" name="topic_title" type="text" required maxlength="140" placeholder="不用起得很正式，一句话说清想聊什么就行" />
                 </div>
 
-                <!-- Q7 -->
                 <div class="field is-full">
                   <div class="field-label-row">
-                    <label for="sOutline">7. 核心分享提纲（约 150—300 字，列出 2—3 个要点即可，无需长篇大论）<em>*</em></label>
+                    <label for="sOutline">7. 简单说说准备聊什么（一两百字就行）<em>*</em></label>
                     <span class="char-count" id="outlineCount">0 字</span>
                   </div>
-                  <textarea id="sOutline" name="outline" required rows="6" maxlength="2000" placeholder="建议包含：&#10;1）你为什么想聊这个问题（源自哪段真实的科研经历或观察）？&#10;2）你准备展开的 2—3 个核心观点、实操经验或反思是什么？&#10;3）你最希望听完这 15 分钟的同龄伙伴带走哪一个启发或继续追问什么？"></textarea>
+                  <textarea id="sOutline" name="outline" required rows="6" maxlength="2000" placeholder="比如：最近碰到了什么事让你想聊这个？打算分哪两三点讲？&#10;不用写得很完整，有大致思路就可以。"></textarea>
                 </div>
 
-                <!-- Q8 -->
                 <div class="field is-full">
-                  <label for="sExtra">8. 补充说明或相关链接（选填）</label>
-                  <input id="sExtra" name="extra_note" type="text" maxlength="400" placeholder="如有个人博客、开源项目或希望搭配的互动形式可在此备注" />
+                  <label for="sExtra">8. 其他想补充的（选填）</label>
+                  <input id="sExtra" name="extra_note" type="text" maxlength="400" placeholder="比如博客、开源主页，或者希望现场怎么和大家互动" />
                 </div>
               </div>
 
               <div class="form-error" id="formError" hidden role="alert"></div>
 
               <div class="form-foot">
-                <span class="form-foot-note">第一批主题征集截止：2027 年 1 月 8 日（筹备组将滚动联系沟通）</span>
-                <button class="btn-primary" type="submit" id="submitBtn">
-                  <span>提交发言提纲</span>
-                  <span class="arrow" aria-hidden="true">→</span>
-                </button>
+                <span class="form-foot-note">收到后筹备组会在 1—3 天内联系你，不用担心不够成熟</span>
+                <button class="btn-primary" type="submit" id="submitBtn">提交给筹备组 →</button>
               </div>
             </form>
           </div>
 
-          <!-- Success Receipt View -->
+          <!-- Success Receipt -->
           <div id="receiptView" class="receipt-box" hidden>
-            <div class="receipt-kicker">SUBMISSION RECEIVED · 投稿已入库</div>
-            <h3 class="receipt-title">感谢把你的思考带给科研朋友圈</h3>
+            <div class="receipt-tag">已收到</div>
+            <h2 class="receipt-title">谢谢你愿意把想法带到现场</h2>
             <p class="receipt-lead">
-              你的发言主题与提纲已成功同步至论坛筹备组后台。我们会认真阅读每一份投稿，并在 1—3 天内通过你预留的联系方式与你 1v1 沟通打磨。
+              你写的内容已经同步到筹备组后台。我们都是同样在读的硕博生，每一条都会认真看，大概 1—3 天内会通过你留的联系方式找你聊聊。
             </p>
             <div class="receipt-card">
-              <div>投稿回执号：<span class="receipt-code" id="recNo">SPK-000000</span></div>
+              <div>登记编号：<span class="receipt-code" id="recNo">SPK-000000</span></div>
               <div>分享人：<strong id="recName">-</strong></div>
               <div>意向形式：<strong id="recSlot">-</strong></div>
-              <div>拟分享主题：<strong id="recTopic">-</strong></div>
+              <div>想聊的题目：<strong id="recTopic">-</strong></div>
               <div>提交时间：<span class="mono" id="recTime">-</span></div>
             </div>
             <div class="receipt-actions">
-              <button class="btn-primary" type="button" id="copyRecBtn">复制投稿回执号</button>
-              <button class="btn-ghost" type="button" id="openWechatFromRecBtn">扫码加工作人员先聊聊</button>
-              <button class="link-quiet" type="button" id="submitAnotherBtn">再提交一个想法</button>
+              <button class="btn-primary" type="button" id="copyRecBtn">复制登记编号</button>
+              <button class="btn-ghost" type="button" id="openWechatFromRecBtn">加工作人员微信先聊聊</button>
+              <button class="link-quiet" type="button" id="submitAnotherBtn">再提另一个想法</button>
             </div>
             <p class="copy-feedback" id="copyRecFeedback" role="status" aria-live="polite"></p>
           </div>
@@ -1301,34 +1014,19 @@
     </section>
 
     <!-- =======================================================================
-         INVERTED BAND — Cross-link to Forum Registration & Interviews
+         BOTTOM BAND — Quiet helper & links back to Forum
          ======================================================================= -->
     <section class="next-band" data-surface="inverted">
-      <div class="wrap next-grid">
-        <div>
-          <div class="next-kicker">LIVE EVENT · 2027.01.16—17 BEIJING</div>
-          <h2 class="next-title">带着真问题上台，<br />也坐进 80 人<span class="nowrap">自由圆桌</span></h2>
+      <div class="reading next-inner">
+        <div class="next-copy">
+          <h2 class="next-title">还没拿定主意讲什么？</h2>
           <p class="next-desc">
-            首届「自由与美·科研朋友圈」2027 AI 时代下硕博生成长论坛将于 1 月 16—17 日在北京举办（1 月 10 日截止报名）。还没锁定参会席位的同学，可先查看完整日程与 1—5 人拼团方案。
+            很多好题目本来就是聊出来的。如果只有一个模糊的念头，或者还没报上 1 月 16—17 日的论坛名，可以先回主站看看两天的日程，也可以直接加工作人员微信聊几句。
           </p>
-          <div class="next-actions">
-            <a class="btn-light" href="./index.html">
-              <span>查看寒假论坛完整日程与报名</span>
-              <span aria-hidden="true">→</span>
-            </a>
-            <a class="link-light" href="./interviews.html">观看「导师访谈」栏目 ↗</a>
-          </div>
         </div>
-
-        <div class="collab-box">
-          <h3>还在犹豫自己的想法够不够成熟？</h3>
-          <p>
-            完全不必等到“完美”才来投稿。如果你只有一个模糊的灵感、不确定更适合 15 分钟破题还是 3 分钟夜谈，欢迎直接加工作人员微信，和同样在读硕博的筹备组小伙伴聊 5 分钟，往往好题目就是聊出来的。
-          </p>
-          <button class="btn-outline-light" type="button" id="openWechatBtn">
-            <span>扫码加筹备组微信沟通</span>
-            <span aria-hidden="true">↗</span>
-          </button>
+        <div class="next-actions">
+          <a class="btn-light" href="./index.html">回主站看日程与报名 →</a>
+          <button class="btn-outline-light" type="button" id="openWechatBtn">扫码加微信聊几句</button>
         </div>
       </div>
     </section>
@@ -1353,60 +1051,43 @@
   <div class="modal-backdrop" id="qrModal" hidden role="dialog" aria-modal="true" aria-labelledby="qrModalTitle">
     <div class="modal-panel">
       <button class="modal-close" type="button" id="closeQrBtn" aria-label="关闭弹窗">×</button>
-      <h3 class="serif" id="qrModalTitle">扫码加筹备组微信</h3>
+      <h3 class="serif" id="qrModalTitle">加工作人员微信</h3>
       <div class="modal-qr">
         <img src="./assets/qr-wechat.png" alt="工作人员微信二维码" />
       </div>
-      <p class="modal-sub">微信扫一扫或手机长按识别，备注「青年讲者 + 姓名」优先通过沟通议题</p>
+      <p class="modal-sub">微信扫一扫或长按识别，备注「讲者 + 姓名」方便我们第一时间通过</p>
     </div>
   </div>
 
   <script>
     (function () {
-      // 1. Reading progress bar
-      const progressBar = document.getElementById('progressBar');
-      function updateProgress() {
-        const scrollTop = window.scrollY || document.documentElement.scrollTop;
-        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-        const ratio = Math.min(1, Math.max(0, scrollTop / maxScroll));
-        progressBar.style.transform = `scaleX(${ratio.toFixed(4)})`;
-      }
-      window.addEventListener('scroll', updateProgress, { passive: true });
-      window.addEventListener('resize', updateProgress, { passive: true });
-      updateProgress();
-
-      // 2. Track cards & form track pills two-way sync
       let selectedTrack = '';
-      const trackCards = Array.from(document.querySelectorAll('[data-pick-track]'));
-      const trackPills = Array.from(document.querySelectorAll('[data-track-val]'));
+      const topicCards = Array.from(document.querySelectorAll('[data-pick-track]'));
+      const pickedBar = document.getElementById('pickedTopicBar');
+      const pickedLabel = document.getElementById('pickedTopicLabel');
 
-      function setTrack(val) {
-        selectedTrack = selectedTrack === val ? '' : val;
-        trackCards.forEach((c) => {
+      function applyTrack(val) {
+        selectedTrack = val || '';
+        topicCards.forEach((c) => {
           c.classList.toggle('is-selected', c.getAttribute('data-pick-track') === selectedTrack);
         });
-        trackPills.forEach((p) => {
-          p.setAttribute('aria-pressed', String(p.getAttribute('data-track-val') === selectedTrack));
-        });
+        if (selectedTrack) {
+          pickedLabel.textContent = selectedTrack;
+          pickedBar.hidden = false;
+        } else {
+          pickedBar.hidden = true;
+        }
       }
 
-      trackCards.forEach((card) => {
+      topicCards.forEach((card) => {
         card.addEventListener('click', () => {
           const val = card.getAttribute('data-pick-track');
-          selectedTrack = val;
-          trackCards.forEach((c) => c.classList.toggle('is-selected', c === card));
-          trackPills.forEach((p) => {
-            p.setAttribute('aria-pressed', String(p.getAttribute('data-track-val') === val));
-          });
-          document.getElementById('submit-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          applyTrack(selectedTrack === val ? '' : val);
         });
       });
 
-      trackPills.forEach((pill) => {
-        pill.addEventListener('click', () => setTrack(pill.getAttribute('data-track-val')));
-      });
+      document.getElementById('clearTopicBtn').addEventListener('click', () => applyTrack(''));
 
-      // 3. Slot choice card highlight
       const slotRadios = Array.from(document.querySelectorAll('input[name="slot_type"]'));
       function syncSlotHighlight() {
         slotRadios.forEach((r) => {
@@ -1416,18 +1097,16 @@
       slotRadios.forEach((r) => r.addEventListener('change', syncSlotHighlight));
       syncSlotHighlight();
 
-      // 4. Outline live character counter
       const outlineEl = document.getElementById('sOutline');
       const outlineCountEl = document.getElementById('outlineCount');
       function updateOutlineCount() {
         const len = outlineEl.value.trim().length;
         outlineCountEl.textContent = `${len} 字`;
-        outlineCountEl.classList.toggle('is-good', len >= 60);
+        outlineCountEl.classList.toggle('is-good', len >= 50);
       }
       outlineEl.addEventListener('input', updateOutlineCount);
       updateOutlineCount();
 
-      // 5. Submit proposal to backend API
       const form = document.getElementById('cfpForm');
       const formError = document.getElementById('formError');
       const submitBtn = document.getElementById('submitBtn');
@@ -1449,20 +1128,20 @@
         const stage_field = document.getElementById('sStage').value.trim();
         const reg_status = document.getElementById('sRegStatus').value;
         const slotInput = document.querySelector('input[name="slot_type"]:checked');
-        const slot_type = slotInput ? slotInput.value : '主会场青年破题分享（15—20 分钟）';
+        const slot_type = slotInput ? slotInput.value : '主会场青年发言（15—20 分钟）';
         const topic_title = document.getElementById('sTopic').value.trim();
         const outline = outlineEl.value.trim();
         const extra_note = document.getElementById('sExtra').value.trim();
 
-        if (!name) return showError('请填写你的姓名或希望现场使用的称呼。');
-        if (!contact) return showError('请填写联络微信号或手机号，方便筹备组与你联系。');
-        if (!stage_field) return showError('请填写当前阶段与研究方向关键词。');
-        if (!topic_title) return showError('请填写拟分享的主题或一句话标题。');
-        if (outline.length < 15) return showError('请补充核心分享提纲（至少 15 字，建议 150—300 字要点即可）。');
+        if (!name) return showError('请填一下怎么称呼你。');
+        if (!contact) return showError('请留一下微信号或手机号，方便我们联系你。');
+        if (!stage_field) return showError('请简单写一下目前的在读阶段和研究方向。');
+        if (!topic_title) return showError('请写一句大概想聊的题目。');
+        if (outline.length < 15) return showError('简单多写几句准备聊的内容吧（至少 15 字，一两百字最合适）。');
 
         submitBtn.disabled = true;
-        const origHtml = submitBtn.innerHTML;
-        submitBtn.innerHTML = '<span>正在提交至筹备组...</span>';
+        const origText = submitBtn.textContent;
+        submitBtn.textContent = '正在提交...';
 
         try {
           const res = await fetch('/api/speakers', {
@@ -1484,7 +1163,7 @@
           if (!res.ok) {
             const detail = typeof data.detail === 'string'
               ? data.detail
-              : (Array.isArray(data.detail) && data.detail[0]?.msg ? data.detail[0].msg : '提交失败，请检查填写内容后重试');
+              : (Array.isArray(data.detail) && data.detail[0]?.msg ? data.detail[0].msg : '提交没成功，麻烦检查一下填写内容重试');
             showError(detail);
             return;
           }
@@ -1500,10 +1179,10 @@
           receiptView.hidden = false;
           document.getElementById('submit-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
         } catch (err) {
-          showError('网络连接异常，请稍后重试或直接点击下方二维码加工作人员微信提交想法。');
+          showError('网络不太顺畅，麻烦稍后再试，或者直接加页面底部工作人员微信发给我们。');
         } finally {
           submitBtn.disabled = false;
-          submitBtn.innerHTML = origHtml;
+          submitBtn.textContent = origText;
         }
       });
 
@@ -1512,17 +1191,15 @@
         if (!lastReceiptNo) return;
         try {
           await navigator.clipboard.writeText(lastReceiptNo);
-          fb.textContent = `已复制回执号：${lastReceiptNo}`;
+          fb.textContent = `已复制编号：${lastReceiptNo}`;
         } catch {
-          fb.textContent = `请手动长按复制回执号：${lastReceiptNo}`;
+          fb.textContent = `请长按手动复制：${lastReceiptNo}`;
         }
       });
 
       document.getElementById('submitAnotherBtn').addEventListener('click', () => {
         form.reset();
-        selectedTrack = '';
-        trackCards.forEach((c) => c.classList.remove('is-selected'));
-        trackPills.forEach((p) => p.setAttribute('aria-pressed', 'false'));
+        applyTrack('');
         syncSlotHighlight();
         updateOutlineCount();
         formError.hidden = true;
@@ -1531,7 +1208,6 @@
         formView.hidden = false;
       });
 
-      // 6. WeChat QR modal
       const qrModal = document.getElementById('qrModal');
       function openQr() {
         qrModal.hidden = false;
