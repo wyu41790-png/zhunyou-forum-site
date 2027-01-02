@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "slug": "forum",
+  "name": "自由与美·科研朋友圈 2027寒假论坛官网",
+  "owner": "外部（wyu41790-png）",
+  "framework": "static",
+  "packageManager": "none",
+  "buildCommand": null,
+  "outputDir": "."
+}
